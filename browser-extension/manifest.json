@@ -3,7 +3,7 @@
   "name": "Copy my Facebook posts to my site",
   "short_name": "My site importer",
   "version": "1.0.0",
-  "description": "Copies the Facebook posts you wrote yourself, with their text and pictures, to your own LLM social site.",
+  "description": "Copies the Facebook posts you wrote yourself, with their text and pictures, to your own Ownbook site.",
   "action": {
     "default_title": "Copy my Facebook posts",
     "default_popup": "popup.html",

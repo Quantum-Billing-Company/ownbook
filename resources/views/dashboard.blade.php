@@ -34,7 +34,7 @@
                 <form method="post" action="{{ route('dashboard.import-token') }}">@csrf @method('DELETE')<button class="btn small secondary">Turn off the key</button></form>
                 @endif
             </div>
-            <p class="meta">To install: unzip llm-social-extension.zip, open chrome://extensions, turn on Developer mode, press Load unpacked and pick the unzipped folder. Then open the extension and enter the site address and the key.</p>
+            <p class="meta">To install: download ownbook-extension-{{ config('app.version') }}.zip from the Ownbook releases page and unzip it, open chrome://extensions, turn on Developer mode, press Load unpacked and pick the unzipped folder. Then open the extension and enter the site address and the key.</p>
         </div>
 
         <div class="card">
