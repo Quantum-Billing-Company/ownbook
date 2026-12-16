@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Str;
+
+class Post extends Model
+{
+    public const TYPES = ['status', 'article', 'photo', 'video', 'link', 'audio', 'document'];
+
+    public const FORMATS = ['markdown', 'html'];
+
+    public const STATUSES = ['published', 'draft'];
+
+    protected $fillable = [
+        'user_id', 'category_id', 'type', 'title', 'slug', 'body', 'body_format', 'link_url', 'link_preview',
+        'source_url', 'status', 'allow_comments', 'published_at', 'categorized_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'link_preview' => 'array',
+            'allow_comments' => 'boolean',
+            'published_at' => 'datetime',
+            'categorized_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Remove the stored files too (the database removes the rows on its own).
+        static::deleting(fn (Post $post) => $post->attachments()->get()->each->delete());
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function hashtags(): BelongsToMany
+    {
+        return $this->belongsToMany(Hashtag::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function approvedComments(): HasMany
+    {
+        return $this->hasMany(Comment::class)->where('status', Comment::APPROVED);
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function images()
+    {
+        return $this->attachments->where('kind', 'image')->values();
+    }
+
+    public function audios()
+    {
+        return $this->attachments->where('kind', 'audio')->values();
+    }
+
+    public function files()
+    {
+        return $this->attachments->where('kind', 'file')->values();
+    }
+
+    public function embed(): ?array
+    {
+        return \App\Support\Embed::detect($this->link_url);
+    }
+
+    public function isHtml(): bool
+    {
+        return $this->body_format === 'html';
+    }
+
+    public function bodyHtml(): \Illuminate\Support\HtmlString
+    {
+        return $this->isHtml()
+            ? \App\Support\RichText::render($this->body)
+            : \App\Support\Markdown::render($this->body);
+    }
+
+    public function plainText(): string
+    {
+        return $this->isHtml() ? \App\Support\RichText::toText($this->body) : (string) $this->body;
+    }
+
+    /**
+     * Whether a signed-in owner or member has liked this post on the website.
+     */
+    public function likedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        $fingerprint = $user->is_owner ? 'u'.$user->id : ($user->visitor_id ? 'v'.$user->visitor_id : null);
+
+        return $fingerprint !== null && $this->likes()->where('fingerprint', $fingerprint)->exists();
+    }
+
+    public function likes(): MorphMany
+    {
+        return $this->morphMany(Like::class, 'likeable');
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    public function scopeUncategorized(Builder $query): Builder
+    {
+        return $query->whereNull('categorized_at');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->lte(now());
+    }
+
+    public static function uniqueSlug(?string $source, ?int $ignoreId = null): string
+    {
+        $base = \App\Support\Slug::make(Str::limit((string) $source, 60, '')) ?: 'post';
+        $slug = $base;
+        $i = 2;
+
+        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+
+    public function url(): string
+    {
+        return route('post.show', $this->slug);
+    }
+
+    public function excerpt(int $limit = 280): string
+    {
+        $source = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', (string) $this->body);
+        $text = $this->isHtml()
+            ? strip_tags(preg_replace('~<(br|/p|/div|/h[2-4]|/li)[^>]*>~i', '$0 ', $source))
+            : strip_tags(Str::markdown($source, ['html_input' => 'strip']));
+
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'))), $limit);
+    }
+
+    public function recountComments(): void
+    {
+        $this->forceFill(['comments_count' => $this->approvedComments()->count()])->saveQuietly();
+    }
+
+    public function syncHashtags(array $tags): void
+    {
+        $ids = collect($tags)
+            ->map(fn ($t) => Hashtag::normalize((string) $t))
+            ->filter()
+            ->unique()
+            ->take(30)
+            ->map(fn ($name) => Hashtag::firstOrCreate(['name' => $name])->id)
+            ->all();
+
+        $this->hashtags()->sync($ids);
+    }
+
+    /**
+     * Compact representation used by the MCP tools.
+     */
+    public function toSummary(bool $withBody = false): array
+    {
+        $data = [
+            'id' => $this->id,
+            'type' => $this->type,
+            'title' => $this->title,
+            'excerpt' => $withBody ? null : $this->excerpt(),
+            'body' => $withBody ? $this->body : null,
+            'body_format' => $this->body_format,
+            'link_url' => $this->link_url,
+            'link_preview' => $this->link_preview ? array_filter(['title' => $this->link_preview['title'] ?? null, 'description' => $this->link_preview['description'] ?? null, 'site_name' => $this->link_preview['site_name'] ?? null, 'image' => isset($this->link_preview['image']) ? asset($this->link_preview['image']) : null]) : null,
+            'embed' => ($e = $this->embed()) ? ['provider' => $e['provider'], 'kind' => $e['kind']] : null,
+            'attachments' => $this->relationLoaded('attachments') || $this->exists ? $this->attachments->map->toSummary()->values()->all() : [],
+            'source_url' => $this->source_url,
+            'category' => $this->category?->name,
+            'hashtags' => $this->hashtags->pluck('name')->map(fn ($n) => '#'.$n)->all(),
+            'status' => $this->status,
+            'published_at' => $this->published_at?->toIso8601String(),
+            'likes' => $this->likes_count,
+            'comments' => $this->comments_count,
+            'shares' => $this->shares_count,
+            'comments_open' => $this->allow_comments,
+            'url' => $this->url(),
+        ];
+
+        return array_filter($data, fn ($v) => $v !== null);
+    }
+}

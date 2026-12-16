@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ isset($title) ? $title.' · ' : '' }}{{ $siteSettings['site_title'] }}</title>
+    <meta name="description" content="{{ $metaDescription ?? $siteSettings['site_description'] }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ $siteSettings['site_title'] }}" href="{{ route('feed') }}">
+    <style>
+        :root { --blue:#1877f2; --bg:#f0f2f5; --card:#fff; --text:#1c1e21; --muted:#65676b; --line:#e4e6eb; --green:#2e7d32; --amber:#b26a00; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+        a { color: var(--blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        header.top { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+        header.top .inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:16px; padding:10px 16px; flex-wrap:wrap; }
+        .brand { font-weight:700; font-size:1.3rem; color:var(--blue); }
+        nav.menu { display:flex; gap:14px; flex-wrap:wrap; }
+        nav.menu a { color:var(--text); font-weight:500; }
+        form.search { margin-inline-start:auto; }
+        form.search input { border:none; background:var(--bg); border-radius:20px; padding:8px 14px; min-width:220px; }
+        .layout { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 1fr 300px; gap:20px; }
+        .layout.single { grid-template-columns: 1fr; max-width:760px; }
+        @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+        .card { background:var(--card); border-radius:10px; box-shadow:0 1px 2px rgba(0,0,0,.12); padding:16px; margin-bottom:16px; }
+        .post-head { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+        .avatar { width:40px; height:40px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+        .avatar.sm { width:32px; height:32px; font-size:.85rem; background:#8a8d91; }
+        .avatar.sm.owner { background:var(--blue); }
+        .meta { color:var(--muted); font-size:.85rem; }
+        .post-title { font-size:1.25rem; margin:6px 0 8px; }
+        .post-body img, .media img { max-width:100%; border-radius:8px; }
+        .media { display:grid; gap:6px; margin:10px 0; }
+        .media.multi { grid-template-columns: 1fr 1fr; }
+        .embed { position:relative; width:100%; margin:10px 0; background:#000; border-radius:8px; overflow:hidden; }
+        .embed.fixed { background:transparent; }
+        .embed.vertical { max-width:360px; margin-inline:auto; }
+        .embed iframe, .embed video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        .linkcard { display:block; border:1px solid var(--line); border-radius:8px; padding:12px; margin:10px 0; background:#f7f8fa; word-break:break-all; }
+        a.preview { display:block; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:10px 0; background:#f7f8fa; color:var(--text); }
+        a.preview:hover { text-decoration:none; background:#eef0f3; }
+        a.preview img { width:100%; max-height:320px; object-fit:cover; display:block; }
+        a.preview .pv { padding:10px 12px; }
+        a.preview .site { color:var(--muted); font-size:.75rem; text-transform:uppercase; }
+        a.preview .pt { font-weight:700; margin:2px 0; }
+        a.preview .pd { color:var(--muted); font-size:.9rem; }
+        audio.audio { width:100%; margin:8px 0; }
+        .audio-row { background:#f7f8fa; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:8px 0; }
+        .audio-row .meta { margin-bottom:2px; }
+        .files { list-style:none; padding:0; margin:10px 0; }
+        .files li a { display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:6px; color:var(--text); }
+        .files .ext { background:#b3261e; color:#fff; font-size:.7rem; font-weight:700; border-radius:4px; padding:2px 6px; text-transform:uppercase; }
+        .media.n3 { grid-template-columns:1fr 1fr 1fr; }
+        .media img { width:100%; height:100%; object-fit:cover; aspect-ratio:auto; }
+        .media.multi img { aspect-ratio:1/1; }
+        .article-body figure { margin:12px 0; }
+        .article-body h2, .article-body h3 { margin:18px 0 8px; }
+        .article-body blockquote { border-inline-start:4px solid var(--line); margin:10px 0; padding:2px 14px; color:#444; }
+        .like-form { display:inline; }
+        .like-form button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:0; }
+        .like-form button.liked { color:var(--blue); font-weight:700; }
+        nav.account { display:flex; gap:12px; align-items:center; }
+        nav.account form { margin:0; }
+        .linkbtn { background:none; border:none; color:var(--blue); font:inherit; cursor:pointer; padding:0; }
+        .tags a { display:inline-block; margin-inline-end:8px; font-size:.9rem; }
+        .chip { display:inline-block; background:#e7f3ff; color:var(--blue); border-radius:12px; padding:1px 10px; font-size:.8rem; font-weight:600; }
+        .stats { display:flex; gap:18px; border-top:1px solid var(--line); margin-top:12px; padding-top:8px; color:var(--muted); font-size:.9rem; }
+        .comment { display:flex; gap:8px; margin-top:10px; }
+        .bubble { background:var(--bg); border-radius:16px; padding:8px 12px; }
+        .bubble .name { font-weight:600; font-size:.9rem; }
+        .badge { font-size:.7rem; font-weight:700; border-radius:8px; padding:0 6px; margin-inline-start:4px; }
+        .badge.owner { background:var(--blue); color:#fff; }
+        .badge.verified { background:#e6f4ea; color:var(--green); }
+        .replies { margin-inline-start:40px; }
+        .side h3 { margin:0 0 8px; font-size:1rem; }
+        .side ul { list-style:none; margin:0; padding:0; }
+        .side li { padding:4px 0; }
+        .connect code, code.block { display:block; background:var(--bg); padding:8px; border-radius:6px; word-break:break-all; font-size:.85rem; margin:6px 0; }
+        .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-weight:600; cursor:pointer; font-size:.95rem; }
+        .btn.secondary { background:var(--line); color:var(--text); }
+        .btn.small { padding:4px 10px; font-size:.8rem; }
+        label { display:block; font-weight:600; margin:10px 0 4px; }
+        input[type=text], input[type=email], input[type=password], textarea { width:100%; padding:9px; border:1px solid #ccd0d5; border-radius:6px; font:inherit; }
+        .check { font-weight:400; display:flex; gap:8px; align-items:center; }
+        .alert { padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+        .alert.ok { background:#e6f4ea; color:var(--green); }
+        .alert.err { background:#fdecea; color:#b3261e; }
+        .pagination { display:flex; gap:10px; justify-content:center; }
+        footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0; }
+        table { width:100%; border-collapse:collapse; }
+        td, th { text-align:start; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+        [dir=rtl] .replies { margin-inline-start:40px; }
+    </style>
+</head>
+<body>
+<header class="top">
+    <div class="inner">
+        <a class="brand" href="{{ route('home') }}">{{ $siteSettings['site_title'] }}</a>
+        <nav class="menu">
+            @foreach ($menuPages as $menuPage)
+                <a href="{{ $menuPage->url() }}">{{ $menuPage->title }}</a>
+            @endforeach
+        </nav>
+        <form class="search" action="{{ route('home') }}" method="get">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search posts">
+        </form>
+        <nav class="account">
+            @auth
+                @if (auth()->user()->is_owner)<a href="{{ route('dashboard') }}">Dashboard</a>@endif
+                <a href="{{ route('account') }}">{{ auth()->user()->name }}</a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Sign out</button></form>
+            @else
+                <a href="{{ route('login') }}">Sign in</a>
+                @if ($siteSettings['registration_enabled'])<a class="btn small" href="{{ route('register') }}">Join</a>@endif
+            @endauth
+        </nav>
+    </div>
+</header>
+
+@yield('body')
+
+<footer>
+    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · AI assistants: <a href="{{ url('/mcp') }}">{{ url('/mcp') }}</a>
+</footer>
+{{-- WebMCP: lets an AI assistant built into the browser use this site's tools (navigator.modelContext). --}}
+@php($mcpManifest = ['name' => $siteSettings['site_title'], 'public_endpoint' => url('/mcp'), 'owner_endpoint' => url('/mcp/owner'), 'webmcp_owner_endpoint' => auth()->user()?->is_owner ? url('/webmcp/owner') : null, 'oauth_metadata' => url('/.well-known/oauth-protected-resource')])
+<script type="application/json" id="mcp-manifest">{!! json_encode($mcpManifest, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script src="{{ asset('js/webmcp.js') }}?v={{ config('app.version') }}" defer></script>
+@stack('scripts')
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect your AI to Ownbook</title>
+  <meta name="description" content="Connect Claude, ChatGPT or another MCP app to your Ownbook site as its owner, share the public connector with visitors, and use WebMCP in the browser.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">O</span>Ownbook</a>
+    <nav>
+      <a href="install.html">Install</a>
+      <a href="updating.html">Updating</a>
+      <a href="connect.html" aria-current="page">Connect your AI</a>
+      <a href="shared-hosting.html">Shared hosting</a>
+      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap narrow">
+    <h1>Connect your AI</h1>
+    <p class="lead">Ownbook speaks MCP, the standard AI apps use to work with other software. There are two connectors: one for you and one for your visitors.</p>
+
+    <h2>The owner connector</h2>
+    <p>Address: <code>https://your-site/mcp/owner</code></p>
+    <ol>
+      <li>In your AI app, add a custom connector (Claude: Settings, Connectors; ChatGPT: Settings, Apps and connectors) and paste the address.</li>
+      <li>The app opens your site's sign-in page. Sign in with your owner account and the code from your phone, then allow access.</li>
+      <li>Ask your assistant something like "Post on my site that I'm back from holiday, with this photo".</li>
+    </ol>
+    <p>With this connector your assistant can post, edit and delete posts, write pages, answer and moderate comments, add categories and hashtags, and change settings. You can see and remove connected apps in the dashboard.</p>
+
+    <h2>Let your AI keep the site tidy</h2>
+    <p>Posts arrive without categories. Give your AI app a scheduled task, for example:</p>
+    <pre><code>Every morning, check my site for uncategorized posts, give each one a
+category and hashtags, and list the comments waiting for my approval.</code></pre>
+
+    <h2>The public connector</h2>
+    <p>Address: <code>https://your-site/mcp</code></p>
+    <p>Share this with visitors. Their assistant can read your posts and pages, like, comment and share with no account. A visitor can give an email or a phone number, or stay anonymous. A confirmation link reserves their name. You choose in the dashboard whether comments and likes are open, and whether comments wait for your approval.</p>
+
+    <h2>Browser assistants (WebMCP)</h2>
+    <p>Every page also offers the public tools through <code>navigator.modelContext</code>, so an assistant built into the browser finds them without a connector. While you are signed in as the owner, the owner tools work there too, through your session.</p>
+
+    <h2>The Facebook extension</h2>
+    <p>The Chrome extension copies the posts you wrote from your Facebook profile to your site, and can check for new ones while Chrome is open.</p>
+    <ol>
+      <li>In the dashboard, under Facebook browser extension, press Make a key and copy it.</li>
+      <li>Download <code>ownbook-extension-&lt;version&gt;.zip</code> from the releases page and unzip it.</li>
+      <li>Open <code>chrome://extensions</code>, turn on Developer mode, press Load unpacked and choose the folder.</li>
+      <li>Open the extension, enter your site address, the key and your Facebook profile address, and press Test connection.</li>
+    </ol>
+    <div class="note warn">Facebook changes its page layout often. If the extension finds no posts, it may need an update.</div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Ownbook is open source under the MIT license.</span>
+    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+  </div>
+</footer>
+</body>
+</html>

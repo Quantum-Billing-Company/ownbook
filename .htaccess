@@ -1,0 +1,28 @@
+# For shared hosting where the domain points at this folder instead of public/.
+# Everything is sent into public/, so .env, vendor/ and storage/ are never reachable.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass the Authorization header (needed for the owner MCP endpoint's sign-in tokens).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Let the host's SSL certificate checks through.
+    RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>
+
+<FilesMatch "^(\.env.*|composer\.(json|lock)|artisan|package\.json|phpunit\.xml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

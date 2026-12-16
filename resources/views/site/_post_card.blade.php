@@ -1,0 +1,98 @@
+@php($full = $full ?? false)
+@php($images = $post->images())
+@php($audios = $post->audios())
+@php($docs = $post->files())
+@php($embed = $post->embed())
+@php($preview = $post->link_preview)
+<article class="card" dir="auto">
+    <div class="post-head">
+        <div class="avatar">{{ mb_strtoupper(mb_substr($post->user?->name ?? 'O', 0, 1)) }}</div>
+        <div>
+            <div><strong>{{ $post->user?->name }}</strong>
+                @if ($post->category) · <a href="{{ $post->category->url() }}" class="chip">{{ $post->category->name }}</a> @endif
+                @if ($post->status !== 'published') <span class="badge verified">{{ $post->status }}</span> @endif
+            </div>
+            <div class="meta"><a href="{{ $post->url() }}" style="color:inherit">{{ $post->published_at?->diffForHumans() ?? 'Not published' }}</a>
+                @if ($post->source_url) · <a href="{{ $post->source_url }}" rel="nofollow noopener" target="_blank" style="color:inherit">from Facebook</a>@endif</div>
+        </div>
+    </div>
+
+    @if ($post->title)
+        <h2 class="post-title">@if ($full){{ $post->title }}@else<a href="{{ $post->url() }}" style="color:inherit">{{ $post->title }}</a>@endif</h2>
+    @endif
+
+    @if ($post->body)
+        <div class="post-body {{ $post->isHtml() ? 'article-body' : '' }}">
+            @if ($full || mb_strlen($post->plainText()) < 900)
+                {{ $post->bodyHtml() }}
+            @else
+                <p>{{ $post->excerpt(500) }} <a href="{{ $post->url() }}">Read more</a></p>
+            @endif
+        </div>
+    @endif
+
+    @if ($embed)
+        {{ \App\Support\Embed::html($embed) }}
+    @elseif ($post->link_url)
+        <a class="preview" href="{{ $post->link_url }}" rel="nofollow noopener" target="_blank">
+            @if (!empty($preview['image']))<img src="{{ asset($preview['image']) }}" alt="" loading="lazy">@endif
+            <div class="pv">
+                <div class="site">{{ $preview['site_name'] ?? parse_url($post->link_url, PHP_URL_HOST) }}</div>
+                <div class="pt">{{ $preview['title'] ?? $post->link_url }}</div>
+                @if (!empty($preview['description']))<div class="pd">{{ \Illuminate\Support\Str::limit($preview['description'], 200) }}</div>@endif
+            </div>
+        </a>
+    @endif
+
+    @if ($images->isNotEmpty())
+        @php($shown = $full ? $images : $images->take(4))
+        <div class="media {{ $shown->count() > 1 ? 'multi' : '' }} {{ $shown->count() === 3 ? 'n3' : '' }}">
+            @foreach ($shown as $i => $img)
+                <a href="{{ $img->url() }}" target="_blank" rel="noopener" style="position:relative">
+                    <img src="{{ $img->url() }}" alt="{{ $img->original_name }}" loading="lazy" @if ($img->width) width="{{ $img->width }}" height="{{ $img->height }}" @endif>
+                    @if (! $full && $i === 3 && $images->count() > 4)<span style="position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:8px">+{{ $images->count() - 4 }}</span>@endif
+                </a>
+            @endforeach
+        </div>
+    @endif
+
+    @foreach ($audios as $audio)
+        <div class="audio-row">
+            <div class="meta">🎙 {{ $audio->original_name ?: 'Audio' }}</div>
+            <audio class="audio" src="{{ $audio->url() }}" controls preload="metadata"></audio>
+        </div>
+    @endforeach
+
+    @if ($docs->isNotEmpty())
+        <ul class="files">
+            @foreach ($docs as $doc)
+                <li><a href="{{ $doc->url() }}" @if ($doc->extension() === 'pdf') target="_blank" rel="noopener" @endif>
+                    <span class="ext">{{ $doc->extension() }}</span>
+                    <span style="flex:1">{{ $doc->original_name }}</span>
+                    <span class="meta">{{ $doc->humanSize() }}</span>
+                </a></li>
+            @endforeach
+        </ul>
+    @endif
+
+    @if ($post->hashtags->isNotEmpty())
+        <div class="tags">
+            @foreach ($post->hashtags as $tag)<a href="{{ $tag->url() }}">#{{ $tag->name }}</a>@endforeach
+        </div>
+    @endif
+
+    <div class="stats">
+        @auth
+            @if ($siteSettings['likes_enabled'] ?? true)
+                @php($liked = $post->likedBy(auth()->user()))
+                <form class="like-form" method="post" action="{{ route('post.like', $post) }}">@csrf<button type="submit" class="{{ $liked ? 'liked' : '' }}" aria-pressed="{{ $liked ? 'true' : 'false' }}">👍 {{ $post->likes_count }} {{ $liked ? 'Liked' : 'Like' }}</button></form>
+            @else
+                <span>👍 {{ $post->likes_count }}</span>
+            @endif
+        @else
+            <span>👍 {{ $post->likes_count }}</span>
+        @endauth
+        <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ $post->comments_count }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}</a>
+        <span>↗ {{ $post->shares_count }} {{ \Illuminate\Support\Str::plural('share', $post->shares_count) }}</span>
+    </div>
+</article>

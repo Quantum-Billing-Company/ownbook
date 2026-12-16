@@ -1,0 +1,282 @@
+# Ownbook
+
+Your own social site, run by your AI.
+
+Ownbook is a personal social site that you host yourself, on ordinary shared PHP
+hosting, like WordPress. It looks and works like a Facebook profile: posts with
+photos, videos, audio, files and long articles, plus comments, likes and shares.
+
+What makes it different is that AI assistants are first-class users:
+
+- **You run it through your own AI.** Claude, ChatGPT or any app that supports MCP
+  connects to your site as its owner. Ask it to post, write a page, answer comments,
+  sort posts into categories and hashtags, or moderate.
+- **Visitors use their AI too.** A visitor's assistant can read, like, comment and share
+  with no account on your site. People who want one can still join as members.
+- **Every page works with browser assistants** (WebMCP), so an assistant built into the
+  browser finds the same tools.
+
+Each person runs their own copy. There is no central server and no feed owned by
+someone else.
+
+Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-company.github.io/ownbook/)
+
+## Contents
+
+- [Requirements](#requirements)
+- [Install](#install)
+- [Update](#update)
+- [How Ownbook uses shared hosting](#how-ownbook-uses-shared-hosting)
+- [Connect your AI assistant](#connect-your-ai-assistant)
+- [Daily use](#daily-use)
+- [Two-factor sign-in and members](#two-factor-sign-in-and-members)
+- [Uploads](#uploads)
+- [Facebook](#facebook)
+- [Email](#email)
+- [Build a release from source](#build-a-release-from-source)
+- [Development](#development)
+- [Security](#security)
+
+## Requirements
+
+- PHP 8.3 or newer with `pdo_mysql` (or `pdo_sqlite`), `openssl`, `mbstring`,
+  `fileinfo`, `tokenizer`, `xml`, `ctype` and `json`
+- `zip` for one-click updates, `curl` for link previews and copying pictures from
+  links, `gd` to shrink big photos and remove their location data
+- MySQL or MariaDB (SQLite also works)
+- Apache or LiteSpeed with `mod_rewrite`, which is what most shared hosting has
+- HTTPS on your domain, because AI apps only connect to https sites
+
+No terminal, SSH, Composer, Node or cron job is needed on the host.
+
+## Install
+
+1. In your hosting panel, create an empty MySQL database and a user for it.
+2. Download `ownbook-<version>.zip` from the
+   [releases page](https://github.com/Quantum-Billing-Company/ownbook/releases),
+   upload it to your hosting and extract it. You get a folder named `ownbook`.
+   - Best: point your domain or subdomain at `ownbook/public`.
+   - If you can't change where it points, move everything inside `ownbook` into the
+     domain's folder (for example `public_html`), including the hidden `.htaccess`
+     files. They send every request into `public/` and keep everything else private.
+   - Install it at the root of a domain or subdomain, not in a sub-folder, so AI apps
+     can find the sign-in settings.
+3. Open your domain in a browser. The installer opens.
+4. Fill in the site name, the database details, your owner account and how to send
+   email, then press Install.
+5. Sign in at `https://your-site/login`. The first time, you set up two-factor sign-in
+   with an authenticator app on your phone.
+
+The installer locks itself after it runs. To run it again, delete
+`shared/storage/installed`.
+
+## Update
+
+Your posts, uploads and settings live in `shared/` and `public/uploads/`, which an
+update never touches.
+
+1. Download the new `ownbook-<version>.zip`.
+2. In the dashboard, open **Updates** and give it the zip. If the zip is bigger than
+   your host's upload limit, put it in `shared/updates/` with FTP or the file manager
+   and pick it from the list instead.
+3. Ownbook unpacks the new version next to the running one and checks every file
+   against its checksum list. Press **Install version …**.
+4. The site goes into maintenance mode for a moment, the database tables are updated,
+   the caches are rebuilt and the site switches to the new version. If the update fails
+   or the site does not answer afterwards, it switches back by itself.
+
+The running version and the one before it are kept on the server. Database changes are
+never undone, so each new version's migrations are written to work with the version
+before it. Each update is logged in `shared/storage/logs/update.log`.
+
+## How Ownbook uses shared hosting
+
+Shared hosting usually means FTP, a file manager, a database and PHP, with no terminal,
+no long-running processes and a limit on database connections. Ownbook is built around
+that, using the same approach as the single-archive deployment of
+[Xoope](https://github.com/codejq/xoope-accounting).
+
+### Code and data are kept apart
+
+```
+ownbook/
+├── .htaccess                   sends every request into public/
+├── public/                     the only folder the web can reach
+│   ├── index.php               reads .ownbook-release.php and loads that release
+│   ├── .ownbook-release.php    points at the running release (hidden from the web)
+│   ├── install/                the web installer
+│   └── uploads/                your pictures and audio (scripts can't run here)
+├── releases/
+│   └── 0.1.0/                  one complete version: code and vendor/, never edited
+│       ├── SHA256SUMS          the checksum of every file
+│       └── PUBLIC_MANIFEST     which files belong in public/
+└── shared/                     kept across every update
+    ├── .env                    settings written by the installer
+    ├── storage/                sessions, cache, logs, sign-in keys, private files
+    ├── database/               the SQLite file, if you chose SQLite
+    └── updates/                zips waiting to be installed
+```
+
+A release is never changed after it is unpacked. An update adds a new folder in
+`releases/`, and switching versions only rewrites the small pointer file. The code
+finds `shared/` by itself (`app/Support/ReleaseLayout.php`), so nothing has to be
+configured.
+
+### Composer runs before the zip is made, not on the host
+
+The release zip already holds `vendor/`. It is built with production packages only and
+an authoritative class map, and the tests, docs and CI files inside packages are
+removed. That keeps the zip at about 14 MB and makes class loading fast, with no
+Composer on the server.
+
+### Migrations run from PHP
+
+Many shared hosts switch off `exec()`, so neither the installer nor the updater calls
+the command line. They boot the app inside the web request and run `migrate --force`
+directly. The updater does this from the new release's own `deploy/activate.php`,
+reached through `public/index.php` before the old code loads, with a one-time token
+that only the signed-in owner gets. Migrations are forward-only: a failed update
+restores the code, not the database.
+
+### Caching
+
+- **Settings, routes, views and events are cached** (`optimize`) at install and after
+  every update, so each request reads a handful of files instead of dozens. After you
+  edit `shared/.env` by hand, press **Rebuild caches** on the Updates page.
+- **The cache store is files** (`CACHE_STORE=file`), not the database, so a cache hit
+  costs no database query on hosts that limit connections. Sessions stay in the
+  database.
+- **PHP's opcache** is cleared for the files an update replaces.
+- **Browsers keep static files**: pictures and audio for 30 days, scripts and styles
+  for 7. Script addresses carry the version (`?v=0.1.0`), so an update is picked up at
+  once.
+
+### Nothing runs in the background
+
+Email is sent during the request (the `sync` queue), so no cron job or worker is
+needed. Sorting posts into categories runs from your AI assistant on a schedule you set
+there.
+
+## Connect your AI assistant
+
+- **Owner connector:** `https://your-site/mcp/owner`. Add it as a custom connector in
+  Claude, ChatGPT or another MCP client. It asks you to sign in once with your owner
+  account and the code from your phone.
+- **Public connector:** `https://your-site/mcp`. Share it with visitors, so their
+  assistant can read, comment, like and share with no account.
+- **Browser assistants (WebMCP):** every page offers the public tools through
+  `navigator.modelContext`. While you are signed in as the owner, the owner tools
+  work too, through `/webmcp/owner` and your session.
+
+You can see and remove connected apps in the dashboard.
+
+## Daily use
+
+- Ask your AI to post, add a photo, write a page or answer comments.
+- Give your AI app a scheduled task such as: "Every morning, check my site for
+  uncategorized posts, give each one a category and hashtags, and list comments
+  waiting for approval."
+- Sign in at `https://your-site/login` for the dashboard: settings, moderation,
+  members, connected apps and updates.
+- Post from the dashboard or the home page: paste pictures, links, YouTube, Vimeo,
+  SoundCloud and other players, record audio, attach PDFs and documents, or switch to
+  Article for a long post with headings, pictures and videos.
+
+## Two-factor sign-in and members
+
+Every account signs in with a password and a 6-digit code from an authenticator app.
+The first sign-in shows a QR code to scan, then 8 recovery codes. Each one signs you in
+once if you lose your phone. New codes are on the Account page.
+
+People can join at `https://your-site/register` with their email. They choose a
+password, set up two-factor sign-in, and can then comment and like on the website.
+Switch joining off in the dashboard settings, and block, unblock or remove members
+there.
+
+## Uploads
+
+Pictures up to 10 MB (10 per post), audio up to 25 MB, files up to 20 MB (PDF, Office,
+OpenDocument, text, CSV, EPUB). Your host's `upload_max_filesize` and `post_max_size`
+may be lower; the dashboard shows the host's limit. Video is shown with the provider's
+player (YouTube, Vimeo and others) and is not uploaded, because shared hosting can't
+convert video.
+
+## Facebook
+
+- Paste a Facebook post into the box on the dashboard: its text and pictures are
+  copied.
+- The Chrome extension (`ownbook-extension-<version>.zip` on the releases page, or the
+  `browser-extension` folder here) copies the posts you wrote yourself from your
+  Facebook profile, and can check for new ones every so often while Chrome is open.
+  1. In the dashboard, under Facebook browser extension, press Make a key and copy it.
+  2. Open `chrome://extensions`, turn on Developer mode, press Load unpacked and
+     choose the unzipped extension folder.
+  3. Open the extension, enter your site address, the key and your Facebook profile
+     address, and press Test connection.
+  4. Open your Facebook profile and press Copy from this tab, or choose how often to
+     copy new posts automatically.
+- Facebook videos are shown with Facebook's own player, not copied.
+- Facebook changes its page layout often; if the extension finds no posts, it may need
+  an update.
+
+## Email
+
+Visitors who leave an email get a link that confirms them and reserves their name.
+Choose `sendmail` (most shared hosts) or SMTP in the installer. With `log`, no email is
+sent and messages are written to `shared/storage/logs/mail.log` instead. To change it
+later, edit the `MAIL_` lines in `shared/.env`, then press **Rebuild caches** on the
+Updates page.
+
+## Build a release from source
+
+You need git, PHP 8.3, Composer, `zip` and `sha256sum`.
+
+```bash
+git clone https://github.com/Quantum-Billing-Company/ownbook.git
+cd ownbook
+scripts/build-release.sh
+```
+
+`dist/` then holds `ownbook-<version>.zip`, its `.sha256` file and
+`ownbook-extension-<version>.zip`. The version comes from the `VERSION` file. Pushing
+a tag such as `v0.1.0` that matches `VERSION` makes GitHub Actions build the zips and
+attach them to a GitHub release.
+
+## Development
+
+A plain checkout runs like any Laravel app, with its own `.env` and `storage/`, and
+updates the usual way (`git pull`, `composer install`, `php artisan migrate`):
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan passport:keys
+php artisan serve
+```
+
+Then create the owner account with `php artisan tinker`:
+
+```php
+$u = App\Models\User::create(['name' => 'You', 'email' => 'you@example.com', 'password' => Hash::make('a-long-password')]);
+$u->forceFill(['email_verified_at' => now(), 'is_owner' => true])->save();
+touch(storage_path('installed'));
+```
+
+Built with Laravel 13, `laravel/mcp` for the MCP endpoints and `laravel/passport` for
+the owner's OAuth sign-in. The project website is in `docs/`.
+
+## Security
+
+- Two-factor sign-in for every account, with rate limits on sign-in.
+- Uploaded files are checked by their content, given random names, and stored where
+  scripts can't run.
+- Link previews and copied pictures are fetched only from public addresses.
+- Posts and comments are cleaned with Symfony's HTML sanitizer.
+- Updates are checked file by file against SHA-256 checksums, refuse unsafe paths and
+  links inside the zip, and need a one-time token that only the signed-in owner gets.
+
+Please report security problems privately to the repository owners instead of opening
+a public issue.

@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, zip, gd, curl, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Check the tag matches VERSION
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match VERSION ($version)" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build the release zip
+        run: scripts/build-release.sh
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/ownbook-$VERSION.zip" \
+            "dist/ownbook-$VERSION.zip.sha256" \
+            "dist/ownbook-extension-$VERSION.zip" \
+            --title "Ownbook $VERSION" \
+            --notes "Upload ownbook-$VERSION.zip to your hosting to install, or give it to Dashboard > Updates on a running site. The .sha256 file holds the zip's checksum. The Chrome extension is in ownbook-extension-$VERSION.zip."

@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Comment;
+use App\Models\Post;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Support\Str;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Laravel\Passport\Token;
+
+class DashboardController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        $apps = Token::with('client')
+            ->where('user_id', $user->id)
+            ->where('revoked', false)
+            ->where('expires_at', '>', now())
+            ->get()
+            ->groupBy('client_id')
+            ->map(fn ($tokens) => [
+                'client' => $tokens->first()->client,
+                'last' => $tokens->max('created_at'),
+            ])
+            ->filter(fn ($a) => $a['client'] !== null)
+            ->values();
+
+        return view('dashboard', [
+            'settings' => Setting::publicValues(),
+            'hasImportToken' => Setting::get('import_token_hash') !== '',
+            'importTokenHint' => Setting::get('import_token_hint'),
+            'members' => User::where('is_owner', false)->with('visitor')->latest('id')->limit(100)->get(),
+            'categories' => \App\Models\Category::orderBy('name')->pluck('name'),
+            'uploadLimit' => $this->uploadLimit(),
+            'pending' => Comment::with(['post', 'visitor'])->where('status', Comment::PENDING)->latest('id')->limit(50)->get(),
+            'stats' => [
+                'Published posts' => Post::published()->count(),
+                'Drafts' => Post::where('status', 'draft')->count(),
+                'Uncategorized' => Post::uncategorized()->count(),
+                'Comments waiting' => Comment::where('status', Comment::PENDING)->count(),
+            ],
+            'apps' => $apps,
+        ]);
+    }
+
+    public function settings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'site_title' => 'required|string|max:120',
+            'site_description' => 'nullable|string|max:500',
+        ]);
+
+        Setting::put('site_title', $data['site_title']);
+        Setting::put('site_description', $data['site_description'] ?? '');
+
+        foreach (Setting::EDITABLE_FLAGS as $flag) {
+            Setting::put($flag, $request->boolean($flag));
+        }
+
+        return back()->with('status', 'Settings saved.');
+    }
+
+    public function moderate(Request $request, Comment $comment): RedirectResponse
+    {
+        $action = $request->validate(['action' => 'required|in:approve,reject,spam'])['action'];
+
+        $comment->update(['status' => match ($action) {
+            'approve' => Comment::APPROVED,
+            'reject' => Comment::REJECTED,
+            'spam' => Comment::SPAM,
+        }]);
+
+        return back()->with('status', 'Comment updated.');
+    }
+
+    public function revokeApp(Request $request, string $client): RedirectResponse
+    {
+        Token::where('user_id', $request->user()->id)->where('client_id', $client)->get()->each(function (Token $token) {
+            $token->refreshToken?->revoke();
+            $token->revoke();
+        });
+
+        return back()->with('status', 'Access removed. That app must sign in again to manage your site.');
+    }
+
+    public function member(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is_owner, 403);
+        $action = $request->validate(['action' => 'required|in:block,unblock,reset_two_factor,delete'])['action'];
+
+        $message = \App\Support\Members::moderate($user, $action);
+
+        return back()->with('status', $message);
+    }
+
+    public function importToken(Request $request): RedirectResponse
+    {
+        $token = 'imp_'.Str::random(48);
+        Setting::put('import_token_hash', hash('sha256', $token));
+        Setting::put('import_token_hint', substr($token, 0, 8).'…'.substr($token, -4));
+
+        return back()->with('import_token', $token)->with('status', 'New import token made. Paste it into the browser extension now; it is shown only once.');
+    }
+
+    public function revokeImportToken(Request $request): RedirectResponse
+    {
+        Setting::put('import_token_hash', '');
+        Setting::put('import_token_hint', '');
+
+        return back()->with('status', 'Import token removed. The extension can no longer send posts.');
+    }
+
+    /**
+     * The largest upload this server's PHP settings allow, in bytes.
+     */
+    protected function uploadLimit(): int
+    {
+        $toBytes = function (string $v): int {
+            $v = trim($v);
+            $n = (int) $v;
+
+            return match (strtolower(substr($v, -1))) {
+                'g' => $n * 1024 ** 3,
+                'm' => $n * 1024 ** 2,
+                'k' => $n * 1024,
+                default => $n,
+            };
+        };
+
+        $limits = array_filter([$toBytes((string) ini_get('upload_max_filesize')), $toBytes((string) ini_get('post_max_size'))]);
+
+        return $limits ? min($limits) : 0;
+    }
+}

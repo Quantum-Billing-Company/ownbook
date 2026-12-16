@@ -1,0 +1,30 @@
+<div class="comment" id="comment-{{ $comment->id }}" dir="auto">
+    <div class="avatar sm {{ $comment->isByOwner() ? 'owner' : '' }}">{{ mb_strtoupper(mb_substr($comment->author_name, 0, 1)) }}</div>
+    <div style="flex:1">
+        <div class="bubble">
+            <div class="name">{{ $comment->author_name }}
+                @if ($comment->isByOwner())<span class="badge owner">Owner</span>
+                @elseif ($comment->isVerifiedVisitor())<span class="badge verified">✓ {{ '@'.$comment->visitor->username }}</span>@endif
+            </div>
+            <div>{!! nl2br(e($comment->body)) !!}</div>
+        </div>
+        <div class="meta" style="padding-inline-start:12px">{{ $comment->created_at->diffForHumans() }}@if ($comment->likes_count) · 👍 {{ $comment->likes_count }}@endif</div>
+        @if (($canComment ?? false) && ! $comment->parent_id)
+            <details style="padding-inline-start:12px"><summary class="meta" style="cursor:pointer">Reply</summary>
+                <form method="post" action="{{ route('post.comment', $comment->post_id) }}">
+                    @csrf
+                    <input type="hidden" name="reply_to" value="{{ $comment->id }}">
+                    <textarea name="body" rows="2" required maxlength="5000" dir="auto"></textarea>
+                    <button class="btn small" type="submit" style="margin-top:4px">Reply</button>
+                </form>
+            </details>
+        @endif
+        @if ($comment->relationLoaded('approvedReplies') && $comment->approvedReplies->isNotEmpty())
+            <div class="replies">
+                @foreach ($comment->approvedReplies as $reply)
+                    @include('site._comment', ['comment' => $reply, 'canComment' => $canComment ?? false])
+                @endforeach
+            </div>
+        @endif
+    </div>
+</div>

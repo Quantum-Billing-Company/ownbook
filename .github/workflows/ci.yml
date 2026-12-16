@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, zip, gd, curl, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Check composer.json and known security problems
+        run: |
+          composer validate --strict
+          composer audit --locked --no-dev
+
+      - name: Install packages
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Check PHP syntax
+        run: |
+          git ls-files -z '*.php' | xargs -0 -n 50 php -l > /dev/null
+
+      - name: Install on SQLite and list the routes
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
+          php artisan key:generate --no-interaction
+          touch database/database.sqlite
+          php artisan migrate --force --no-interaction
+          php artisan passport:keys --no-interaction
+          php artisan route:list > /dev/null
+          php artisan optimize
+          php artisan optimize:clear
+
+      - name: Build the release zip
+        run: scripts/build-release.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ownbook-build
+          path: dist/*.zip*
+          retention-days: 7

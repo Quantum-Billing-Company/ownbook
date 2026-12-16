@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Ownbook works on shared hosting</title>
+  <meta name="description" content="How Ownbook runs on shared PHP hosting with no terminal: separate releases and data, Composer before the zip, migrations from PHP, and caching.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">O</span>Ownbook</a>
+    <nav>
+      <a href="install.html">Install</a>
+      <a href="updating.html">Updating</a>
+      <a href="connect.html">Connect your AI</a>
+      <a href="shared-hosting.html" aria-current="page">Shared hosting</a>
+      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap narrow">
+    <h1>How Ownbook works on shared hosting</h1>
+    <p class="lead">Shared hosting usually means FTP, a file manager, a database and PHP, with no terminal, no long-running processes and a limit on database connections. Ownbook is built around that.</p>
+    <p>The approach follows the single-archive deployment of <a href="https://github.com/codejq/xoope-accounting">Xoope</a>, an accounting system that runs on the same kind of hosting.</p>
+
+    <h2>Code and data are kept apart</h2>
+<pre class="tree"><code>ownbook/
+├── .htaccess                   sends every request into public/
+├── public/                     the only folder the web can reach
+│   ├── index.php               loads the running release
+│   ├── .ownbook-release.php    points at the running release
+│   ├── install/                the web installer
+│   └── uploads/                your pictures and audio
+├── releases/
+│   └── 0.1.0/                  one complete version, never edited
+│       ├── SHA256SUMS          the checksum of every file
+│       └── PUBLIC_MANIFEST     which files belong in public/
+└── shared/                     kept across every update
+    ├── .env                    your settings
+    ├── storage/                sessions, cache, logs, sign-in keys
+    ├── database/               the SQLite file, if you chose SQLite
+    └── updates/                zips waiting to be installed</code></pre>
+    <p>A release is never changed after it is unpacked. An update adds a new folder in <code>releases/</code>, and switching versions only rewrites the small pointer file, so the switch is instant and switching back is just as quick. Everything outside <code>public/</code> is refused to the web.</p>
+
+    <h2>Composer runs before the zip, not on your host</h2>
+    <p>The release zip already holds every package Ownbook needs. It is built with production packages only and an authoritative class map, and the tests, docs and CI files inside packages are removed. The zip is about 14 MB and classes load quickly, with no Composer on the server.</p>
+
+    <h2>Database changes run from PHP</h2>
+    <p>Many shared hosts switch off running commands from PHP, so neither the installer nor the updater uses the command line. They run the database changes inside the web request itself. The updater does this from the new version's own code, with a one-time token that only the signed-in owner gets. Database changes only move forward: a failed update puts the old code back, and the old code still works with the database.</p>
+
+    <h2>Caching</h2>
+    <table>
+      <tr><th>App caches</th><td>Settings, routes, views and events are cached at install and after every update, so each request reads a handful of files instead of dozens.</td></tr>
+      <tr><th>Cache store</th><td>Files, not the database, so a cache hit costs no database query on hosts that limit connections. Sessions stay in the database.</td></tr>
+      <tr><th>PHP opcache</th><td>Cleared for the files an update replaces, so the new code is used at once.</td></tr>
+      <tr><th>Browsers</th><td>Pictures and audio are kept for 30 days, scripts and styles for 7. Script addresses carry the version (<code>?v=0.1.0</code>), so an update is picked up at once.</td></tr>
+    </table>
+
+    <h2>Nothing runs in the background</h2>
+    <p>Email is sent during the request, so no cron job or worker is needed. Sorting posts into categories runs from your AI assistant on a schedule you set there.</p>
+
+    <h2>Build a release yourself</h2>
+    <p>With git, PHP 8.3, Composer, <code>zip</code> and <code>sha256sum</code>:</p>
+<pre><code>git clone https://github.com/Quantum-Billing-Company/ownbook.git
+cd ownbook
+scripts/build-release.sh</code></pre>
+    <p>The zips land in <code>dist/</code>. Pushing a tag such as <code>v0.1.0</code> that matches the <code>VERSION</code> file makes GitHub build them and attach them to a release.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Ownbook is open source under the MIT license.</span>
+    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+  </div>
+</footer>
+</body>
+</html>

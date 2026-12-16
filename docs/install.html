@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install Ownbook</title>
+  <meta name="description" content="How to install Ownbook on shared PHP hosting: requirements, uploading the zip, the web installer and your first sign-in.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">O</span>Ownbook</a>
+    <nav>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="updating.html">Updating</a>
+      <a href="connect.html">Connect your AI</a>
+      <a href="shared-hosting.html">Shared hosting</a>
+      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap narrow">
+    <h1>Install Ownbook</h1>
+    <p class="lead">You need about ten minutes, your hosting panel and an authenticator app on your phone.</p>
+
+    <h2>What you need</h2>
+    <table>
+      <tr><th>PHP</th><td>8.3 or newer, with <code>pdo_mysql</code> (or <code>pdo_sqlite</code>), <code>openssl</code>, <code>mbstring</code>, <code>fileinfo</code>, <code>tokenizer</code>, <code>xml</code>, <code>ctype</code> and <code>json</code></td></tr>
+      <tr><th>Helpful</th><td><code>zip</code> for one-click updates, <code>curl</code> for link previews, <code>gd</code> to shrink big photos and remove their location data</td></tr>
+      <tr><th>Database</th><td>MySQL or MariaDB. SQLite also works.</td></tr>
+      <tr><th>Web server</th><td>Apache or LiteSpeed with <code>mod_rewrite</code>, which most shared hosting has</td></tr>
+      <tr><th>HTTPS</th><td>Required for AI apps to connect. Most hosts give a free certificate.</td></tr>
+    </table>
+    <p>The installer checks all of these and tells you what is missing before it changes anything.</p>
+
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li>
+        <h3>Create a database</h3>
+        <p>In your hosting panel (cPanel, Plesk, DirectAdmin or similar), create an empty MySQL database and a user with full rights on it. Keep the database name, user name and password at hand.</p>
+      </li>
+      <li>
+        <h3>Upload and extract the zip</h3>
+        <p>Download <code>ownbook-&lt;version&gt;.zip</code> from the <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">releases page</a>, upload it with the file manager or FTP and extract it. You get a folder named <code>ownbook</code>.</p>
+        <ul>
+          <li><b>Best:</b> point your domain or subdomain at <code>ownbook/public</code>.</li>
+          <li><b>If you can't change where it points:</b> move everything inside <code>ownbook</code> into the domain's folder (for example <code>public_html</code>), including the hidden <code>.htaccess</code> files. They send every request into <code>public/</code> and keep everything else private.</li>
+        </ul>
+        <div class="note">Install Ownbook at the root of a domain or subdomain, such as <code>me.example.com</code>, not in a sub-folder. AI apps look for the sign-in settings at the root.</div>
+      </li>
+      <li>
+        <h3>Run the installer</h3>
+        <p>Open your domain in a browser. The installer opens by itself. Fill in the site name, the database details, your owner account and how to send email (<code>sendmail</code> works on most shared hosts), then press Install.</p>
+        <p>The installer writes your settings to <code>shared/.env</code>, creates the tables, makes the sign-in keys and builds the caches. It then locks itself. To run it again, delete <code>shared/storage/installed</code>.</p>
+      </li>
+      <li>
+        <h3>Sign in and set up two-factor sign-in</h3>
+        <p>Go to <code>https://your-site/login</code>. The first time, scan the QR code with an authenticator app, then keep the 8 recovery codes somewhere safe. Each one signs you in once if you lose your phone.</p>
+      </li>
+      <li>
+        <h3>Connect your AI assistant</h3>
+        <p>Follow <a href="connect.html">Connect your AI</a> to add your site to Claude, ChatGPT or another app.</p>
+      </li>
+    </ol>
+
+    <h2>Upload limits</h2>
+    <p>Ownbook takes pictures up to 10 MB (10 per post), audio up to 25 MB and files up to 20 MB. Your host's <code>upload_max_filesize</code> and <code>post_max_size</code> may be lower; the dashboard shows the host's limit. Video is shown with the provider's own player and is not uploaded, because shared hosting can't convert video.</p>
+
+    <h2>Email</h2>
+    <p>Visitors who leave an email get a link that confirms them and reserves their name. To change how email is sent later, edit the <code>MAIL_</code> lines in <code>shared/.env</code>, then press <b>Rebuild caches</b> on the dashboard's Updates page.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Ownbook is open source under the MIT license.</span>
+    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+  </div>
+</footer>
+</body>
+</html>

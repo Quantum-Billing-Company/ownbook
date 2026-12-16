@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update Ownbook</title>
+  <meta name="description" content="How Ownbook updates itself on shared hosting: upload the new zip, check every file, switch versions and switch back by itself if anything fails.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">O</span>Ownbook</a>
+    <nav>
+      <a href="install.html">Install</a>
+      <a href="updating.html" aria-current="page">Updating</a>
+      <a href="connect.html">Connect your AI</a>
+      <a href="shared-hosting.html">Shared hosting</a>
+      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap narrow">
+    <h1>Update Ownbook</h1>
+    <p class="lead">Updates happen from the dashboard. Your posts, uploads and settings are never touched.</p>
+
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li><h3>Download the new version</h3><p>Get the new <code>ownbook-&lt;version&gt;.zip</code> from the <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">releases page</a>.</p></li>
+      <li>
+        <h3>Give it to the dashboard</h3>
+        <p>Sign in, open <b>Updates</b> and choose the zip. If it is bigger than your host's upload limit, put it in <code>shared/updates/</code> with FTP or the file manager and pick it from the list instead.</p>
+      </li>
+      <li><h3>Let Ownbook check it</h3><p>Ownbook unpacks the new version next to the running one and checks every file against its SHA-256 checksum. Nothing changes on your site yet.</p></li>
+      <li><h3>Install it</h3><p>Press <b>Install version …</b>. The site shows a short maintenance page while the database is updated, the caches are rebuilt and the site switches to the new version.</p></li>
+    </ol>
+
+    <h2>If something goes wrong</h2>
+    <p>After switching, Ownbook asks your site for its health page. If the update fails at any point, or the site does not answer correctly, it puts the previous version back by itself and ends maintenance mode. You see what happened on the result page, and each update is logged in <code>shared/storage/logs/update.log</code>.</p>
+    <div class="note">The running version and the one before it are kept on the server. Database changes are never undone, so each version's database changes are written to work with the version before it.</div>
+
+    <h2>What an update keeps</h2>
+    <table>
+      <tr><th>Kept</th><td>Posts, comments, members, settings (<code>shared/.env</code>), sign-in keys, logs, private files (<code>shared/</code>) and your pictures and audio (<code>public/uploads/</code>)</td></tr>
+      <tr><th>Replaced</th><td>The code in <code>releases/</code> and the web files in <code>public/</code></td></tr>
+    </table>
+
+    <h2>Rebuild caches</h2>
+    <p>Ownbook caches its settings and routes for speed. After you edit <code>shared/.env</code> by hand, press <b>Rebuild caches</b> on the Updates page so the change takes effect.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Ownbook is open source under the MIT license.</span>
+    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+  </div>
+</footer>
+</body>
+</html>

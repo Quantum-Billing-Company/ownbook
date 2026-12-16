@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Copy my Facebook posts to my site",
+  "short_name": "My site importer",
+  "version": "1.0.0",
+  "description": "Copies the Facebook posts you wrote yourself, with their text and pictures, to your own LLM social site.",
+  "action": {
+    "default_title": "Copy my Facebook posts",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "alarms", "scripting", "tabs"],
+  "host_permissions": ["https://www.facebook.com/*", "https://web.facebook.com/*", "https://*.fbcdn.net/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "minimum_chrome_version": "110"
+}
