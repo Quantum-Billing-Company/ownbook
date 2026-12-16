@@ -20,7 +20,7 @@
 #
 # Composer runs here, not on the host: production packages only, an
 # authoritative class map, and no tests, docs or CI files inside vendor/.
-# Needs: git, php 8.3+, composer, zip, sha256sum.
+# Needs: git, php 8.5+, composer, zip, sha256sum.
 
 set -euo pipefail
 export LC_ALL=C

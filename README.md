@@ -39,7 +39,7 @@ Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-com
 
 ## Requirements
 
-- PHP 8.3 or newer with `pdo_mysql` (or `pdo_sqlite`), `openssl`, `mbstring`,
+- PHP 8.5 or newer with `pdo_mysql` (or `pdo_sqlite`), `openssl`, `mbstring`,
   `fileinfo`, `tokenizer`, `xml`, `ctype` and `json`
 - `zip` for one-click updates, `curl` for link previews and copying pictures from
   links, `gd` to shrink big photos and remove their location data
@@ -229,7 +229,7 @@ Updates page.
 
 ## Build a release from source
 
-You need git, PHP 8.3, Composer, `zip` and `sha256sum`.
+You need git, PHP 8.5, Composer, `zip` and `sha256sum`.
 
 ```bash
 git clone https://github.com/Quantum-Billing-Company/ownbook.git

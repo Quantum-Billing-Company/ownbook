@@ -90,7 +90,7 @@ function makeOauthKeys(string $storage): void
 function requirements(string $root, ?string $shared, string $web): array
 {
     $checks = [
-        'PHP 8.3 or newer (you have '.PHP_VERSION.')' => version_compare(PHP_VERSION, '8.3.0', '>='),
+        'PHP 8.5 or newer (you have '.PHP_VERSION.')' => version_compare(PHP_VERSION, '8.5.0', '>='),
     ];
     foreach (['pdo', 'openssl', 'mbstring', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo', 'filter', 'hash', 'session'] as $ext) {
         $checks["PHP extension: $ext"] = extension_loaded($ext);
