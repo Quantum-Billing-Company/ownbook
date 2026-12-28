@@ -63,13 +63,14 @@ function send(msg) {
 }
 
 async function load() {
-    var s = await chrome.storage.local.get(FIELDS.concat(['log']));
+    var s = await chrome.storage.local.get(FIELDS.concat(['log', 'progress']));
     FIELDS.forEach(function (f) {
         if (s[f] === undefined) return;
         var el = $(f);
         if (el.type === 'checkbox') el.checked = !!s[f]; else el.value = s[f];
     });
     showLog(s.log);
+    if (s.progress) say(s.progress);
 }
 
 // Keeps what is typed right away. Chrome closes this window as soon as it loses focus,
@@ -150,8 +151,14 @@ $('autoNow').addEventListener('click', async function () {
     say(r.text, !r.ok);
 });
 
+$('stop').addEventListener('click', async function () {
+    var r = await send({ type: 'stop' });
+    say(r.text, !r.ok);
+});
+
 chrome.storage.onChanged.addListener(function (changes) {
     if (changes.log) showLog(changes.log.newValue);
+    if (changes.progress && changes.progress.newValue) say(changes.progress.newValue);
 });
 
 load();
