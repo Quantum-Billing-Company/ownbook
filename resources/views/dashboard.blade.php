@@ -37,6 +37,25 @@
             <p class="meta">To install: download ownbook-extension-{{ config('app.version') }}.zip from the Ownbook releases page and unzip it, open chrome://extensions, turn on Developer mode, press Load unpacked and pick the unzipped folder. Then open the extension and enter the site address and the key.</p>
         </div>
 
+        <div class="card" id="drafts">
+            <h2 style="margin-top:0">Drafts and scheduled posts @if ($drafts->isNotEmpty())<span class="count">{{ $drafts->count() }}</span>@endif</h2>
+            @forelse ($drafts as $d)
+                <div class="draft-row" dir="auto">
+                    <div class="draft-main">
+                        <a href="{{ $d->url() }}"><strong>{{ \Illuminate\Support\Str::limit($d->title ?: ($d->excerpt(80) ?: '('.$d->type.')'), 80) }}</strong></a>
+                        <div class="meta">
+                            @if ($d->isScheduled())<span class="badge pinned">Scheduled</span> publishes {{ $d->published_at->diffForHumans() }}
+                            @else<span class="badge verified">Draft</span> saved {{ $d->updated_at->diffForHumans() }}@endif
+                        </div>
+                    </div>
+                    <form method="post" action="{{ route('post.publish', $d) }}">@csrf<button class="btn small" name="action" value="publish">{{ $d->isScheduled() ? 'Publish now' : 'Publish' }}</button></form>
+                    <form method="post" action="{{ route('post.delete', $d) }}" onsubmit="return confirm('Delete this draft? This cannot be undone.')">@csrf @method('DELETE')<button class="btn small secondary">Delete</button></form>
+                </div>
+            @empty
+                <p class="meta">No drafts. Tick "Save as a draft" under "Category, hashtags and more" when you post, or use "Move to drafts" under a post.</p>
+            @endforelse
+        </div>
+
         <div class="card">
             <h2 style="margin-top:0">Members</h2>
             @forelse ($members as $m)

@@ -45,6 +45,12 @@
         .pinned-list li:last-child { border-bottom:0; }
         .pinned-list img { width:48px; height:48px; object-fit:cover; border-radius:6px; flex-shrink:0; }
         .badge.pinned { background:#fff4e5; color:var(--amber); }
+        .badge.draft { background:#fdecea; color:#b3261e; }
+        .count { display:inline-block; background:#b3261e; color:#fff; border-radius:10px; font-size:.75rem; padding:0 7px; vertical-align:middle; }
+        .draft-row { display:flex; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+        .draft-row .draft-main { flex:1; min-width:0; }
+        .draft-row form { margin:0; }
+        .drafts-note { background:#fff8e1; }
         .pin-row { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
         .pin-row a { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .pin-row form { display:flex; gap:6px; margin:0; }

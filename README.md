@@ -195,6 +195,9 @@ You can see and remove connected apps in the dashboard.
   fill them in, an About text and social links (dashboard, **Your profile in the
   sidebar**). Your AI can change all of it with `update_profile`. The About text is
   also its own page at `/p/about`.
+- Drafts and posts set for later are listed in the dashboard under **Drafts and
+  scheduled posts**, with Publish and Delete. Under a live post, **Move to drafts**
+  hides it again.
 - Upload a site icon in the dashboard: it becomes the browser tab icon and shows next to
   the site name. Without one, the Ownbook "O" is used.
 - Change your name on the Account page (it shows on your posts and comments), or ask
@@ -347,6 +350,17 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (drafts)
+
+- **Drafts**: the dashboard lists drafts and posts set to publish later
+  (**Drafts and scheduled posts**, with a count), each with Publish (or Publish now)
+  and Delete. Under each post the owner sees **Publish** on a draft or **Move to
+  drafts** on a live one (`POST /dashboard/posts/{post}/publish`). The home page tells
+  the owner how many drafts are waiting. Drafts show a red "Draft · only you can see it"
+  label. `Post::scopeUnpublished()`, `isScheduled()`; `tests/drafts.php`. The owner's AI
+  already had this: `list_posts` with `status: draft`, and `update_post` with
+  `status: published`.
 
 ### 2026-12-28 (site icon)
 

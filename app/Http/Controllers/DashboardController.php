@@ -50,6 +50,7 @@ class DashboardController extends Controller
             ],
             'apps' => $apps,
             'pinned' => Post::pinned()->get(),
+            'drafts' => Post::unpublished()->latest('updated_at')->limit(100)->get(),
             'social' => Setting::socialLinks(),
             'aboutText' => (string) Page::where('slug', Page::ABOUT_SLUG)->value('body'),
         ]);
@@ -134,6 +135,22 @@ class DashboardController extends Controller
         Page::saveAbout($data['about'] ?? '');
 
         return back()->with('status', 'Profile saved.');
+    }
+
+    public function publish(Request $request, Post $post, PostWriter $writer): RedirectResponse
+    {
+        $action = $request->validate(['action' => 'required|in:publish,draft'])['action'];
+
+        if ($action === 'publish') {
+            // Publish now, also when it was set to publish later.
+            $writer->update($post, ['status' => 'published'] + ($post->isScheduled() || ! $post->published_at ? ['publish_at' => now()->toDateTimeString()] : []));
+
+            return redirect($post->fresh()->url())->with('status', 'Published.');
+        }
+
+        $writer->update($post, ['status' => 'draft']);
+
+        return back()->with('status', 'Moved to drafts. Only you can see it now.');
     }
 
     public function pin(Request $request, Post $post): RedirectResponse

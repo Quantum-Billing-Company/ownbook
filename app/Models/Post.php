@@ -218,6 +218,19 @@ class Post extends Model
         }
     }
 
+    /** Drafts and posts set to publish later: everything visitors can't see yet. */
+    public function scopeUnpublished(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->where('status', 'draft')
+            ->orWhereNull('published_at')
+            ->orWhere('published_at', '>', now()));
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->status === 'published' && $this->published_at !== null && $this->published_at->isFuture();
+    }
+
     public function isPinned(): bool
     {
         return $this->pinned_order !== null;

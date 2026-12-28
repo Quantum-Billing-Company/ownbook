@@ -22,6 +22,10 @@
         @if (session('status'))<div class="alert ok">{{ session('status') }}</div>@endif
         @if (auth()->user()?->is_owner && empty($heading) && $search === '' && $posts->onFirstPage())
             @include('site._composer')
+            @php($draftCount = \App\Models\Post::unpublished()->count())
+            @if ($draftCount)
+                <div class="card drafts-note">📝 {{ $draftCount === 1 ? 'You have 1 draft or scheduled post.' : 'You have '.$draftCount.' drafts or scheduled posts.' }} <a href="{{ route('dashboard') }}#drafts">See and publish them</a></div>
+            @endif
         @endif
         @if (!empty($heading))
             <div class="card"><h1 style="margin:0">{{ $heading }}</h1>@if (!empty($subheading))<p class="meta">{{ $subheading }}</p>@endif</div>

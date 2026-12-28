@@ -72,6 +72,7 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::post('/dashboard/posts', [ComposerController::class, 'store'])->name('composer.store');
     Route::delete('/dashboard/posts/{post}', [DashboardController::class, 'deletePost'])->name('post.delete');
     Route::post('/dashboard/posts/{post}/pin', [DashboardController::class, 'pin'])->name('post.pin');
+    Route::post('/dashboard/posts/{post}/publish', [DashboardController::class, 'publish'])->name('post.publish');
     Route::delete('/dashboard/attachments/{attachment}', [DashboardController::class, 'deleteAttachment'])->name('attachment.delete');
     Route::delete('/dashboard/pages/{page}', [DashboardController::class, 'deletePage'])->name('page.delete');
     Route::get('/dashboard/preview', [ComposerController::class, 'preview'])->name('composer.preview')->middleware('throttle:60,1');
