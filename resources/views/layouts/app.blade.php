@@ -220,6 +220,9 @@
         .side-links a, .side-links summary { color:var(--text); }
         .side-links .mcp-url { font-size:.8rem; color:var(--muted); word-break:break-all; }
         .get-site { text-align:center; }
+        .source-link { margin:10px 0 0; font-size:.9rem; }
+        .source-link a { color:var(--muted); }
+        .source-link a:hover { color:var(--blue); }
         .get-site .btn { display:inline-block; margin-top:6px; text-decoration:none; }
         select { -webkit-appearance:none; appearance:none; width:100%; max-width:100%; padding:9px 12px; padding-inline-end:36px; border:1px solid #ccd0d5; border-radius:8px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2365676b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; color:var(--text); font:inherit; line-height:1.3; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
         [dir=rtl] select { background-position:left 12px center; }

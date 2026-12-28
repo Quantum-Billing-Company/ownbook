@@ -37,10 +37,11 @@ class Setting extends Model
         'font_size' => ['string', '16'],
         'line_height' => ['string', '1.5'],
         'show_get_site_box' => ['bool', true],
+        'show_source_link' => ['bool', true],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
-    public const EDITABLE_FLAGS = ['comments_enabled', 'likes_enabled', 'moderate_unverified', 'moderate_all', 'require_email_for_comments', 'registration_enabled', 'show_get_site_box'];
+    public const EDITABLE_FLAGS = ['comments_enabled', 'likes_enabled', 'moderate_unverified', 'moderate_all', 'require_email_for_comments', 'registration_enabled', 'show_get_site_box', 'show_source_link'];
 
     public static function all_values(): array
     {

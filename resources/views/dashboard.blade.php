@@ -292,6 +292,7 @@
                         <option value="{{ $lh }}" @selected(\App\Support\Fonts::lineHeight($settings['line_height'] ?? '1.5') === $lh)>{{ $lh === '1.5' ? __(':value (normal)', ['value' => $lh]) : $lh }}</option>
                     @endforeach
                 </select>
+                <label class="check"><input type="checkbox" name="show_source_link" value="1" @checked($settings['show_source_link'] ?? true)> {{ __('Show a link to the original post (for example on Facebook)') }}</label>
                 <label class="check"><input type="checkbox" name="show_get_site_box" value="1" @checked($settings['show_get_site_box'] ?? true)> {{ __('Show “Want a site like this?” in the sidebar') }}</label>
                 <h4 class="set-group">{{ __('Comments') }}</h4>
                 <label class="check"><input type="checkbox" name="comments_enabled" value="1" @checked($settings['comments_enabled'])> {{ __('Allow comments') }}</label>

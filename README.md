@@ -425,6 +425,11 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 - Zain is the default font now (was Cairo). Sites that already saved a font keep it.
 - **Line height** setting `line_height` (1, 1.5, 2, 2.5, 3 or 4; default 1.5) in
   Dashboard, Settings, Look and the `site_settings` MCP tool (`Fonts::LINE_HEIGHTS`).
+- **Link to the original post**: posts copied from elsewhere (`source_url`, such as the
+  Facebook post the extension copied) show "See the original post on Facebook" under the
+  post, and "from Facebook" next to the date (`Post::sourceLink()`, which names the site
+  and accepts only http(s) addresses). Setting `show_source_link`, on by default, in
+  Dashboard, Settings, Look and `site_settings`.
 
 ### 2026-12-29 (look)
 

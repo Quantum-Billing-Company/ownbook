@@ -4,6 +4,7 @@
 @php($docs = $post->files())
 @php($embed = $post->embed())
 @php($preview = $post->link_preview)
+@php($sourceLink = $post->sourceLink())
 <article class="card" id="post-{{ $post->id }}">
     <div class="post-head">
         @if ($post->user?->avatarUrl())<img class="avatar" src="{{ $post->user->avatarUrl() }}" alt="">@else<div class="avatar">{{ mb_strtoupper(mb_substr($post->user?->name ?? 'O', 0, 1)) }}</div>@endif
@@ -15,7 +16,7 @@
                 @if ($post->isPinned()) <span class="badge pinned">📌 {{ __('Pinned') }}</span> @endif
             </div>
             <div class="meta"><a href="{{ $post->url() }}" style="color:inherit">{{ $post->published_at?->diffForHumans() ?? __('Not published') }}</a>
-                @if ($post->source_url) · <a href="{{ $post->source_url }}" rel="nofollow noopener" target="_blank" style="color:inherit">{{ __('from Facebook') }}</a>@endif</div>
+                @if ($sourceLink && ($siteSettings['show_source_link'] ?? true)) · <a href="{{ $sourceLink['url'] }}" rel="nofollow noopener" target="_blank" style="color:inherit">{{ __('from :site', ['site' => $sourceLink['site']]) }}</a>@endif</div>
         </div>
     </div>
 
@@ -93,6 +94,10 @@
         <div class="tags">
             @foreach ($post->hashtags as $tag)<a href="{{ $tag->url() }}">#{{ $tag->name }}</a>@endforeach
         </div>
+    @endif
+
+    @if ($sourceLink && ($siteSettings['show_source_link'] ?? true))
+        <p class="source-link"><a href="{{ $sourceLink['url'] }}" rel="nofollow noopener" target="_blank">↗ {{ __('See the original post on :site', ['site' => $sourceLink['site']]) }}</a></p>
     @endif
 
     <div class="stats">

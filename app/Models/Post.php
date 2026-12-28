@@ -160,6 +160,25 @@ class Post extends Model
         return $this->isHtml() ? \App\Support\RichText::toText($this->body) : (string) $this->body;
     }
 
+    /**
+     * The original post this one was copied from (source_url), as [url, site name], or
+     * null when there is none or it is not a web address.
+     *
+     * @return array{url: string, site: string}|null
+     */
+    public function sourceLink(): ?array
+    {
+        $url = (string) $this->source_url;
+        if (! preg_match('#^https?://#i', $url) || ! ($host = parse_url($url, PHP_URL_HOST))) {
+            return null;
+        }
+        $host = strtolower(preg_replace('/^(www|m|mobile|web)\./i', '', $host));
+        $names = ['facebook.com' => 'Facebook', 'fb.watch' => 'Facebook', 'fb.com' => 'Facebook', 'instagram.com' => 'Instagram',
+            'x.com' => 'X', 'twitter.com' => 'X', 'linkedin.com' => 'LinkedIn', 'threads.net' => 'Threads', 'youtube.com' => 'YouTube', 'tiktok.com' => 'TikTok'];
+
+        return ['url' => $url, 'site' => $names[$host] ?? $host];
+    }
+
     /** The website fingerprint of a signed-in owner or member (the owner is "u", members "v"). */
     public static function fingerprintFor(?User $user): ?string
     {
