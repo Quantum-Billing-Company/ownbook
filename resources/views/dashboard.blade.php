@@ -1,5 +1,9 @@
 @extends('layouts.app', ['title' => __('Dashboard')])
 
+@push('head')
+<style>{!! \App\Support\Fonts::faceCss() !!} .font-preview { margin:8px 0 4px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; } .font-preview > div { padding:4px 0; border-bottom:1px solid var(--line); } .font-preview > div:last-child { border-bottom:none; } .font-preview [dir=rtl] { text-align:right; } .font-preview [dir=ltr] { text-align:left; }</style>
+@endpush
+
 @section('body')
 <div class="layout">
     <main>
@@ -256,13 +260,33 @@
                         <option value="{{ $code }}" @selected($settings['site_locale'] === $code)>{{ $lang[1] }}@if ($lang[1] !== $lang[0]) ({{ $lang[0] }})@endif</option>
                     @endforeach
                 </select>
-                <p class="meta" style="margin:4px 0 0">{{ __('Visitors see this language unless they pick another one at the bottom of the page.') }}</p>
+                <p class="meta" style="margin:4px 0 0">{{ __('Visitors see this language unless they pick another one from the language menu.') }}</p>
                 <label for="text_direction">{{ __('Text direction') }}</label>
                 <select id="text_direction" name="text_direction">
                     <option value="auto" @selected($settings['text_direction'] === 'auto')>{{ __('Follow the language') }}</option>
                     <option value="rtl" @selected($settings['text_direction'] === 'rtl')>{{ __('Right to left') }}</option>
                     <option value="ltr" @selected($settings['text_direction'] === 'ltr')>{{ __('Left to right') }}</option>
                 </select>
+                <h4 class="set-group">{{ __('Look') }}</h4>
+                @php($curFont = \App\Support\Fonts::current($settings['site_font'] ?? null))
+                <label for="site_font">{{ __('Font') }}</label>
+                <select id="site_font" name="site_font">
+                    @foreach (\App\Support\Fonts::ALL as $key => [$fontName, $family])
+                        <option value="{{ $key }}" @selected($curFont === $key)>{{ $family ? $fontName : __($fontName) }}</option>
+                    @endforeach
+                </select>
+                <div class="font-preview">
+                    @foreach (\App\Support\Fonts::ALL as $key => [$fontName, $family])
+                        <div style="font-family:{{ \App\Support\Fonts::stack($key) }}"><div class="meta">{{ $family ? $fontName : __($fontName) }}</div><div dir="rtl" lang="ar">مرحبًا بك في موقعي</div><div dir="ltr" lang="en">Hello from my site</div></div>
+                    @endforeach
+                </div>
+                <label for="font_size">{{ __('Text size') }}</label>
+                <select id="font_size" name="font_size" class="inline-select">
+                    @foreach (\App\Support\Fonts::SIZES as $px)
+                        <option value="{{ $px }}" @selected(\App\Support\Fonts::size($settings['font_size'] ?? 16) === $px)>{{ $px === 16 ? __(':size px (normal)', ['size' => $px]) : __(':size px', ['size' => $px]) }}</option>
+                    @endforeach
+                </select>
+                <label class="check"><input type="checkbox" name="show_get_site_box" value="1" @checked($settings['show_get_site_box'] ?? true)> {{ __('Show “Want a site like this?” in the sidebar') }}</label>
                 <h4 class="set-group">{{ __('Comments') }}</h4>
                 <label class="check"><input type="checkbox" name="comments_enabled" value="1" @checked($settings['comments_enabled'])> {{ __('Allow comments') }}</label>
                 <label class="check"><input type="checkbox" name="allow_anonymous_comments" value="1" @checked(! $settings['require_email_for_comments'])> {{ __('Allow anonymous comments (no account or email needed)') }}</label>

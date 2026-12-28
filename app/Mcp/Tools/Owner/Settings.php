@@ -28,6 +28,9 @@ class Settings extends BaseTool
             'owner_name' => 'nullable|string|min:2|max:60',
             'site_locale' => 'nullable|string|in:'.implode(',', array_keys(\App\Support\Locales::ALL)),
             'text_direction' => 'nullable|in:auto,rtl,ltr',
+            'show_get_site_box' => 'nullable|boolean',
+            'site_font' => 'nullable|in:'.implode(',', array_keys(\App\Support\Fonts::ALL)),
+            'font_size' => 'nullable|integer|in:'.implode(',', \App\Support\Fonts::SIZES),
         ]);
 
         $changed = [];
@@ -38,7 +41,7 @@ class Settings extends BaseTool
             }
         }
 
-        foreach (['site_locale', 'text_direction'] as $key) {
+        foreach (['site_locale', 'text_direction', 'site_font', 'font_size'] as $key) {
             if (filled($data[$key] ?? null)) {
                 Setting::put($key, $data[$key]);
                 $changed[] = $key;
@@ -73,6 +76,9 @@ class Settings extends BaseTool
             'owner_name' => $schema->string()->description('The owner\'s display name, shown on posts and comments.'),
             'site_locale' => $schema->string()->enum(array_keys(\App\Support\Locales::ALL))->description('The site\'s default language: en, ar (Arabic), zh (Chinese, Simplified), hi, es, fr, bn, pt, ru, ur (Urdu), id (Indonesian), fil (Filipino). Visitors can still pick another.'),
             'text_direction' => $schema->string()->enum(['auto', 'rtl', 'ltr'])->description('auto follows the language (right to left for Arabic and Urdu).'),
+            'show_get_site_box' => $schema->boolean()->description('Show the "Want a site like this? Get it here for free." box in the sidebar.'),
+            'site_font' => $schema->string()->enum(array_keys(\App\Support\Fonts::ALL))->description('The site\'s font: cairo (default), zain, noto-kufi-arabic, or system (the device\'s own font).'),
+            'font_size' => $schema->integer()->enum(\App\Support\Fonts::SIZES)->description('Base text size in pixels (default 16).'),
         ];
     }
 }

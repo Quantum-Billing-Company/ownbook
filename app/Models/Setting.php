@@ -33,10 +33,13 @@ class Setting extends Model
         'site_icon' => ['string', ''],
         'site_locale' => ['string', 'en'],
         'text_direction' => ['string', 'auto'],
+        'site_font' => ['string', 'cairo'],
+        'font_size' => ['string', '16'],
+        'show_get_site_box' => ['bool', true],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
-    public const EDITABLE_FLAGS = ['comments_enabled', 'likes_enabled', 'moderate_unverified', 'moderate_all', 'require_email_for_comments', 'registration_enabled'];
+    public const EDITABLE_FLAGS = ['comments_enabled', 'likes_enabled', 'moderate_unverified', 'moderate_all', 'require_email_for_comments', 'registration_enabled', 'show_get_site_box'];
 
     public static function all_values(): array
     {

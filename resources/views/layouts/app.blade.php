@@ -20,10 +20,16 @@
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     @if (! empty($noindex))<meta name="robots" content="noindex, follow">@endif
     @stack('head')
+    @php($obFont = \App\Support\Fonts::current($siteSettings['site_font'] ?? null))
+    @php($obFontSize = \App\Support\Fonts::size($siteSettings['font_size'] ?? 16))
+    @if (\App\Support\Fonts::ALL[$obFont][1])<link rel="preload" href="{{ asset('fonts/'.$obFont.'/'.$obFont.'-regular.woff2') }}" as="font" type="font/woff2" crossorigin>@endif
     <style>
+        {!! \App\Support\Fonts::faceCss($obFont) !!}
         :root { --blue:#1877f2; --bg:#f0f2f5; --card:#fff; --text:#1c1e21; --muted:#65676b; --line:#e4e6eb; --green:#2e7d32; --amber:#b26a00; }
         * { box-sizing: border-box; }
-        body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+        html { font-size: {{ $obFontSize }}px; }
+        body { margin:0; font-family: {!! \App\Support\Fonts::stack($obFont) !!}; background:var(--bg); color:var(--text); line-height:1.5; }
+        button, input, select, textarea { font-family: inherit; }
         a { color: var(--blue); text-decoration: none; }
         a:hover { text-decoration: underline; }
         header.top { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
@@ -197,8 +203,31 @@
         .lang-menu ul { position:absolute; bottom:1.8em; inset-inline-start:50%; transform:translateX(-50%); background:var(--card); box-shadow:0 2px 10px rgba(0,0,0,.18); border-radius:8px; list-style:none; margin:0; padding:6px 0; min-width:170px; text-align:start; z-index:20; }
         [dir=rtl] .lang-menu ul { transform:translateX(50%); }
         .lang-menu li a { display:block; padding:4px 14px; color:var(--text); }
+        .lang-top summary, .lang-side summary { padding:5px 10px; border-radius:999px; background:var(--bg); white-space:nowrap; font-size:.9rem; }
+        .lang-top summary:hover, .lang-side summary:hover { background:var(--line); }
+        .lang-menu.lang-top { margin:0; }
+        .lang-top ul { bottom:auto; top:calc(100% + 6px); inset-inline-start:auto; inset-inline-end:0; transform:none; }
+        [dir=rtl] .lang-top ul { transform:none; }
+        .lang-side { margin:0; }
+        .lang-side summary > span[aria-hidden] { display:none; }
+        .lang-side ul { bottom:auto; top:calc(100% + 6px); inset-inline-start:0; transform:none; }
+        [dir=rtl] .lang-side ul { transform:none; }
+        .side-links ul { list-style:none; margin:0; padding:0; }
+        .side-links li { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); }
+        .side-links li:last-child { border-bottom:none; }
+        .side-links .ic { width:28px; height:28px; flex:0 0 28px; display:inline-grid; place-items:center; border-radius:50%; background:var(--bg); font-size:.95rem; }
+        .side-links a, .side-links summary { color:var(--text); }
+        .side-links .mcp-url { font-size:.8rem; color:var(--muted); word-break:break-all; }
+        .get-site { text-align:center; }
+        .get-site .btn { display:inline-block; margin-top:6px; text-decoration:none; }
+        select { -webkit-appearance:none; appearance:none; width:100%; max-width:100%; padding:9px 12px; padding-inline-end:36px; border:1px solid #ccd0d5; border-radius:8px; background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2365676b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; color:var(--text); font:inherit; line-height:1.3; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+        [dir=rtl] select { background-position:left 12px center; }
+        select:hover { border-color:#a8adb3; }
+        select:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(24,119,242,.18); }
+        select::-ms-expand { display:none; }
+        .api-key-form select, .inline-select { width:auto; min-width:150px; }
         .lang-menu li a[aria-current] { font-weight:700; color:var(--blue); }
-        [dir=rtl] body { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif; }
+        @if ($obFont === 'system')[dir=rtl] body { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif; }@endif
         code, pre, input[type=email], input[type=url] { direction: ltr; unicode-bidi: isolate; }
         [dir=rtl] code.block, [dir=rtl] pre { text-align: left; }
         table { width:100%; border-collapse:collapse; }
@@ -219,6 +248,7 @@
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search posts') }}">
         </form>
         <nav class="account">
+            @include('site._lang_menu', ['where' => 'top'])
             @auth
                 @if (auth()->user()->is_owner)<a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>@endif
                 <a href="{{ route('account') }}" class="me">@if (auth()->user()->avatarUrl())<img class="avatar xs" src="{{ auth()->user()->avatarUrl() }}" alt="">@endif{{ auth()->user()->name }}</a>
@@ -234,15 +264,8 @@
 @yield('body')
 
 <footer>
-    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · <a href="{{ route('reader-app') }}">{{ __('Get the app') }}</a> · <a href="{{ route('get-ownbook') }}">{{ __('Get your own free site') }}</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
-    <details class="lang-menu">
-        <summary>🌐 {{ \App\Support\Locales::ALL[$obLocale][1] ?? 'English' }}</summary>
-        <ul>
-            @foreach (\App\Support\Locales::ALL as $code => $lang)
-                <li><a href="{{ route('locale.switch', $code) }}" lang="{{ \App\Support\Locales::htmlLang($code) }}" rel="nofollow" @if ($code === $obLocale) aria-current="true" @endif>{{ $lang[1] }}</a></li>
-            @endforeach
-        </ul>
-    </details>
+    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · <a href="{{ route('reader-app') }}">{{ __('Get the app') }}</a> · <a href="{{ route('get-ownbook') }}">{{ __('Powered by Ownbook') }}</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
+    @include('site._lang_menu', ['where' => 'foot'])
 </footer>
 {{-- Interface text for the page's scripts, in the visitor's language. --}}
 @auth<script src="{{ asset('js/reactions.js') }}?v={{ config('app.version') }}" defer></script>@endauth

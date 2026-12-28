@@ -64,6 +64,8 @@ class DashboardController extends Controller
             'site_description' => 'nullable|string|max:500',
             'site_locale' => 'nullable|string|in:'.implode(',', array_keys(\App\Support\Locales::ALL)),
             'text_direction' => 'nullable|in:auto,rtl,ltr',
+            'site_font' => 'nullable|in:'.implode(',', array_keys(\App\Support\Fonts::ALL)),
+            'font_size' => 'nullable|integer|in:'.implode(',', \App\Support\Fonts::SIZES),
         ]);
 
         Setting::put('site_title', $data['site_title']);
@@ -72,6 +74,12 @@ class DashboardController extends Controller
         }
         if (! empty($data['text_direction'])) {
             Setting::put('text_direction', $data['text_direction']);
+        }
+        if (! empty($data['site_font'])) {
+            Setting::put('site_font', $data['site_font']);
+        }
+        if (! empty($data['font_size'])) {
+            Setting::put('font_size', (string) $data['font_size']);
         }
         Setting::put('site_description', $data['site_description'] ?? '');
 

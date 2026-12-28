@@ -44,4 +44,10 @@
     ExpiresByType application/javascript "access plus 7 days"
     ExpiresByType text/javascript "access plus 7 days"
     ExpiresByType text/css "access plus 7 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Web fonts (public/fonts).
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
 </IfModule>

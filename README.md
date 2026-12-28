@@ -216,6 +216,9 @@ You can see and remove connected apps in the dashboard.
   reaction per person, and picking it again removes it. Each post shows its top three
   reactions and the total. Click that total to see who reacted with what. Visitors'
   assistants react with the `like` tool (`reaction`: `love`, `haha`...).
+- Pick the site's font (Cairo, Zain, Noto Kufi Arabic or the device's own) and base text
+  size in the dashboard under **Settings**, **Look**. There you can also hide the
+  "Want a site like this?" box in the sidebar.
 - Choose the site's language and text direction in the dashboard (see
   [Languages](#languages)), or ask your AI (`site_settings` with `site_locale` and
   `text_direction`).
@@ -307,7 +310,8 @@ Indonesian and Filipino.
   the dashboard (**Settings**, **Language**). Visitors see this language.
 - **Text direction**: Arabic and Urdu are shown right to left, the others left to right.
   **Text direction** in the same place lets you force right to left or left to right.
-- **Visitors** can pick another language from the menu at the bottom of every page. The
+- **Visitors** can pick another language from the 🌐 menu in the top bar (also in the
+  sidebar and the footer). The
   site remembers it in a cookie (`ob_lang`) for a year.
 - Posts, comments and pages are shown as written. Text in another script lines up by
   itself (`dir="auto"`).
@@ -415,6 +419,23 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (look)
+
+- **Language menu in the top bar** (`site/_lang_menu.blade.php`), because infinite
+  scroll keeps the footer out of reach. The same menu is in the sidebar and the footer.
+- **Fonts**: Cairo (default), Zain and Noto Kufi Arabic in `public/fonts/<key>/` (WOFF2,
+  regular and bold, with their SIL Open Font License files), or the device's own font.
+  `App\Support\Fonts` lists them; settings `site_font` and `font_size` (14 to 20 px,
+  sets the root size so everything in `rem` scales). Only the chosen font is loaded
+  (preloaded, `font-display: swap`). Dashboard **Settings, Look** has a preview of each.
+  The `site_settings` MCP tool takes `site_font` and `font_size` too.
+- **Sidebar**: a "Want a site like this? Get it here for free." box (setting
+  `show_get_site_box`, on by default), and a links box with icons: home, RSS feed, Get
+  the app, Powered by Ownbook, AI assistants address, language. The footer keeps its
+  links; "Get your own free site" there now reads "Powered by Ownbook".
+- **Select boxes** have their own style (rounded, chevron, focus ring), mirrored for right
+  to left.
 
 ### 2026-12-28 (Facebook "See less")
 

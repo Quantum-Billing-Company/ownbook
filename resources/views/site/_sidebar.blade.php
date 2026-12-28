@@ -40,9 +40,17 @@
             <a class="app-card-qr" href="{{ route('reader-app') }}" aria-label="{{ __('Read this site in the app') }}">{{ \App\Support\ReaderApp::qrSvg(132) }}</a>
             <p class="meta">{{ __('Scan with your phone camera or with the app') }}</p>
             @include('site._play_badge')
-            <p class="meta" style="margin:10px 0 0"><a href="{{ route('get-ownbook') }}">{{ __('Want a site like this? It\'s free.') }}</a></p>
         </div>
     @endunless
+    @if ($siteSettings['show_get_site_box'] ?? true)
+        @unless (request()->routeIs('get-ownbook'))
+            <div class="card get-site">
+                <h3>{{ __('Want a site like this?') }}</h3>
+                <p class="meta" style="margin:0">{{ __('Get it here for free.') }}</p>
+                <a class="btn small" href="{{ route('get-ownbook') }}">{{ __('Get your free site') }}</a>
+            </div>
+        @endunless
+    @endif
     <div class="card connect">
         <h3>{{ __('Visit with your AI assistant') }}</h3>
         <p class="meta">{{ __('Add this site as a connector in Claude, ChatGPT or another assistant to read, like, comment and share from your chat.') }}</p>
@@ -69,4 +77,14 @@
             @endforeach
         </div>
     @endif
+    <div class="card side-links">
+        <ul>
+            <li><span class="ic" aria-hidden="true">🏠</span><a href="{{ route('home') }}" dir="auto">{{ $siteSettings['site_title'] }}</a></li>
+            <li><span class="ic" aria-hidden="true">📡</span><a href="{{ route('feed') }}">{{ __('RSS feed') }}</a></li>
+            <li><span class="ic" aria-hidden="true">📱</span><a href="{{ route('reader-app') }}">{{ __('Get the app') }}</a></li>
+            <li><span class="ic" aria-hidden="true">⚡</span><a href="{{ route('get-ownbook') }}">{{ __('Powered by Ownbook') }}</a></li>
+            <li><span class="ic" aria-hidden="true">🤖</span><div>{{ __('AI assistants:') }}<br><a class="mcp-url" href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a></div></li>
+            <li><span class="ic" aria-hidden="true">🌐</span>@include('site._lang_menu', ['where' => 'side'])</li>
+        </ul>
+    </div>
 </aside>
