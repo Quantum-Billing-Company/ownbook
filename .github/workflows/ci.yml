@@ -109,3 +109,7 @@ jobs:
             exit 0
           fi
           scripts/deploy-cpanel.sh "dist/ownbook-$DEPLOY_VERSION.zip" "$DEPLOY_VERSION"
+
+      - name: Check that AI apps can find the owner sign-in (OAuth)
+        continue-on-error: true
+        run: scripts/check-oauth.sh https://faceprintlab.com
