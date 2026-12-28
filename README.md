@@ -242,6 +242,21 @@ scripts/build-release.sh
 a tag such as `v0.1.0` that matches `VERSION` makes GitHub Actions build the zips and
 attach them to a GitHub release.
 
+### Automatic deploys to faceprintlab.com
+
+Every push to `main` that passes CI is built and installed on
+[faceprintlab.com](https://faceprintlab.com) by the `deploy` job in
+`.github/workflows/ci.yml`. It builds a zip with its own version (`VERSION` plus
+the run number, such as `0.1.0-12`) and runs `scripts/deploy-cpanel.sh`, which
+sends it through the cPanel API and switches the site the same way
+**Dashboard > Updates** does: the release's `deploy/activate.php` checks every
+file, runs the migrations and goes back to the previous version if the site does
+not answer. Run the CI workflow by hand to deploy again.
+
+It needs the repository secrets `CPANEL_USER`, `CPANEL_TOKEN` (a cPanel API token)
+and `DEPLOY_SITE_DIR` (the site folder on the server). It only updates a site that
+is already installed; the first install is done once with the web installer.
+
 ## Development
 
 A plain checkout runs like any Laravel app, with its own `.env` and `storage/`, and

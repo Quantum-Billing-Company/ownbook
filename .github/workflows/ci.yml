@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -53,3 +54,54 @@ jobs:
           name: ownbook-build
           path: dist/*.zip*
           retention-days: 7
+
+  # Every push to main that passes the checks above goes live on faceprintlab.com.
+  # The zip gets its own version (VERSION-run number), is sent through the cPanel
+  # API and switched on by the release's own deploy/activate.php, which checks
+  # the files, runs the migrations and goes back to the previous version if the
+  # site does not answer. See scripts/deploy-cpanel.sh.
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-faceprintlab
+      cancel-in-progress: false
+    environment:
+      name: faceprintlab
+      url: https://faceprintlab.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, zip, gd, curl, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Build the release zip
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)-${GITHUB_RUN_NUMBER}"
+          echo "DEPLOY_VERSION=$version" >> "$GITHUB_ENV"
+          OWNBOOK_VERSION="$version" scripts/build-release.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ownbook-${{ env.DEPLOY_VERSION }}
+          path: dist/ownbook-${{ env.DEPLOY_VERSION }}.zip*
+          retention-days: 14
+
+      - name: Deploy to faceprintlab.com
+        env:
+          CPANEL_HOST: faceprintlab.com
+          SITE_URL: https://faceprintlab.com
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          SITE_DIR: ${{ secrets.DEPLOY_SITE_DIR }}
+        run: |
+          if [ -z "$CPANEL_TOKEN" ]; then
+            echo "::warning::CPANEL_TOKEN is not set, so nothing was deployed."
+            exit 0
+          fi
+          scripts/deploy-cpanel.sh "dist/ownbook-$DEPLOY_VERSION.zip" "$DEPLOY_VERSION"
