@@ -139,6 +139,13 @@
         .react-people { list-style:none; margin:0; padding:0; }
         .react-people li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
         .react-badge { font-size:1.3rem; line-height:1; }
+        .copy-row { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+        .copy-row > code, .copy-row > pre { flex:1; min-width:0; margin:0; }
+        .setup pre { background:#f0f2f5; border-radius:6px; padding:8px 10px; white-space:pre-wrap; word-break:break-all; font-size:.8rem; }
+        .setup summary { cursor:pointer; font-weight:600; margin:10px 0; }
+        .api-key-form { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0 12px; }
+        .api-key-form > div:first-child { flex:1; min-width:200px; }
+        .api-keys td, .api-keys th { font-size:.9rem; }
         nav.account { display:flex; gap:12px; align-items:center; }
         nav.account form { margin:0; }
         .linkbtn { background:none; border:none; color:var(--blue); font:inherit; cursor:pointer; padding:0; }

@@ -30,5 +30,15 @@ done
 jq -e '.registration_endpoint and .authorization_endpoint and .token_endpoint' "$body" > /dev/null 2>&1 \
     && ok "authorization server lists sign-in, token and registration addresses" || fail "authorization server metadata is incomplete"
 
+# The Authorization header must reach PHP (some Apache setups drop it), or API keys
+# cannot work. A made-up key must get the "not valid" answer, not the plain sign-in one.
+code="$(curl -sS -o "$body" -w '%{http_code}' --max-time 30 -X POST "$site/mcp/owner" \
+    -H 'Authorization: Bearer obk_checkcheckcheckcheckcheckcheckcheckcheckcheckche' \
+    -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' || echo 000)"
+echo "--- POST /mcp/owner with a made-up API key: HTTP $code"
+head -c 300 "$body"; echo
+grep -q 'invalid_token' "$body" && ok "the Authorization header reaches the site" || fail "the Authorization header does not reach the site (API keys cannot work)"
+
 rm -f "$hdr" "$body"
 exit $bad

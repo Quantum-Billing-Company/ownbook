@@ -62,6 +62,11 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   (`reaction` column) with totals in `posts.likes_count` and `posts.reaction_counts`.
   Change them only through `SocialService::react()`, which recounts both; website and
   MCP use it alike.
+- `/mcp/owner` accepts OAuth (Passport) tokens and owner API keys (`obk_...`,
+  `App\Models\ApiKey`, checked by `OwnerApiKey` middleware before `auth:api`). Never
+  store or log a key in plain text; it is shown once. Both `.htaccess` files pass the
+  `Authorization` header to PHP; keep those lines. `scripts/check-oauth.sh` checks the
+  live site after each deploy.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
   likes on the post and its comments.
 - Interface text is translated (12 languages, `lang/<code>.json`, English text as the

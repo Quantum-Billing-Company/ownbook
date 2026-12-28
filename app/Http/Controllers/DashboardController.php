@@ -49,6 +49,7 @@ class DashboardController extends Controller
                 'Comments waiting' => Comment::where('status', Comment::PENDING)->count(),
             ],
             'apps' => $apps,
+            'apiKeys' => \App\Models\ApiKey::where('user_id', $request->user()->id)->latest('id')->get(),
             'pinned' => Post::pinned()->get(),
             'drafts' => Post::unpublished()->latest('updated_at')->limit(100)->get(),
             'social' => Setting::socialLinks(),
@@ -213,6 +214,30 @@ class DashboardController extends Controller
         $message = \App\Support\Members::moderate($user, $action);
 
         return back()->with('status', $message);
+    }
+
+    /** Make an owner API key for /mcp/owner. The key is shown once. */
+    public function createApiKey(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'expires' => 'nullable|in:0,30,90,365',
+        ]);
+        if (\App\Models\ApiKey::where('user_id', $request->user()->id)->count() >= 50) {
+            return back()->withErrors(['name' => __('You have 50 API keys. Revoke some before making more.')]);
+        }
+
+        [, $plain] = \App\Models\ApiKey::issue($request->user(), $data['name'], (int) ($data['expires'] ?? 0) ?: null);
+
+        return redirect(route('dashboard').'#api-keys')->with('api_key', $plain)->with('status', __('API key made. Copy it now; it is shown only once.'));
+    }
+
+    public function revokeApiKey(Request $request, \App\Models\ApiKey $apiKey): RedirectResponse
+    {
+        abort_unless($apiKey->user_id === $request->user()->id, 404);
+        $apiKey->delete();
+
+        return redirect(route('dashboard').'#api-keys')->with('status', __('API key revoked. Apps using it can no longer connect.'));
     }
 
     public function importToken(Request $request): RedirectResponse

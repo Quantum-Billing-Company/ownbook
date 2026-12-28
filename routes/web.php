@@ -69,6 +69,8 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::post('/dashboard/comments/{comment}', [DashboardController::class, 'moderate'])->name('dashboard.moderate');
     Route::post('/dashboard/apps/{client}/revoke', [DashboardController::class, 'revokeApp'])->name('dashboard.revoke');
     Route::post('/dashboard/members/{user}', [DashboardController::class, 'member'])->name('dashboard.member');
+    Route::post('/dashboard/api-keys', [DashboardController::class, 'createApiKey'])->name('dashboard.api-keys')->middleware('throttle:20,1');
+    Route::delete('/dashboard/api-keys/{apiKey}', [DashboardController::class, 'revokeApiKey'])->name('dashboard.api-keys.revoke');
     Route::post('/dashboard/import-token', [DashboardController::class, 'importToken'])->name('dashboard.import-token');
     Route::delete('/dashboard/import-token', [DashboardController::class, 'revokeImportToken']);
 

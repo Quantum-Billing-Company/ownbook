@@ -8,15 +8,86 @@
 
         @include('site._composer', ['categories' => $categories, 'uploadLimit' => $uploadLimit])
 
-        <div class="card">
+        <div class="card" id="connect">
             <h2 style="margin-top:0">{{ __('Connect your AI assistant') }}</h2>
-            <p>{{ __('Add this as a custom connector in Claude, ChatGPT or another MCP client. It asks you to sign in once, then your assistant can post, create pages, reply and moderate for you.') }}</p>
+            <p>{{ __('Your assistant can post, create pages, reply and moderate for you through the owner connector. Give it this address, then let it in one of two ways.') }}</p>
             <label>{{ __('Owner connector URL') }}</label>
             <code class="block">{{ url('/mcp/owner') }}</code>
+
+            <h3 id="api-keys">{{ __('1. API key (Claude, Claude Code, Cursor, scripts)') }}</h3>
+            <p>{{ __('Make a key here and give it to your AI app. Anyone with the key has full control of your site, so keep it private and revoke it if it leaks.') }}</p>
+            @php($newKey = session('api_key'))
+            @if ($newKey)
+                <div class="alert ok">{{ __('Copy this key now. It is shown only once.') }}</div>
+                <div class="copy-row"><code class="block" id="new-api-key">{{ $newKey }}</code><button type="button" class="btn small secondary copy-btn" data-copy="#new-api-key">{{ __('Copy') }}</button></div>
+            @endif
+            <form method="post" action="{{ route('dashboard.api-keys') }}" class="api-key-form">
+                @csrf
+                <div><label for="api-key-name">{{ __('Name') }}</label><input id="api-key-name" name="name" maxlength="100" required placeholder="{{ __('For example: Claude Code on my laptop') }}"></div>
+                <div><label for="api-key-expires">{{ __('Expires') }}</label>
+                    <select id="api-key-expires" name="expires">
+                        <option value="0">{{ __('Never') }}</option>
+                        <option value="30">{{ __('In 30 days') }}</option>
+                        <option value="90" selected>{{ __('In 90 days') }}</option>
+                        <option value="365">{{ __('In 1 year') }}</option>
+                    </select></div>
+                <div><button class="btn small" type="submit">{{ __('Make an API key') }}</button></div>
+            </form>
+            @if ($apiKeys->isNotEmpty())
+                <table class="api-keys">
+                    <tr><th>{{ __('Name') }}</th><th>{{ __('Key') }}</th><th>{{ __('Last used') }}</th><th>{{ __('Expires') }}</th><th></th></tr>
+                    @foreach ($apiKeys as $key)
+                        <tr>
+                            <td dir="auto">{{ $key->name }}</td>
+                            <td><code>{{ $key->hint }}</code></td>
+                            <td class="meta">{{ $key->last_used_at ? $key->last_used_at->diffForHumans() : __('Never used') }}</td>
+                            <td class="meta">@if ($key->isExpired())<span style="color:#b3261e">{{ __('Expired') }}</span>@elseif ($key->expires_at){{ $key->expires_at->translatedFormat('j M Y') }}@else{{ __('Never') }}@endif</td>
+                            <td><form method="post" action="{{ route('dashboard.api-keys.revoke', $key) }}" onsubmit="return confirm(@js(__('Revoke this API key? Apps using it stop working.')))">@csrf @method('DELETE')<button class="linkbtn link-danger">{{ __('Revoke') }}</button></form></td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endif
+            @php($keyText = $newKey ?: 'YOUR_API_KEY')
+            <details class="setup" @if ($newKey) open @endif>
+                <summary>{{ __('How to add the key to your app') }}</summary>
+                @unless ($newKey)<p class="meta">{{ __('Replace YOUR_API_KEY with your key.') }}</p>@endunless
+                <p><strong>{{ __('Claude (website or desktop app)') }}</strong> · {{ __('Settings, Connectors, Add custom connector. Paste the owner connector URL, choose API key as the sign-in method, paste the key and keep Send as: Authorization: Bearer.') }}</p>
+                <p><strong>Claude Code</strong> · {{ __('run in a terminal:') }}</p>
+                <div class="copy-row"><pre id="setup-claude-code">claude mcp add --transport http ownbook {{ url('/mcp/owner') }} --header "Authorization: Bearer {{ $keyText }}"</pre><button type="button" class="btn small secondary copy-btn" data-copy="#setup-claude-code">{{ __('Copy') }}</button></div>
+                <p><strong>Cursor, Windsurf {{ __('and other MCP apps') }}</strong> · {{ __('add to the app\'s MCP settings file (mcp.json):') }}</p>
+                <div class="copy-row"><pre id="setup-json">{!! e(json_encode(['mcpServers' => ['ownbook' => ['url' => url('/mcp/owner'), 'headers' => ['Authorization' => 'Bearer '.$keyText]]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) !!}</pre><button type="button" class="btn small secondary copy-btn" data-copy="#setup-json">{{ __('Copy') }}</button></div>
+                <p><strong>VS Code</strong> · {{ __('add to .vscode/mcp.json:') }}</p>
+                <div class="copy-row"><pre id="setup-vscode">{!! e(json_encode(['servers' => ['ownbook' => ['type' => 'http', 'url' => url('/mcp/owner'), 'headers' => ['Authorization' => 'Bearer '.$keyText]]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) !!}</pre><button type="button" class="btn small secondary copy-btn" data-copy="#setup-vscode">{{ __('Copy') }}</button></div>
+                <p><strong>{{ __('Any other app or script') }}</strong> · {{ __('send this header with every request to the owner connector URL:') }}</p>
+                <div class="copy-row"><pre id="setup-header">Authorization: Bearer {{ $keyText }}</pre><button type="button" class="btn small secondary copy-btn" data-copy="#setup-header">{{ __('Copy') }}</button></div>
+                <p class="meta">{{ __('Test it with curl:') }}</p>
+                <div class="copy-row"><pre id="setup-curl">curl {{ url('/mcp/owner') }} -H "Authorization: Bearer {{ $keyText }}" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre><button type="button" class="btn small secondary copy-btn" data-copy="#setup-curl">{{ __('Copy') }}</button></div>
+            </details>
+
+
+            <h3>{{ __('2. Sign in instead (Claude, ChatGPT)') }}</h3>
+            <p>{{ __('Use this for Claude (website, desktop and phone apps) and ChatGPT. Add a custom connector with the address above. The app opens this site, you sign in with your email, password and the code from your phone, and it is connected. You can remove it any time under Connected apps.') }}</p>
+            <ul class="meta" style="margin-top:0">
+                <li>{{ __('Claude: Settings, Connectors, Add custom connector, then paste the address.') }}</li>
+                <li>{{ __('ChatGPT: add a custom connector (app) with the address and choose OAuth sign-in.') }}</li>
+            </ul>
+
+            <h3>{{ __('For visitors') }}</h3>
             <label>{{ __('Public connector URL (for visitors)') }}</label>
             <code class="block">{{ url('/mcp') }}</code>
             <p class="meta">{{ __('Sorting new posts into categories and hashtags runs from your assistant on a schedule you set there, using the tools list_uncategorized_posts and categorize_post.') }}</p>
             <p class="meta">{{ __('Assistants that run inside the browser (WebMCP) find the same tools on every page of this site. While you are signed in here, they also get your owner tools, through :url.', ['url' => url('/webmcp/owner')]) }}</p>
+            <script>
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest('.copy-btn');
+                if (!b || !navigator.clipboard) return;
+                var el = document.querySelector(b.getAttribute('data-copy'));
+                if (!el) return;
+                navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+                    var t = b.textContent; b.textContent = @js(__('Copied')); setTimeout(function () { b.textContent = t; }, 1500);
+                });
+            });
+            </script>
         </div>
 
         <div class="card">

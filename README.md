@@ -162,9 +162,17 @@ there.
 
 ## Connect your AI assistant
 
-- **Owner connector:** `https://your-site/mcp/owner`. Add it as a custom connector in
-  Claude, ChatGPT or another MCP client. It asks you to sign in once with your owner
-  account and the code from your phone.
+- **Owner connector:** `https://your-site/mcp/owner`. Your assistant gets full control
+  of the site. Let it in one of two ways:
+  - **API key** (easiest): in the dashboard, **Connect your AI assistant**, make a key
+    (named, optional expiry, shown once). In Claude: Settings, Connectors, Add custom
+    connector, paste the URL, choose **API key** as the sign-in method, paste the key,
+    keep **Send as: Authorization: Bearer**. For Claude Code:
+    `claude mcp add --transport http ownbook https://your-site/mcp/owner --header "Authorization: Bearer obk_..."`.
+    The dashboard shows ready-to-copy setups for Cursor, VS Code and other apps, lists
+    your keys with when each was last used, and revokes them.
+  - **Sign in (OAuth)**: add the URL as a custom connector and sign in with your owner
+    account and the code from your phone.
 - **Public connector:** `https://your-site/mcp`. Share it with visitors, so their
   assistant can read, comment, like and share with no account.
 - **Browser assistants (WebMCP):** every page offers the public tools through
@@ -407,6 +415,22 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (API keys)
+
+- **Owner API keys** for `/mcp/owner` (`App\Models\ApiKey`, table `api_keys`): made in
+  the dashboard (name, expiry: never, 30 days, 90 days or a year), shown once, stored as
+  a keyed hash (HMAC with `APP_KEY`) with a short hint for the list, revocable, last use
+  recorded. Keys start with `obk_`.
+- `App\Http\Middleware\OwnerApiKey` runs before `auth:api` on `/mcp/owner`: a valid key
+  signs the owner in for that request; a wrong, expired or revoked key gets a 401 with
+  `invalid_token` and a plain message. OAuth tokens work as before.
+- The dashboard's **Connect your AI assistant** box now explains both ways (API key
+  first, then sign-in) and has copyable setups for Claude, Claude Code, Cursor/Windsurf,
+  VS Code, any other app and curl, filled in with the new key right after it is made.
+- `scripts/check-oauth.sh` (run by the deploy job after each deploy) checks the live
+  site: the 401 and `WWW-Authenticate` header on `/mcp/owner`, the OAuth discovery
+  addresses, and that the `Authorization` header reaches PHP (so API keys work).
 
 ### 2026-12-28 (reader app)
 
