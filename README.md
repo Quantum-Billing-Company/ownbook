@@ -416,6 +416,15 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2026-12-28 (Facebook "See less")
+
+- **Import.** Posts copied from Facebook no longer keep its "See less" button label
+  (`App\Support\FacebookText`). It is cleaned on the site, so extensions that are
+  already installed need no update.
+- **Existing posts.** The migration `2026_12_28_000600_remove_see_less_from_facebook_posts`
+  removes the label from posts already imported. The rest of the text and the post
+  addresses stay the same. Checks: `tests/facebook-text.php`.
+
 ### 2026-12-28 (website and direct downloads)
 
 - **Direct downloads.** The `website` job in CI builds the ready-to-install zip and the

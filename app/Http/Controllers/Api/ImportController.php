@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\FacebookText;
 use App\Support\PostWriter;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
@@ -81,7 +82,7 @@ class ImportController extends Controller
 
             $writer = new PostWriter;
             $post = $writer->create($owner, [
-                'body' => $data['text'] ?? null,
+                'body' => FacebookText::clean($data['text'] ?? null),
                 'link_url' => $link,
                 'images' => $images,
                 'source_url' => $data['source_url'],
