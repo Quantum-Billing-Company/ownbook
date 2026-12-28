@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Reactions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,7 @@ class Post extends Model
     {
         return [
             'link_preview' => 'array',
+            'reaction_counts' => 'array',
             'allow_comments' => 'boolean',
             'published_at' => 'datetime',
             'categorized_at' => 'datetime',
@@ -158,17 +160,36 @@ class Post extends Model
         return $this->isHtml() ? \App\Support\RichText::toText($this->body) : (string) $this->body;
     }
 
-    /**
-     * Whether a signed-in owner or member has liked this post on the website.
-     */
-    public function likedBy(?User $user): bool
+    /** The website fingerprint of a signed-in owner or member (the owner is "u", members "v"). */
+    public static function fingerprintFor(?User $user): ?string
     {
         if (! $user) {
-            return false;
+            return null;
         }
-        $fingerprint = $user->is_owner ? 'u'.$user->id : ($user->visitor_id ? 'v'.$user->visitor_id : null);
 
-        return $fingerprint !== null && $this->likes()->where('fingerprint', $fingerprint)->exists();
+        return $user->is_owner ? 'u'.$user->id : ($user->visitor_id ? 'v'.$user->visitor_id : null);
+    }
+
+    /**
+     * The reaction a signed-in owner or member gave this post on the website, or null.
+     */
+    public function reactionBy(?User $user): ?string
+    {
+        $fingerprint = static::fingerprintFor($user);
+
+        return $fingerprint === null ? null : $this->likes()->where('fingerprint', $fingerprint)->value('reaction');
+    }
+
+    /** Reaction counts, most first: ['like' => 3, 'love' => 1]. */
+    public function reactionCounts(): array
+    {
+        $counts = Reactions::sorted($this->reaction_counts);
+        // Likes counted before reactions existed (or by an older copy of the site).
+        if ($counts === [] && $this->likes_count > 0) {
+            $counts = ['like' => (int) $this->likes_count];
+        }
+
+        return $counts;
     }
 
     public function likes(): MorphMany
@@ -361,6 +382,7 @@ class Post extends Model
             'status' => $this->status,
             'published_at' => $this->published_at?->toIso8601String(),
             'likes' => $this->likes_count,
+            'reactions' => $this->reactionCounts() ?: null,
             'comments' => $this->comments_count,
             'shares' => $this->shares_count,
             'comments_open' => $this->allow_comments,

@@ -58,6 +58,10 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - The spam traps are `ob_trap_x7` (join form) and `ob_trap_c4` (comment form). Don't
   rename them to anything browsers autofill (website, url, company, phone...) and don't
   show an error when one is filled.
+- Reactions (Like, Love, Care, Haha, Wow, Sad, Angry) live in the `likes` table
+  (`reaction` column) with totals in `posts.likes_count` and `posts.reaction_counts`.
+  Change them only through `SocialService::react()`, which recounts both; website and
+  MCP use it alike.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
   likes on the post and its comments.
 - Interface text is translated (12 languages, `lang/<code>.json`, English text as the

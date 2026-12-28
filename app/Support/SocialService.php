@@ -265,12 +265,30 @@ class SocialService
     }
 
     /**
-     * Like or unlike a post or comment.
+     * Like or unlike a post or comment. A like is the Like reaction; unliking removes any
+     * reaction.
      */
     public function toggleLike(Model $likeable, bool $like, ?string $visitorKey, ?Visitor $member = null, ?string $fingerprint = null): array
     {
+        return $this->react($likeable, $like ? 'like' : null, $visitorKey, $member, $fingerprint);
+    }
+
+    /**
+     * Set or remove one person's reaction on a post (Like, Love, Care, Haha, Wow, Sad,
+     * Angry) or like on a comment. $reaction null removes it. One reaction per person:
+     * a new one replaces the old.
+     */
+    public function react(Model $item, ?string $reaction, ?string $visitorKey, ?Visitor $member = null, ?string $fingerprint = null): array
+    {
         if (! Setting::get('likes_enabled')) {
             return $this->fail(__('Likes are turned off on this site.'));
+        }
+        if ($reaction !== null && ! Reactions::valid($reaction)) {
+            return $this->fail(__('Unknown reaction. Use one of: :list.', ['list' => implode(', ', array_keys(Reactions::ALL))]));
+        }
+        $isPost = $item instanceof Post;
+        if (! $isPost && $reaction !== null && $reaction !== 'like') {
+            return $this->fail(__('Comments can only be liked.'));
         }
 
         $visitor = $member;
@@ -290,29 +308,67 @@ class SocialService
 
         $fingerprint ??= $visitor ? 'v'.$visitor->id : $ipHash;
 
-        $existing = Like::where('likeable_type', $likeable->getMorphClass())
-            ->where('likeable_id', $likeable->getKey())
+        $existing = Like::where('likeable_type', $item->getMorphClass())
+            ->where('likeable_id', $item->getKey())
             ->where('fingerprint', $fingerprint)
             ->first();
+        $before = $existing?->reaction;
 
-        if ($like && ! $existing) {
+        if ($reaction !== null && ! $existing) {
             Like::create([
-                'likeable_type' => $likeable->getMorphClass(),
-                'likeable_id' => $likeable->getKey(),
+                'likeable_type' => $item->getMorphClass(),
+                'likeable_id' => $item->getKey(),
                 'visitor_id' => $visitor?->id,
                 'fingerprint' => $fingerprint,
+                'reaction' => $reaction,
             ]);
-        } elseif (! $like && $existing) {
+        } elseif ($reaction !== null && $before !== $reaction) {
+            $existing->forceFill(['reaction' => $reaction, 'visitor_id' => $visitor?->id ?? $existing->visitor_id])->save();
+        } elseif ($reaction === null && $existing) {
             $existing->delete();
         }
 
-        $count = Like::where('likeable_type', $likeable->getMorphClass())->where('likeable_id', $likeable->getKey())->count();
-        $likeable->forceFill(['likes_count' => $count])->saveQuietly();
+        $counts = $this->countReactions($item);
 
-        return [
+        if ($reaction === null) {
+            $message = $existing ? __('Reaction removed.') : __('There was no reaction to remove.');
+        } elseif ($before === $reaction) {
+            $message = $reaction === 'like' ? __('Already liked.') : __('You already reacted with :reaction.', ['reaction' => Reactions::label($reaction)]);
+        } elseif ($before !== null) {
+            $message = __('Reaction changed to :reaction.', ['reaction' => Reactions::label($reaction)]);
+        } else {
+            $message = $reaction === 'like' ? __('Liked.') : __('Reacted with :reaction.', ['reaction' => Reactions::label($reaction)]);
+        }
+
+        return array_filter([
             'ok' => true,
-            'message' => $like ? ($existing ? __('Already liked.') : __('Liked.')) : ($existing ? __('Like removed.') : __('There was no like to remove.')),
-            'likes' => $count,
-        ];
+            'message' => $message,
+            'reaction' => $reaction,
+            'likes' => array_sum($counts),
+            'reactions' => $isPost ? $counts : null,
+        ], fn ($v) => $v !== null);
+    }
+
+    /**
+     * Recount an item's reactions and store the totals on it. Returns the counts, most
+     * first.
+     */
+    public function countReactions(Model $item): array
+    {
+        $rows = Like::where('likeable_type', $item->getMorphClass())
+            ->where('likeable_id', $item->getKey())
+            ->selectRaw('reaction, count(*) as total')
+            ->groupBy('reaction')
+            ->pluck('total', 'reaction')
+            ->all();
+        $counts = Reactions::sorted($rows);
+
+        $item->forceFill(['likes_count' => array_sum($counts)]);
+        if ($item instanceof Post) {
+            $item->forceFill(['reaction_counts' => $counts ?: null]);
+        }
+        $item->saveQuietly();
+
+        return $counts;
     }
 }

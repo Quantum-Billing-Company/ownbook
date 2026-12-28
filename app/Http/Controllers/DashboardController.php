@@ -253,4 +253,24 @@ class DashboardController extends Controller
 
         return $limits ? min($limits) : 0;
     }
+
+    /** Who reacted to a post, and with what. */
+    public function reactions(Request $request, Post $post): \Illuminate\View\View
+    {
+        $filter = $request->query('r');
+        $filter = \App\Support\Reactions::valid($filter) ? $filter : null;
+        $owner = User::owner();
+
+        $rows = $post->likes()->with('visitor')->latest('updated_at')
+            ->when($filter, fn ($q) => $q->where('reaction', $filter))
+            ->paginate(100)->withQueryString();
+
+        return view('site.reactions', [
+            'post' => $post,
+            'rows' => $rows,
+            'filter' => $filter,
+            'counts' => $post->reactionCounts(),
+            'ownerName' => $owner?->name,
+        ]);
+    }
 }

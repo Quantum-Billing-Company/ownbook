@@ -4,7 +4,7 @@
 @php($docs = $post->files())
 @php($embed = $post->embed())
 @php($preview = $post->link_preview)
-<article class="card" dir="auto">
+<article class="card" id="post-{{ $post->id }}">
     <div class="post-head">
         @if ($post->user?->avatarUrl())<img class="avatar" src="{{ $post->user->avatarUrl() }}" alt="">@else<div class="avatar">{{ mb_strtoupper(mb_substr($post->user?->name ?? 'O', 0, 1)) }}</div>@endif
         <div>
@@ -20,11 +20,11 @@
     </div>
 
     @if ($post->title)
-        <h2 class="post-title">@if ($full){{ $post->title }}@else<a href="{{ $post->url() }}" style="color:inherit">{{ $post->title }}</a>@endif</h2>
+        <h2 class="post-title" dir="auto">@if ($full){{ $post->title }}@else<a href="{{ $post->url() }}" style="color:inherit">{{ $post->title }}</a>@endif</h2>
     @endif
 
     @if ($post->body)
-        <div class="post-body {{ $post->isHtml() ? 'article-body' : '' }}">
+        <div class="post-body {{ $post->isHtml() ? 'article-body' : '' }}" dir="auto">
             @if ($full || mb_strlen($post->plainText()) < 900)
                 {{ $post->bodyHtml() }}
             @else
@@ -38,7 +38,7 @@
     @elseif ($post->link_url)
         <a class="preview" href="{{ $post->link_url }}" rel="nofollow noopener" target="_blank">
             @if (!empty($preview['image']))<img src="{{ asset($preview['image']) }}" alt="" loading="lazy">@endif
-            <div class="pv">
+            <div class="pv" dir="auto">
                 <div class="site">{{ $preview['site_name'] ?? parse_url($post->link_url, PHP_URL_HOST) }}</div>
                 <div class="pt">{{ $preview['title'] ?? $post->link_url }}</div>
                 @if (!empty($preview['description']))<div class="pd">{{ \Illuminate\Support\Str::limit($preview['description'], 200) }}</div>@endif
@@ -66,7 +66,7 @@
     @endforeach
 
     @if ($docs->isNotEmpty())
-        <ul class="files">
+        <ul class="files" dir="auto">
             @foreach ($docs as $doc)
                 <li><a href="{{ $doc->url() }}" @if ($doc->extension() === 'pdf') target="_blank" rel="noopener" @endif>
                     <span class="ext">{{ $doc->extension() }}</span>
@@ -96,16 +96,24 @@
     @endif
 
     <div class="stats">
+        @php($reactionCounts = $post->reactionCounts())
+        @if ($reactionCounts !== [])
+            @php($reactionSummary = collect($reactionCounts)->map(fn ($n, $code) => \App\Support\Reactions::label($code).' '.$n)->implode(', '))
+            @php($isOwner = (bool) auth()->user()?->is_owner)
+            <{{ $isOwner ? 'a' : 'span' }} class="react-summary" @if ($isOwner) href="{{ route('post.reactions', $post) }}" @endif title="{{ $isOwner ? __('See who reacted').': ' : '' }}{{ $reactionSummary }}">
+                <span class="react-icons" aria-hidden="true">@foreach (array_slice($reactionCounts, 0, 3, true) as $code => $n)<span>{{ \App\Support\Reactions::emoji($code) }}</span>@endforeach</span>
+                <span class="visually-hidden">{{ $reactionSummary }}</span><span aria-hidden="true">{{ array_sum($reactionCounts) }}</span>
+            </{{ $isOwner ? 'a' : 'span' }}>
+        @endif
         @auth
             @if ($siteSettings['likes_enabled'] ?? true)
-                @php($liked = $post->likedBy(auth()->user()))
-                <form class="like-form" method="post" action="{{ route('post.like', $post) }}">@csrf<button type="submit" class="{{ $liked ? 'liked' : '' }}" aria-pressed="{{ $liked ? 'true' : 'false' }}">👍 {{ $post->likes_count }} {{ $liked ? __('Liked') : __('Like') }}</button></form>
-            @else
-                <span>👍 {{ $post->likes_count }}</span>
+                @php($myReaction = $post->reactionBy(auth()->user()))
+                <form class="like-form" method="post" action="{{ route('post.like', $post) }}">@csrf<span class="react-wrap"><button type="submit" class="react-main{{ $myReaction ? ' reacted r-'.$myReaction : '' }}" aria-pressed="{{ $myReaction ? 'true' : 'false' }}" title="{{ $myReaction ? __('Remove your reaction') : __('Like') }}">{{ \App\Support\Reactions::emoji($myReaction ?? 'like') }} {{ \App\Support\Reactions::label($myReaction ?? 'like') }}</button><span class="react-picker" role="group" aria-label="{{ __('Reactions') }}">@foreach (\App\Support\Reactions::ALL as $code => [$emoji])<button type="submit" name="reaction" value="{{ $code }}" title="{{ \App\Support\Reactions::label($code) }}" aria-label="{{ \App\Support\Reactions::label($code) }}"@if ($myReaction === $code) aria-pressed="true"@endif>{{ $emoji }}</button>@endforeach</span></span></form>
             @endif
-        @else
-            <span>👍 {{ $post->likes_count }}</span>
         @endauth
+        @if ($reactionCounts === [] && ! auth()->check())
+            <span>👍 0</span>
+        @endif
         <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ trans_choice(':count comment|:count comments', $post->comments_count) }}</a>
         <span>↗ {{ trans_choice(':count share|:count shares', $post->shares_count) }}</span>
         @if (auth()->user()?->is_owner)

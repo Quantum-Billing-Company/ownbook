@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('like')]
-#[Description('Like or unlike a post or a comment for the user. Pass their visitor_key if they have one so the like is counted once for them.')]
+#[Description('React to a post for the user (like, love, care, haha, wow, sad or angry; one reaction per person, a new one replaces the old), like a comment, or remove the reaction with action "unlike". Pass their visitor_key if they have one so it counts once for them.')]
 #[IsIdempotent]
 class Like extends BaseTool
 {
@@ -24,6 +24,7 @@ class Like extends BaseTool
             'target' => 'required|in:post,comment',
             'id' => 'required',
             'action' => 'nullable|in:like,unlike',
+            'reaction' => 'nullable|in:'.implode(',', array_keys(\App\Support\Reactions::ALL)),
             'visitor_key' => 'nullable|string|max:100',
         ]);
 
@@ -40,7 +41,8 @@ class Like extends BaseTool
             }
         }
 
-        $result = $social->toggleLike($item, ($data['action'] ?? 'like') === 'like', $data['visitor_key'] ?? null);
+        $reaction = ($data['action'] ?? 'like') === 'unlike' ? null : ($data['reaction'] ?? 'like');
+        $result = $social->react($item, $reaction, $data['visitor_key'] ?? null);
 
         return $result['ok'] ? $this->result($result) : $this->failure($result['message']);
     }
@@ -50,7 +52,8 @@ class Like extends BaseTool
         return [
             'target' => $schema->string()->enum(['post', 'comment'])->description('What to like.')->required(),
             'id' => $schema->string()->description('Post id or slug, or comment id.')->required(),
-            'action' => $schema->string()->enum(['like', 'unlike'])->description('Default: like.'),
+            'action' => $schema->string()->enum(['like', 'unlike'])->description('Default: like. "unlike" removes the user\'s reaction.'),
+            'reaction' => $schema->string()->enum(array_keys(\App\Support\Reactions::ALL))->description('For posts: like (default), love, care, haha, wow, sad or angry. Comments take only like.'),
             'visitor_key' => $schema->string()->description('The user\'s visitor key, if they have one for this site.'),
         ];
     }

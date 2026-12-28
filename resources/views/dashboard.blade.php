@@ -199,7 +199,7 @@
                 <label class="check"><input type="checkbox" name="moderate_all" value="1" @checked($settings['moderate_all'])> {{ __('Hold every comment for my approval') }}</label>
                 <h4 class="set-group">{{ __('People') }}</h4>
                 <label class="check"><input type="checkbox" name="registration_enabled" value="1" @checked($settings['registration_enabled'])> {{ __('Let people join with their name and email (they confirm by an email link)') }}</label>
-                <label class="check"><input type="checkbox" name="likes_enabled" value="1" @checked($settings['likes_enabled'])> {{ __('Allow likes') }}</label>
+                <label class="check"><input type="checkbox" name="likes_enabled" value="1" @checked($settings['likes_enabled'])> {{ __('Allow reactions') }}</label>
                 <p><button class="btn" type="submit">{{ __('Save') }}</button></p>
             </form>
         </div>

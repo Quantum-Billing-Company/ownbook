@@ -115,6 +115,30 @@
         .like-form { display:inline; }
         .like-form button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:0; }
         .like-form button.liked { color:var(--blue); font-weight:700; }
+        .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+        .react-summary { display:inline-flex; align-items:center; gap:6px; color:inherit; }
+        .react-icons { display:inline-flex; }
+        .react-icons span { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--card); box-shadow:0 0 0 2px var(--card); font-size:.85rem; line-height:1; }
+        .react-icons span + span { margin-inline-start:-4px; }
+        .react-wrap { position:relative; display:inline-block; }
+        .like-form .react-main { -webkit-touch-callout:none; user-select:none; }
+        .like-form .react-main.reacted { font-weight:700; color:#d89200; }
+        .like-form .react-main.r-like { color:var(--blue); }
+        .like-form .react-main.r-love { color:#e0245e; }
+        .like-form .react-main.r-angry { color:#e4572e; }
+        .react-picker { position:absolute; bottom:calc(100% + 8px); inset-inline-start:-10px; display:none; gap:2px; padding:5px 8px; background:var(--card); border-radius:999px; box-shadow:0 2px 14px rgba(0,0,0,.22); white-space:nowrap; z-index:15; }
+        .react-picker::after { content:""; position:absolute; inset-inline:0; top:100%; height:12px; }
+        .react-wrap:focus-within .react-picker, .react-wrap.open .react-picker { display:flex; }
+        @media (hover:hover) { .react-wrap:hover .react-picker { display:flex; } }
+        .like-form .react-picker button { font-size:1.7rem; line-height:1; padding:2px 3px; border-radius:50%; transition:transform .12s; }
+        .like-form .react-picker button:hover, .like-form .react-picker button:focus-visible { transform:scale(1.3) translateY(-3px); }
+        .like-form .react-picker button[aria-pressed=true] { background:var(--line); }
+        .react-tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:8px; }
+        .react-tabs a { padding:4px 12px; border-radius:999px; color:var(--text); }
+        .react-tabs a[aria-current] { background:#e7f0fd; color:var(--blue); font-weight:700; }
+        .react-people { list-style:none; margin:0; padding:0; }
+        .react-people li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+        .react-badge { font-size:1.3rem; line-height:1; }
         nav.account { display:flex; gap:12px; align-items:center; }
         nav.account form { margin:0; }
         .linkbtn { background:none; border:none; color:var(--blue); font:inherit; cursor:pointer; padding:0; }
@@ -202,6 +226,7 @@
     </details>
 </footer>
 {{-- Interface text for the page's scripts, in the visitor's language. --}}
+@auth<script src="{{ asset('js/reactions.js') }}?v={{ config('app.version') }}" defer></script>@endauth
 <script>window.OB_T = @json(\App\Support\Locales::jsStrings());</script>
 {{-- WebMCP: lets an AI assistant built into the browser use this site's tools (navigator.modelContext). --}}
 @php($mcpManifest = ['name' => $siteSettings['site_title'], 'public_endpoint' => url('/mcp'), 'owner_endpoint' => url('/mcp/owner'), 'webmcp_owner_endpoint' => auth()->user()?->is_owner ? url('/webmcp/owner') : null, 'oauth_metadata' => url('/.well-known/oauth-protected-resource')])

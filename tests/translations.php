@@ -14,6 +14,7 @@ $check = function (bool $ok, string $what) use (&$fail) {
 };
 
 require $root.'/app/Support/Locales.php';
+require $root.'/app/Support/Reactions.php';
 $langs = array_keys(App\Support\Locales::ALL);
 
 // Texts marked for translation in the code.
@@ -37,6 +38,9 @@ foreach ($dirs as $dir) {
 }
 foreach (App\Support\Locales::JS_STRINGS as $text) {
     $keys[$text] = true;
+}
+foreach (App\Support\Reactions::ALL as [, $label]) {
+    $keys[$label] = true;
 }
 $check(count($keys) > 400, 'found the texts marked for translation ('.count($keys).')');
 

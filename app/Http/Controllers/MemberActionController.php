@@ -80,9 +80,22 @@ class MemberActionController extends Controller
         }
 
         $fingerprint = $user->is_owner ? 'u'.$user->id : 'v'.$visitor->id;
-        $liked = \App\Models\Like::where('likeable_type', $post->getMorphClass())->where('likeable_id', $post->id)->where('fingerprint', $fingerprint)->exists();
-        $result = $social->toggleLike($post, ! $liked, null, $visitor, $fingerprint);
+        $current = \App\Models\Like::where('likeable_type', $post->getMorphClass())->where('likeable_id', $post->id)->where('fingerprint', $fingerprint)->value('reaction');
 
-        return redirect($post->url())->with('status', $result['message']);
+        // A reaction from the picker sets it (the same one again removes it). The plain
+        // Like button likes, or removes whatever reaction is there, as on Facebook.
+        $picked = $request->input('reaction');
+        if (\App\Support\Reactions::valid($picked)) {
+            $reaction = $picked === $current ? null : $picked;
+        } else {
+            $reaction = $current ? null : 'like';
+        }
+        $result = $social->react($post, $reaction, null, $visitor, $fingerprint);
+
+        // Back to the page they reacted on (feed or post), at the post.
+        $previous = url()->previous();
+        $back = parse_url($previous, PHP_URL_HOST) === $request->getHost() ? strtok($previous, '#') : $post->url();
+
+        return redirect($back.'#post-'.$post->id)->with('status', $result['message']);
     }
 }
