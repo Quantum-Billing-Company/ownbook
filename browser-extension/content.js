@@ -49,7 +49,8 @@
 
     // The post's own article: the element itself, or the first article inside a feed wrapper.
     function mainArticle(post) {
-        if (post.__llmMain !== undefined) return post.__llmMain;
+        if (post.__llmMain !== undefined && post.__llmMainRun === runId) return post.__llmMain;
+        post.__llmMainRun = runId;
         var main = post.matches('div[role="article"]') ? post : post.querySelector('div[role="article"]');
         post.__llmMain = main || post;
         return post.__llmMain;
@@ -191,8 +192,13 @@
         return { post: { source_url: link, text: text, images: images, is_video: isVideo } };
     }
 
+    // Marks left on page elements belong to one run only. The page keeps them after a run
+    // ends, so without this a second "Copy from this tab" in the same tab found nothing.
+    var runId = 0;
+
     window.__llmSocialCollect = async function (opts) {
         opts = opts || {};
+        runId++;
         var owner = {
             key: opts.ownerKey,
             name: (opts.ownerName || '').trim(),
@@ -211,11 +217,11 @@
             var before = posts.length;
             for (var i = 0; i < list.length && posts.length < max; i++) {
                 var el = list[i];
-                if (el.__llmRead) continue;
+                if (el.__llmRead === runId) continue;
                 await expand(el);
                 var res = readPost(el, owner);
                 if (res.skip === 'no link' || res.skip === 'no author') continue; // may load later
-                el.__llmRead = true;
+                el.__llmRead = runId;
                 if (res.skip) { skipped[res.skip] = (skipped[res.skip] || 0) + 1; continue; }
                 if (seen[res.post.source_url]) continue;
                 seen[res.post.source_url] = true;
