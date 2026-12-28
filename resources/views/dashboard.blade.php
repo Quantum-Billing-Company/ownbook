@@ -286,6 +286,12 @@
                         <option value="{{ $px }}" @selected(\App\Support\Fonts::size($settings['font_size'] ?? 16) === $px)>{{ $px === 16 ? __(':size px (normal)', ['size' => $px]) : __(':size px', ['size' => $px]) }}</option>
                     @endforeach
                 </select>
+                <label for="line_height">{{ __('Line height') }}</label>
+                <select id="line_height" name="line_height" class="inline-select">
+                    @foreach (\App\Support\Fonts::LINE_HEIGHTS as $lh)
+                        <option value="{{ $lh }}" @selected(\App\Support\Fonts::lineHeight($settings['line_height'] ?? '1.5') === $lh)>{{ $lh === '1.5' ? __(':value (normal)', ['value' => $lh]) : $lh }}</option>
+                    @endforeach
+                </select>
                 <label class="check"><input type="checkbox" name="show_get_site_box" value="1" @checked($settings['show_get_site_box'] ?? true)> {{ __('Show “Want a site like this?” in the sidebar') }}</label>
                 <h4 class="set-group">{{ __('Comments') }}</h4>
                 <label class="check"><input type="checkbox" name="comments_enabled" value="1" @checked($settings['comments_enabled'])> {{ __('Allow comments') }}</label>

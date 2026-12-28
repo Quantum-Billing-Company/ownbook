@@ -216,8 +216,8 @@ You can see and remove connected apps in the dashboard.
   reaction per person, and picking it again removes it. Each post shows its top three
   reactions and the total. Click that total to see who reacted with what. Visitors'
   assistants react with the `like` tool (`reaction`: `love`, `haha`...).
-- Pick the site's font (Cairo, Zain, Noto Kufi Arabic or the device's own) and base text
-  size in the dashboard under **Settings**, **Look**. There you can also hide the
+- Pick the site's font (Zain, Cairo, Noto Kufi Arabic or the device's own), base text
+  size and line height in the dashboard under **Settings**, **Look**. There you can also hide the
   "Want a site like this?" box in the sidebar.
 - Choose the site's language and text direction in the dashboard (see
   [Languages](#languages)), or ask your AI (`site_settings` with `site_locale` and
@@ -419,6 +419,12 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (Zain, line height)
+
+- Zain is the default font now (was Cairo). Sites that already saved a font keep it.
+- **Line height** setting `line_height` (1, 1.5, 2, 2.5, 3 or 4; default 1.5) in
+  Dashboard, Settings, Look and the `site_settings` MCP tool (`Fonts::LINE_HEIGHTS`).
 
 ### 2026-12-29 (look)
 

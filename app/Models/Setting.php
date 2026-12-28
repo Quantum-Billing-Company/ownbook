@@ -33,8 +33,9 @@ class Setting extends Model
         'site_icon' => ['string', ''],
         'site_locale' => ['string', 'en'],
         'text_direction' => ['string', 'auto'],
-        'site_font' => ['string', 'cairo'],
+        'site_font' => ['string', 'zain'],
         'font_size' => ['string', '16'],
+        'line_height' => ['string', '1.5'],
         'show_get_site_box' => ['bool', true],
     ];
 

@@ -22,13 +22,14 @@
     @stack('head')
     @php($obFont = \App\Support\Fonts::current($siteSettings['site_font'] ?? null))
     @php($obFontSize = \App\Support\Fonts::size($siteSettings['font_size'] ?? 16))
+    @php($obLineHeight = \App\Support\Fonts::lineHeight($siteSettings['line_height'] ?? '1.5'))
     @if (\App\Support\Fonts::ALL[$obFont][1])<link rel="preload" href="{{ asset('fonts/'.$obFont.'/'.$obFont.'-regular.woff2') }}" as="font" type="font/woff2" crossorigin>@endif
     <style>
         {!! \App\Support\Fonts::faceCss($obFont) !!}
         :root { --blue:#1877f2; --bg:#f0f2f5; --card:#fff; --text:#1c1e21; --muted:#65676b; --line:#e4e6eb; --green:#2e7d32; --amber:#b26a00; }
         * { box-sizing: border-box; }
         html { font-size: {{ $obFontSize }}px; }
-        body { margin:0; font-family: {!! \App\Support\Fonts::stack($obFont) !!}; background:var(--bg); color:var(--text); line-height:1.5; }
+        body { margin:0; font-family: {!! \App\Support\Fonts::stack($obFont) !!}; background:var(--bg); color:var(--text); line-height:{{ $obLineHeight }}; }
         button, input, select, textarea { font-family: inherit; }
         a { color: var(--blue); text-decoration: none; }
         a:hover { text-decoration: underline; }

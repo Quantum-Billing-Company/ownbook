@@ -82,9 +82,10 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   `<link rel="alternate">` feed link and `ownbook://add?feed=...` links
   (`App\Support\ReaderApp`). Keep the `/app` and `/feed` routes and that link in
   `layouts/app.blade.php`; change the app repo too if the format changes.
-- The site font and base size come from `App\Support\Fonts` and the `site_font` /
-  `font_size` settings; the layout loads only the chosen font. Use `rem` sizes so the
-  base size scales them. New fonts go in `public/fonts/<key>/` (WOFF2 + license).
+- The site font, base size and line height come from `App\Support\Fonts` and the
+  `site_font` (default Zain) / `font_size` / `line_height` settings; the layout loads
+  only the chosen font. Use `rem` sizes so the base size scales them. New fonts go in
+  `public/fonts/<key>/` (WOFF2 + license).
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

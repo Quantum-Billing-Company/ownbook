@@ -10,16 +10,26 @@ class Fonts
 {
     /** key => [name shown in the dashboard, CSS family name or null for the system font] */
     public const ALL = [
-        'cairo' => ['Cairo', 'Cairo'],
         'zain' => ['Zain', 'Zain'],
+        'cairo' => ['Cairo', 'Cairo'],
         'noto-kufi-arabic' => ['Noto Kufi Arabic', 'Noto Kufi Arabic'],
         'system' => ['System font', null],
     ];
 
-    public const DEFAULT = 'cairo';
+    public const DEFAULT = 'zain';
 
     /** Base text sizes in pixels the owner can pick. */
     public const SIZES = [14, 15, 16, 17, 18, 20];
+
+    /** Line heights the owner can pick; 1.5 is the default. */
+    public const LINE_HEIGHTS = ['1', '1.5', '2', '2.5', '3', '4'];
+
+    public static function lineHeight(mixed $value): string
+    {
+        $value = (string) $value;
+
+        return in_array($value, self::LINE_HEIGHTS, true) ? $value : '1.5';
+    }
 
     public static function valid(?string $key): bool
     {
