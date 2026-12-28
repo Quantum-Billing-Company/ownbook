@@ -1,0 +1,86 @@
+/* Ownbook guide. Shared by the English and Arabic editions. Logical properties only, so right to left works. */
+/* Fonts: Inter and Noto Sans Arabic (SIL Open Font License, see ../fonts), cut down to Latin and Arabic. */
+@font-face { font-family: "GuideSans"; font-weight: 400; src: url(fonts/Inter-Regular.woff2) format("woff2"); unicode-range: U+0000-024F, U+2000-206F, U+2190-22FF, U+20AC, U+2122; }
+@font-face { font-family: "GuideSans"; font-weight: 700; src: url(fonts/Inter-Bold.woff2) format("woff2"); unicode-range: U+0000-024F, U+2000-206F, U+2190-22FF, U+20AC, U+2122; }
+@font-face { font-family: "GuideSans"; font-weight: 400; src: url(fonts/NotoSansArabic-Regular.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+00AB, U+00BB; }
+@font-face { font-family: "GuideSans"; font-weight: 700; src: url(fonts/NotoSansArabic-Bold.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+00AB, U+00BB; }
+:root { --blue:#1b74e4; --ink:#1c1e21; --soft:#606770; --line:#dadde1; --bg:#f0f2f5; --note:#e8f1fd; --warn:#fff4e0; --ok:#e6f4ea; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.65 "GuideSans", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Arabic", Arial, sans-serif; color: var(--ink); background: #fff; }
+body[dir=rtl] { line-height: 1.85; }
+main { max-width: 860px; margin: 0 auto; padding: 0 24px 64px; }
+a { color: var(--blue); text-decoration: none; overflow-wrap: anywhere; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { line-height: 1.3; }
+h2 { font-size: 28px; margin: 64px 0 12px; padding-top: 8px; border-top: 3px solid var(--blue); }
+h2 .num { color: var(--blue); margin-inline-end: 10px; }
+h3 { font-size: 20px; margin: 32px 0 8px; }
+p, li { max-width: 72ch; }
+code, kbd, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: .9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; }
+pre { background: #1c1e21; color: #f5f6f7; padding: 14px 16px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font: 14px/1.55 "SFMono-Regular", Consolas, "Liberation Mono", monospace; direction: ltr; text-align: left; }
+pre.prompt { background: var(--note); color: var(--ink); border: 1px solid #b9d3f7; font-family: "GuideSans", "Segoe UI", system-ui, sans-serif; font-size: 15px; direction: inherit; text-align: start; }
+figure { margin: 20px 0 28px; break-inside: avoid; page-break-inside: avoid; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-inline: auto; }
+figure.phone img { max-width: 260px; border-radius: 18px; }
+figure.narrow img { max-width: 480px; }
+figcaption { color: var(--soft); font-size: 14px; margin-top: 8px; text-align: center; }
+.row { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; break-inside: avoid; page-break-inside: avoid; }
+.row figure { margin: 10px 0; flex: 0 1 240px; }
+.row figure img { max-width: 100%; border-radius: 16px; }
+
+.side { display: flex; gap: 24px; align-items: flex-start; break-inside: avoid; page-break-inside: avoid; }
+.side > div { flex: 1 1 0; min-width: 0; }
+.side > figure { flex: 0 0 300px; margin: 0; }
+.side > figure img { max-width: 100%; }
+@media (max-width: 640px) { .side { flex-direction: column; } .side > figure { flex-basis: auto; } }
+.box { border-radius: 10px; padding: 14px 18px; margin: 18px 0; break-inside: avoid; page-break-inside: avoid; }
+.box.note { background: var(--note); }
+.box.warn { background: var(--warn); }
+.box.ok { background: var(--ok); }
+.box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+ol.steps { padding-inline-start: 0; list-style: none; counter-reset: step; }
+ol.steps > li { counter-increment: step; position: relative; padding-inline-start: 46px; margin: 14px 0; }
+ol.steps > li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 15px; break-inside: avoid; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; }
+th { background: var(--bg); }
+.cover { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; }
+.cover .logo { width: 72px; height: 72px; border-radius: 18px; background: var(--blue); color: #fff; font: 700 44px/72px Arial, sans-serif; text-align: center; }
+.cover h1 { font-size: 46px; margin: 24px 0 8px; }
+.cover .sub { font-size: 22px; color: var(--soft); margin: 0 0 28px; }
+.cover .pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 18px 0 28px; }
+.cover .pillars div { background: var(--bg); border-radius: 12px; padding: 14px 16px; }
+.cover .pillars b { display: block; }
+.cover .meta { color: var(--soft); font-size: 14px; }
+.lang-switch { font-size: 14px; }
+nav.toc { background: var(--bg); border-radius: 12px; padding: 18px 24px; margin: 24px 0; break-inside: avoid; }
+nav.toc h2 { border: 0; margin: 0 0 8px; padding: 0; font-size: 22px; }
+nav.toc ol { margin: 0; padding-inline-start: 22px; columns: 2; column-gap: 32px; }
+nav.toc li { margin: 4px 0; break-inside: avoid; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; break-inside: avoid; }
+.flow div { border: 2px solid var(--blue); border-radius: 12px; padding: 12px; text-align: center; font-size: 14px; }
+.flow div b { display: block; font-size: 16px; margin-bottom: 4px; }
+.faq dt { font-weight: 700; margin-top: 18px; }
+.faq dd { margin: 4px 0 0; }
+.end { text-align: center; color: var(--soft); margin-top: 64px; font-size: 14px; }
+@media (max-width: 640px) { .flow, .cover .pillars { grid-template-columns: 1fr 1fr; } nav.toc ol { columns: 1; } h2 { font-size: 24px; } .cover h1 { font-size: 34px; } }
+
+@page { size: A4; margin: 16mm 15mm 18mm; }
+@media print {
+  body { font-size: 11.5pt; }
+  main { max-width: none; padding: 0; }
+  .cover { min-height: 0; height: 255mm; padding: 0; break-after: page; }
+  .lang-switch { display: none; }
+  nav.toc { break-after: page; }
+  h2 { break-before: page; margin-top: 0; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  figure img { box-shadow: none; max-height: 120mm; width: auto; }
+  .side > figure { flex-basis: 250px; }
+  .side > figure img { max-height: 118mm; }
+  figure.phone img { max-height: 120mm; }
+  .row figure img { max-height: 105mm; width: auto; }
+  pre { break-inside: avoid; }
+  pre.prompt { font-size: 10pt; line-height: 1.5; }
+  a { color: var(--blue); }
+}

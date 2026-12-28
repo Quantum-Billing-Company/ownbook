@@ -416,6 +416,20 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2026-12-28 (guide)
+
+- **The Ownbook guide** in English and Arabic, in `docs/guide/` (on the website as
+  `guide/`): why own your social media, installing, daily use, the Chrome extension,
+  connecting Claude with an API key, a daily Claude scheduled task that sorts posts, the
+  Ownbook Reader app (including "This is my site"), and troubleshooting. Each language is
+  one self-contained HTML file (pictures and fonts inside) plus a PDF.
+- Sources are `docs/guide/src/<lang>.html` and `guide.css`, screenshots in
+  `docs/guide/img/`, fonts (Inter, Noto Sans Arabic, OFL) in `docs/guide/fonts/`. Rebuild
+  with `cd docs/guide/src && npm install && npm run build`. The PDF is printed chapter by
+  chapter and joined, because printing the whole Arabic guide at once made Chromium drop
+  Arabic letter joining on later pages.
+- "Guide" link in the website's menu.
+
 ### 2026-12-28 (API keys)
 
 - **Owner API keys** for `/mcp/owner` (`App\Models\ApiKey`, table `api_keys`): made in

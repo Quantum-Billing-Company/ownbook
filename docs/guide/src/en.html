@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Own your social media: the complete Ownbook guide</title>
+<meta name="description" content="Set up your own social site that no platform can switch off or hide: Ownbook on your hosting, your Facebook posts copied over, Claude sorting your posts every day, and the Ownbook Reader app.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<main>
+
+<section class="cover">
+  <div class="logo">O</div>
+  <h1>Own your social media</h1>
+  <p class="sub">The complete guide to Ownbook: your own social site that no platform can switch off, hide or shrink.</p>
+  <div class="pillars">
+    <div><b>Your site</b>Ownbook on hosting you pay for, at your own address.</div>
+    <div><b>Your old posts</b>A Chrome extension copies your Facebook posts over.</div>
+    <div><b>Your assistant</b>Claude posts for you and sorts new posts every day.</div>
+    <div><b>Your readers</b>The free Ownbook Reader app follows any Ownbook site.</div>
+  </div>
+  <p class="meta">Free and open source. Edition of December 2026.<span class="lang-switch"> · <a href="ownbook-guide-ar.html">اقرأ الدليل بالعربية</a></span></p>
+</section>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#why">Why own your social media</a></li>
+    <li><a href="#overview">The four pieces</a></li>
+    <li><a href="#install">Install your Ownbook site</a></li>
+    <li><a href="#daily">Your site day to day</a></li>
+    <li><a href="#facebook">Bring your Facebook posts</a></li>
+    <li><a href="#claude">Connect Claude as the owner</a></li>
+    <li><a href="#sorting">Let Claude sort your posts every day</a></li>
+    <li><a href="#reader">The Ownbook Reader app</a></li>
+    <li><a href="#share">Help people follow you</a></li>
+    <li><a href="#help">Troubleshooting and questions</a></li>
+    <li><a href="#links">Quick reference</a></li>
+  </ol>
+</nav>
+
+<h2 id="why"><span class="num">1</span>Why own your social media</h2>
+<p>On a big platform, your posts live on someone else's computer. The platform decides who sees them, how many people see them, and whether they stay up at all. A change to its rules, a mistaken report or a quiet change to how the feed works can cut your reach overnight, and you can't appeal to anyone who has to listen.</p>
+<p>Ownbook turns that around. You run your own social site, on hosting you pay for, at an address you own. It looks and feels like a social profile, with posts, photos, videos, articles, comments and reactions. The difference is who is in charge:</p>
+<ul>
+  <li><b>No one can reduce your reach.</b> There is no feed tuned by someone else. Everyone who opens your site, follows it in the Reader app or reads its feed sees every post you publish.</li>
+  <li><b>No one can switch you off.</b> Your posts, pictures and followers' comments sit in your own database. You can back them up, move them to another host and keep them for as long as you like.</li>
+  <li><b>No ads and no tracking</b> that you didn't choose.</li>
+  <li><b>Your AI works for you.</b> Claude, or any assistant that speaks MCP, can post, answer comments and keep your site tidy as its owner.</li>
+  <li><b>Visitors don't need an account.</b> They can read, react and comment on the website, from their own AI assistant, or in the Reader app.</li>
+</ul>
+<div class="box note"><p>Each person runs their own copy of Ownbook. There is no central Ownbook server that could be shut down or bought. If this project stopped tomorrow, your site would keep working.</p></div>
+
+<h2 id="overview"><span class="num">2</span>The four pieces</h2>
+<p>The full setup has four parts. You can start with the first one alone and add the others when you're ready.</p>
+<div class="flow">
+  <div><b>1. Your site</b>Ownbook installed on your hosting</div>
+  <div><b>2. The extension</b>Copies your Facebook posts to your site</div>
+  <div><b>3. Claude</b>Posts for you and sorts posts daily</div>
+  <div><b>4. Reader app</b>Readers follow your site on Android</div>
+</div>
+<table>
+  <tr><th>Piece</th><th>Where to get it</th><th>Cost</th></tr>
+  <tr><td>Ownbook (the site)</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/releases">github.com/Quantum-Billing-Company/ownbook/releases</a></td><td>Free. You pay only for your hosting and domain.</td></tr>
+  <tr><td>Chrome extension "Copy my Facebook posts to my site"</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">Chrome Web Store</a></td><td>Free</td></tr>
+  <tr><td>Claude</td><td><a href="https://claude.ai">claude.ai</a> or the Claude apps</td><td>Custom connectors and scheduled tasks depend on your Claude plan</td></tr>
+  <tr><td>Ownbook Reader (Android)</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">Google Play</a></td><td>Free</td></tr>
+</table>
+<figure><img src="img/en/home.jpg" alt="An Ownbook site's home page with posts and the owner's profile card"><figcaption>An Ownbook site: your posts on the left, your profile, pinned posts and the app's QR code on the right.</figcaption></figure>
+
+<h2 id="install"><span class="num">3</span>Install your Ownbook site</h2>
+<p>Ownbook runs on ordinary shared PHP hosting, the same kind that runs WordPress. You don't need a terminal, SSH or any programming. Plan for about fifteen minutes.</p>
+
+<h3>What you need</h3>
+<ul>
+  <li><b>Hosting</b> with PHP 8.5 or newer and a MySQL or MariaDB database (SQLite also works). Apache or LiteSpeed, which nearly every shared host has.</li>
+  <li><b>A domain or subdomain</b> with HTTPS, for example <code>me.example.com</code>. Most hosts give a free certificate. AI apps only connect to https sites.</li>
+  <li><b>An authenticator app</b> on your phone, such as Google Authenticator, Microsoft Authenticator or 2FAS. Every sign-in asks for a code from it.</li>
+</ul>
+<p>The installer checks your server first and tells you exactly what is missing before it changes anything.</p>
+
+<h3>Steps</h3>
+<ol class="steps">
+  <li><b>Create a database.</b> In your hosting panel (cPanel, Plesk, DirectAdmin or similar), make an empty MySQL database and a user with full rights on it. Note the database name, user name and password.</li>
+  <li><b>Download Ownbook.</b> Get the latest <code>ownbook-&lt;version&gt;.zip</code> from the <a href="https://github.com/Quantum-Billing-Company/ownbook/releases">releases page</a>.</li>
+  <li><b>Upload and extract it.</b> Use the file manager or FTP. You get a folder named <code>ownbook</code>.
+    <ul>
+      <li>Best: point your domain or subdomain at <code>ownbook/public</code>.</li>
+      <li>If you can't change where it points, move everything inside <code>ownbook</code> into the domain's folder (for example <code>public_html</code>), including the hidden <code>.htaccess</code> files.</li>
+      <li>Install at the root of a domain or subdomain, not in a sub-folder, so AI apps can find your site's sign-in settings.</li>
+    </ul>
+  </li>
+  <li><b>Run the installer.</b> Open your domain in a browser and the installer opens by itself. Pick your language at the top, then fill in the site title and address, the database details, your owner account and how to send email (the server's own mail works on most shared hosting). Press <b>Install</b>.</li>
+  <li><b>Sign in.</b> Go to <code>https://your-site.com/login</code>. The first time, scan the QR code with your authenticator app, then keep the 8 recovery codes somewhere safe. Each one signs you in once if you lose your phone.</li>
+</ol>
+<figure class="narrow"><img src="img/en/installer.jpg" alt="The installer form: site, database and owner account"><figcaption>The installer asks for your site, your database and your owner account.</figcaption></figure>
+<div class="box note"><p><b>On HostGator or another cPanel host?</b> The project website has a step-by-step page: <a href="https://quantum-billing-company.github.io/ownbook/hostgator.html">Publish Ownbook on HostGator</a>. Updates are one click later: download the new zip and give it to <b>Dashboard, Updates</b>. Your posts, uploads and settings are never touched by an update.</p></div>
+
+<h2 id="daily"><span class="num">4</span>Your site day to day</h2>
+<p>Sign in and your site gets a posting box at the top, plus a <b>Dashboard</b> for everything else.</p>
+<figure><img src="img/en/home-owner.jpg" alt="The home page while signed in as the owner, with the posting box"><figcaption>Signed in as the owner: write a post, paste pictures and links, or switch to Article for a long post.</figcaption></figure>
+<ul>
+  <li><b>Post anything:</b> text, up to 10 pictures, audio you record, PDFs and documents, and links. YouTube, Vimeo, SoundCloud, Spotify, TikTok and Facebook links become players.</li>
+  <li><b>Write articles</b> with headings, pictures and videos inside the text.</li>
+  <li><b>Pin posts</b> to the top of the sidebar, save drafts, or set a post to publish later.</li>
+  <li><b>Your profile card</b>: picture, name, About text and social links, set in the dashboard.</li>
+  <li><b>Comments and members:</b> visitors can comment without an account. You choose whether comments wait for your approval, and whether people can join as members.</li>
+  <li><b>Reactions</b> like the ones people already know: Like, Love, Care, Haha, Wow, Sad and Angry.</li>
+  <li><b>12 languages</b>, including Arabic right to left. Choose yours in <b>Dashboard, Settings, Language</b>. Visitors can pick another language at the bottom of every page.</li>
+</ul>
+<figure><img src="img/en/dashboard.jpg" alt="The dashboard"><figcaption>The dashboard: posting, your profile, connecting your AI, the Facebook extension key, settings, members and updates.</figcaption></figure>
+
+<h2 id="facebook"><span class="num">5</span>Bring your Facebook posts</h2>
+<p>Years of posts shouldn't stay locked inside one platform. The Chrome extension <b>Copy my Facebook posts to my site</b> reads your own Facebook profile in your browser and copies the posts you wrote, with their text, line breaks, emoji and pictures, to your Ownbook site. Shared posts are copied with a link to the original. Facebook videos are shown with Facebook's own player.</p>
+
+<h3>Install the extension</h3>
+<ol class="steps">
+  <li>Open the extension's page in the Chrome Web Store: <a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a>, and press <b>Add to Chrome</b>. It also works in Edge, Brave and other Chrome-based browsers.</li>
+  <li>Pin it: press the puzzle icon next to the address bar, then the pin next to <b>Copy my Facebook posts to my site</b>.</li>
+</ol>
+
+<h3>Make a key on your site</h3>
+<p>In your site's dashboard, find <b>Facebook browser extension</b> and press <b>Make a key</b>. Copy the key right away, because it is shown only once. The box also shows the site address to use.</p>
+<figure><img src="img/en/extension-box.jpg" alt="The Facebook browser extension box in the dashboard"><figcaption>The key lets the extension add posts to your site and nothing else. Press <b>Turn off the key</b> any time to stop it.</figcaption></figure>
+
+<h3>Set up the extension</h3>
+<div class="side">
+<div>
+<ol class="steps">
+  <li>Press the extension's icon. Fill in <b>Your site's address</b>, the <b>Key from your site's dashboard</b> and <b>Your Facebook profile address</b> (open your profile on Facebook and copy the address from the address bar). What you type is kept as you type.</li>
+  <li>Decide on <b>Publish copied posts right away</b>. Leave it off if you'd like to look over the copied posts first: they then wait as drafts in your dashboard, under <b>Drafts and scheduled posts</b>.</li>
+  <li>Press <b>Save</b>. Chrome asks to let the extension reach your site: press <b>Allow</b>.</li>
+  <li>Press <b>Test connection</b>. It should answer that it reached your site.</li>
+</ol>
+</div>
+<figure><img src="img/common/extension-popup.jpg" alt="The extension's window"><figcaption>The extension's window.</figcaption></figure>
+</div>
+
+<h3>Copy your old posts</h3>
+<ol class="steps">
+  <li>Open your Facebook profile in a Chrome tab, signed in as yourself.</li>
+  <li>Press the extension's icon and press <b>Copy from this tab</b>.</li>
+  <li>The extension scrolls all the way down your profile and sends posts to your site as it finds them. A progress line shows how many it has found and sent. Keep the tab open; you can close the extension's window. Press <b>Stop copying</b> if you want to stop.</li>
+</ol>
+<p>You can run it again any time. Posts already on your site are skipped, so nothing is copied twice.</p>
+
+<h3>Keep copying new posts automatically</h3>
+<p>Choose an interval under <b>Copy new posts automatically</b> (every 30 minutes, every hour, every 3 hours or twice a day). From then on, while Chrome is open and you're signed in to Facebook, the extension opens your profile in a background tab for a moment and copies any new posts. Automatic copying picks up only posts newer than the moment you turned it on; use <b>Copy from this tab</b> for older ones.</p>
+<div class="box warn"><p>The extension only reads your own profile, only when you ask it to or on the schedule you chose, and sends posts only to your own site. Facebook changes its page layout often. If the extension finds no posts, update it from the Chrome Web Store or tell the project on GitHub.</p></div>
+<p><b>One post at a time:</b> you can also copy a single post by hand. Select it on Facebook, copy it and paste it into the posting box on your site; its text, emoji and pictures come along.</p>
+
+<h2 id="claude"><span class="num">6</span>Connect Claude as the owner</h2>
+<p>Ownbook speaks MCP, the standard AI apps use to work with other software. Once Claude is connected as your site's owner, you can simply ask: "Post on my site that I'm back from holiday, with this photo", "Answer the new comments" or "Pin my latest article".</p>
+<p>Your site has two connector addresses:</p>
+<table>
+  <tr><th>Address</th><th>Who it's for</th></tr>
+  <tr><td><code>https://your-site.com/mcp/owner</code></td><td>You. Full control: post, edit, delete, write pages, moderate, change settings, sort posts.</td></tr>
+  <tr><td><code>https://your-site.com/mcp</code></td><td>Your visitors. Their assistant can read, react, comment and share, with no account.</td></tr>
+</table>
+
+<h3>Option A: connect with an API key (easiest)</h3>
+<div class="side">
+<div>
+<ol class="steps">
+  <li>In your dashboard, under <b>Connect your AI assistant</b>, give the key a name (for example "Claude"), choose when it expires and press <b>Make an API key</b>. Copy the key now, because it is shown only once.</li>
+  <li>In Claude (website or desktop app), open <b>Settings, Connectors</b> and press <b>Add custom connector</b>.</li>
+  <li>Give it a name such as "My site" and paste <code>https://your-site.com/mcp/owner</code> as the address.</li>
+  <li>Choose <b>API key</b> as the sign-in method, paste the key and keep <b>Send as: Authorization: Bearer</b>. Save.</li>
+</ol>
+</div>
+<figure><img src="img/en/connect-box.jpg" alt="The Connect your AI assistant box in the dashboard"><figcaption>The dashboard shows the owner connector address, your keys and when each was last used. <b>How to add the key to your app</b> opens ready-to-copy setups for Claude Code, Cursor, VS Code and others.</figcaption></figure>
+</div>
+<p>Using Claude Code in a terminal? One line does it:</p>
+<pre>claude mcp add --transport http ownbook https://your-site.com/mcp/owner --header "Authorization: Bearer obk_YOUR_KEY"</pre>
+
+<h3>Option B: sign in instead</h3>
+<p>Add the custom connector with the same address and leave the sign-in method on the default. Claude opens your site's sign-in page: sign in with your email, password and the code from your phone, then allow access. This works in the Claude website, desktop and phone apps, and in ChatGPT.</p>
+
+<h3>Check that it works</h3>
+<p>Start a new chat, make sure the connector is switched on for it, and ask:</p>
+<pre class="prompt">Give me an overview of my site: how many posts, which categories, and anything waiting for my approval.</pre>
+<div class="box warn"><p><b>Keep your key private.</b> Anyone with it has full control of your site. If a key leaks, press <b>Revoke</b> next to it in the dashboard and make a new one. You can see and remove apps that signed in under <b>Connected apps</b>.</p></div>
+
+<h2 id="sorting"><span class="num">7</span>Let Claude sort your posts every day</h2>
+<p>New posts, whether you write them on the site, post them from Claude or copy them from Facebook, arrive without a category. Ownbook runs no background jobs on your hosting, so the sorting is done by your assistant, on a schedule you set in Claude. Your posts end up in clear categories with hashtags, and the topics and hashtag pages on your site fill in by themselves.</p>
+
+<h3>Set up the scheduled task</h3>
+<ol class="steps">
+  <li>Connect Claude as the owner (chapter 6) and check that it works.</li>
+  <li>In Claude, create a scheduled task: use <b>Scheduled tasks</b> in your Claude app where it's offered, or ask Claude in a chat to set one up for you ("Make a scheduled task that runs every day at 7 AM with these instructions").</li>
+  <li>Choose <b>daily</b> and a time, make sure your site's connector is switched on for the task, and paste the prompt below. Replace the address with yours.</li>
+</ol>
+<pre class="prompt">Every day, tidy up my Ownbook site at https://your-site.com using my site's owner connector.
+
+1. Call list_categories so you know the categories I already have.
+2. Call list_uncategorized_posts. For each post, call categorize_post with:
+   - the best existing category. Make a new category only when none fits, with a short description.
+   - 2 to 4 hashtags in the same language as the post.
+   Repeat until no uncategorized posts are left.
+3. Don't change, publish or delete any post, and don't reply to anyone.
+4. Call list_comments to see comments waiting for my approval. Don't approve or delete them.
+5. Finish with a short summary: how many posts you sorted, into which categories, any new category you made, and the comments that are waiting for me.</pre>
+<div class="box ok"><p><b>Tip:</b> run the prompt once by hand in a normal chat first. If you don't like a category name, tell Claude ("Use Travel instead of Trips") and add that line to the task's instructions.</p></div>
+<p>Other ideas for daily or weekly tasks:</p>
+<ul>
+  <li>"Every Friday, pin my three most-liked posts of the week to the sidebar and unpin last week's."</li>
+  <li>"Every evening, list the visitor comments I haven't answered and draft a short reply for each, but don't post them."</li>
+</ul>
+
+<h2 id="reader"><span class="num">8</span>The Ownbook Reader app</h2>
+<p><b>Ownbook Reader</b> is a free Android app that brings many sites into one calm list: Ownbook sites, and any blog or news site with an RSS feed. There is no algorithm. You see every post from the sites you follow, newest first, and posts are saved on your phone so you can read them offline.</p>
+<p>Get it on Google Play: <a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">play.google.com/store/apps/details?id=com.quantumbilling.ownbook</a></p>
+<div class="row">
+  <figure><img src="img/en/app-home.jpg" alt="The app's post list"><figcaption>All posts, with a tab per site and Favorites.</figcaption></figure>
+  <figure><img src="img/en/app-post.jpg" alt="A post in the app"><figcaption>Reading a post. Swipe to the next one.</figcaption></figure>
+</div>
+
+<h3>Follow a site</h3>
+<p>The app starts with a short list of suggested Ownbook sites. To add more, open <b>Sites</b> and press <b>Add a site</b>, then either:</p>
+<ul>
+  <li><b>Type its address</b>, for example <code>your-site.com</code>. The app finds the site's feed by itself. This works for Ownbook sites and for any site with an RSS feed.</li>
+  <li><b>Scan its QR code.</b> Every Ownbook site shows one in its sidebar and on its <code>/app</code> page. Press <b>Scan QR code</b> and point the camera at it.</li>
+  <li><b>Tap "Open in the app"</b> on a site's <code>/app</code> page on your phone.</li>
+</ul>
+<p>The app always asks before it adds a site.</p>
+<div class="row">
+  <figure><img src="img/en/app-sites.jpg" alt="The Sites screen"><figcaption>Sites: switch a site off or remove it.</figcaption></figure>
+  <figure><img src="img/en/app-add_site.jpg" alt="Adding a site"><figcaption>Add a site by its address or its QR code.</figcaption></figure>
+</div>
+
+<h3>Read from many sources</h3>
+<ul>
+  <li><b>All</b> shows every site together. Each site also has its own tab.</li>
+  <li><b>Favorites:</b> tap the star on a post to keep it.</li>
+  <li><b>Search</b> finds posts across all your sites.</li>
+  <li>In <b>Settings</b>: text size, dark theme, language (English or Arabic), whether to show pictures, background checks for new posts (with a Wi-Fi-only option), notifications and how long to keep saved posts.</li>
+  <li>Removed a suggested site by mistake? <b>Bring back the suggested sites</b> restores the list.</li>
+</ul>
+
+<h3>Open your own site in the app</h3>
+<p>If you run an Ownbook site, the app is also a quick way to manage it from your phone (app version 1.0.1 or newer; Google Play updates it for you):</p>
+<ol class="steps">
+  <li>Add your own site (by address or QR code).</li>
+  <li>In <b>Sites</b>, tap <b>⋮</b> next to it and choose <b>This is my site</b>.</li>
+  <li>From now on, <b>My site</b> in the menu, or the home button at the top, opens your site inside the app. Sign in once, then post with pictures, answer comments and open your dashboard without leaving the app.</li>
+</ol>
+<p>Your site's own pages stay inside the app; links to other sites open in your browser. Choose <b>Not my site</b> in the same menu to undo it.</p>
+
+<h3>Get your site into the suggested list</h3>
+<p>The suggested sites come from a public list on GitHub, <a href="https://github.com/Quantum-Billing-Company/ownbook-feed">Quantum-Billing-Company/ownbook-feed</a> (<code>feeds.json</code>). To suggest your site, open an issue or a pull request there with your site's address.</p>
+
+<h2 id="share"><span class="num">9</span>Help people follow you</h2>
+<p>Owning your site also means owning how people find you. Every Ownbook site has these built in:</p>
+<ul>
+  <li><b>The <code>/app</code> page</b> (<code>https://your-site.com/app</code>): a QR code, the Google Play badge, an <b>Open in the app</b> button and your feed address. Share this link everywhere, including in your last posts on other platforms.</li>
+  <li><b>A sidebar card</b> with the same QR code, on every page.</li>
+  <li><b>Your feed</b> at <code>https://your-site.com/feed</code>, for any feed reader.</li>
+  <li><b>The visitor connector</b> at <code>https://your-site.com/mcp</code>, so people can read and comment through their own AI assistant.</li>
+  <li><b>"Want a site like this? It's free."</b> on <code>/get-ownbook</code>, so your readers can start their own.</li>
+</ul>
+<figure><img src="img/en/app-page.jpg" alt="The /app page with QR code and Google Play badge"><figcaption>Your <code>/app</code> page. Print the QR code on a card or put it at the end of your videos.</figcaption></figure>
+
+<h2 id="help"><span class="num">10</span>Troubleshooting and questions</h2>
+<dl class="faq">
+  <dt>The installer says something is missing.</dt>
+  <dd>It names the missing PHP version, extension or folder. In cPanel, use <b>Select PHP Version</b> or <b>MultiPHP Manager</b> to pick PHP 8.5 and tick the listed extensions, then reload the installer.</dd>
+  <dt>I get a "page not found" error on every page except the home page.</dt>
+  <dd>The hidden <code>.htaccess</code> files didn't come along. Make sure your file manager shows hidden files and that they were copied with the rest.</dd>
+  <dt>I lost my phone and can't sign in.</dt>
+  <dd>Use one of your 8 recovery codes on the sign-in page. Then make new codes on your Account page.</dd>
+  <dt>Claude can't connect, or it says the connector failed.</dt>
+  <dd>Check that the address ends in <code>/mcp/owner</code>, starts with <code>https://</code>, and that the key wasn't revoked or expired (the dashboard shows when each key was last used). If sign-in mode doesn't work on your host, use the API key method instead.</dd>
+  <dt>The scheduled task didn't sort anything.</dt>
+  <dd>Open the task's last run in Claude. Usually the connector wasn't switched on for the task, or there were simply no new posts. Ask Claude in a normal chat "list my uncategorized posts" to check.</dd>
+  <dt>The extension found no posts, or fewer than expected.</dt>
+  <dd>Make sure you're on your own profile, signed in, and that the profile address in the extension is exactly yours. Let <b>Copy from this tab</b> run until it reaches the bottom. If Facebook changed its layout, update the extension from the Chrome Web Store.</dd>
+  <dt>Copied posts don't show on my site.</dt>
+  <dd>If <b>Publish copied posts right away</b> is off, they wait in the dashboard under <b>Drafts and scheduled posts</b>. Press <b>Publish</b> there.</dd>
+  <dt>The Reader app says "No posts found" for a site.</dt>
+  <dd>Check the address and your connection. For an Ownbook site, scanning the QR code on its <code>/app</code> page always finds the right feed.</dd>
+  <dt>Is the Reader app on iPhone?</dt>
+  <dd>Not yet. On an iPhone, any RSS reader app can follow <code>https://your-site.com/feed</code>, and the site itself works in Safari.</dd>
+  <dt>Can I move my site to another host later?</dt>
+  <dd>Yes. Copy the <code>shared/</code> and <code>public/uploads/</code> folders and export your database, then install the same version on the new host with them. Everything is yours.</dd>
+  <dt>Does Ownbook cost anything?</dt>
+  <dd>No. Ownbook, the extension and the Reader app are free. You pay your hosting company for hosting and a domain, and Claude's own plan if you use Claude.</dd>
+</dl>
+
+<h2 id="links"><span class="num">11</span>Quick reference</h2>
+<table>
+  <tr><th>What</th><th>Address</th></tr>
+  <tr><td>Download Ownbook</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/releases">github.com/Quantum-Billing-Company/ownbook/releases</a></td></tr>
+  <tr><td>Project website</td><td><a href="https://quantum-billing-company.github.io/ownbook/">quantum-billing-company.github.io/ownbook</a></td></tr>
+  <tr><td>Chrome extension</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a></td></tr>
+  <tr><td>Ownbook Reader</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">play.google.com/store/apps/details?id=com.quantumbilling.ownbook</a></td></tr>
+  <tr><td>Your sign-in page</td><td><code>https://your-site.com/login</code></td></tr>
+  <tr><td>Owner connector (you)</td><td><code>https://your-site.com/mcp/owner</code></td></tr>
+  <tr><td>Visitor connector</td><td><code>https://your-site.com/mcp</code></td></tr>
+  <tr><td>App page with QR code</td><td><code>https://your-site.com/app</code></td></tr>
+  <tr><td>Feed</td><td><code>https://your-site.com/feed</code></td></tr>
+  <tr><td>Questions and ideas</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/issues">github.com/Quantum-Billing-Company/ownbook/issues</a></td></tr>
+</table>
+
+<p class="end">Ownbook is free and open source under the MIT license. Made by Quantum Billing, LLC.<br>Your posts. Your site. Your reach.</p>
+</main>
+</body>
+</html>

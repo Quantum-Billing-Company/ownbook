@@ -23,7 +23,9 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - `browser-extension/` is the Chrome extension that copies the owner's Facebook posts.
   Its own repo is Quantum-Billing-Company/ownbook-extension (Web Store files, tests, notes).
   Keep the extension files the same in both repos.
-- `docs/` is the project website (GitHub Pages).
+- `docs/` is the project website (GitHub Pages). `docs/guide/` is the user guide in
+  English and Arabic: edit `src/en.html` and `src/ar.html` together, then rebuild the HTML
+  and PDF files (`cd docs/guide/src && npm install && npm run build`) and commit them.
 
 ## Rules that matter
 
