@@ -22,6 +22,7 @@ Route::get('/p/{slug}', [SiteController::class, 'page'])->name('page.show');
 Route::get('/feed', [SiteController::class, 'feed'])->name('feed');
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
+Route::get('/lang/{code}', [SiteController::class, 'switchLocale'])->name('locale.switch')->where('code', '[a-z]{2,3}');
 Route::get('/files/{attachment}/{name}', [FileController::class, 'show'])->name('file.show');
 
 Route::get('/verify/{token}', [VerificationController::class, 'show'])->name('verify.show');

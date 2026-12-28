@@ -61,24 +61,24 @@ class SocialService
         $settings = Setting::all_values();
 
         if (! $settings['comments_enabled']) {
-            return $this->fail('Comments are turned off on this site.');
+            return $this->fail(__('Comments are turned off on this site.'));
         }
 
         if (! $post->isPublished() || ! $post->allow_comments) {
-            return $this->fail('Comments are closed for this post.');
+            return $this->fail(__('Comments are closed for this post.'));
         }
 
         $ipHash = Client::ipHash();
 
         if (RateLimiter::tooManyAttempts('comment:'.$ipHash, 5)) {
-            return $this->fail('Too many comments from this connection. Please try again in a few minutes.');
+            return $this->fail(__('Too many comments from this connection. Please try again in a few minutes.'));
         }
 
         $parent = null;
         if (! empty($input['reply_to_comment_id'])) {
             $parent = Comment::where('post_id', $post->id)->where('status', Comment::APPROVED)->find($input['reply_to_comment_id']);
             if (! $parent) {
-                return $this->fail('The comment you are replying to was not found on this post.');
+                return $this->fail(__('The comment you are replying to was not found on this post.'));
             }
         }
 
@@ -98,20 +98,20 @@ class SocialService
         if (($input['member'] ?? null) instanceof Visitor || (is_string($key) && $key !== '')) {
             $visitor = ($input['member'] ?? null) instanceof Visitor ? $input['member'] : Visitor::findByKey($key);
             if (! $visitor || ! $visitor->isVerified()) {
-                return $this->fail('That visitor_key was not recognised. Comment without it, or with an email address to verify again.');
+                return $this->fail(__('That visitor_key was not recognised. Comment without it, or with an email address to verify again.'));
             }
             if ($visitor->is_blocked) {
-                return $this->fail('This visitor is not allowed to comment here.');
+                return $this->fail(__('This visitor is not allowed to comment here.'));
             }
             $name = $visitor->publicName();
             $status = $settings['moderate_all'] ? Comment::PENDING : Comment::APPROVED;
             $message = $status === Comment::APPROVED
-                ? 'Your comment is published as a verified visitor.'
-                : 'Your comment was received and is waiting for the site owner to approve it.';
+                ? __('Your comment is published as a verified visitor.')
+                : __('Your comment was received and is waiting for the site owner to approve it.');
         } else {
             if ($settings['require_email_for_comments'] && ! $email) {
                 return $this->fail($web
-                    ? 'This site asks for an email address with every comment. Please add yours; we send a link to confirm it.'
+                    ? __('This site asks for an email address with every comment. Please add yours; we send a link to confirm it.')
                     : 'This site asks for an email address with every comment. Ask the user for their email and try again.');
             }
 
@@ -119,14 +119,14 @@ class SocialService
 
             if ($name !== 'Anonymous' && $this->nameIsReserved($name, $email ? Visitor::where('email', $email)->first() : null)) {
                 return $this->fail($web
-                    ? "The name \"{$name}\" is reserved on this site. Please choose another name, or sign in if it is yours."
+                    ? __('The name ":name" is reserved on this site. Please choose another name, or sign in if it is yours.', ['name' => $name])
                     : "The name \"{$name}\" is reserved on this site. If it belongs to the user, pass their visitor_key; otherwise use a different name.");
             }
 
             if ($email) {
                 $visitor = Visitor::firstOrCreate(['email' => $email], ['display_name' => $name, 'phone' => $phone]);
                 if ($visitor->is_blocked) {
-                    return $this->fail('This visitor is not allowed to comment here.');
+                    return $this->fail(__('This visitor is not allowed to comment here.'));
                 }
                 if ($phone && ! $visitor->phone) {
                     $visitor->forceFill(['phone' => $phone])->save();
@@ -137,13 +137,13 @@ class SocialService
                 if ($phone) {
                     $visitor = Visitor::firstOrCreate(['phone' => $phone, 'email' => null], ['display_name' => $name]);
                     if ($visitor->is_blocked) {
-                        return $this->fail('This visitor is not allowed to comment here.');
+                        return $this->fail(__('This visitor is not allowed to comment here.'));
                     }
                 }
                 $status = ($settings['moderate_unverified'] || $settings['moderate_all']) ? Comment::PENDING : Comment::APPROVED;
                 $message = $status === Comment::APPROVED
-                    ? 'Your comment is published.'
-                    : 'Your comment was received and is waiting for the site owner to approve it.';
+                    ? __('Your comment is published.')
+                    : __('Your comment was received and is waiting for the site owner to approve it.');
             }
         }
 
@@ -163,10 +163,10 @@ class SocialService
         if ($sendVerification) {
             $sent = $this->sendVerification($visitor, $comment, $name);
             $message = $sent['ok'] && $web
-                ? "We emailed a link to {$visitor->email}. Your comment appears once you open it, and the name \"{$name}\" is kept for you."
+                ? __('We emailed a link to :email. Your comment appears once you open it, and the name ":name" is kept for you.', ['email' => $visitor->email, 'name' => $name])
                 : ($sent['ok']
                 ? "We emailed a confirmation link to {$visitor->email}. The comment appears once the user clicks it. Clicking also reserves the name \"{$name}\" for them and shows a visitor key they can give you, so later comments publish straight away."
-                : 'The comment was saved, but the confirmation email could not be sent: '.$sent['message'].' The site owner can still approve it.');
+                : __('The comment was saved, but the confirmation email could not be sent: :reason The site owner can still approve it.', ['reason' => $sent['message']]));
             if (! $sent['ok']) {
                 $comment->forceFill(['status' => Comment::PENDING])->save();
             }
@@ -185,13 +185,13 @@ class SocialService
     public function sendVerification(Visitor $visitor, ?Comment $comment, ?string $username): array
     {
         if (! $visitor->email) {
-            return $this->fail('No email address was given.');
+            return $this->fail(__('No email address was given.'));
         }
 
         $limitKey = 'verify-mail:'.sha1($visitor->email);
 
         if (RateLimiter::tooManyAttempts($limitKey, 3)) {
-            return $this->fail('Too many confirmation emails were sent to this address in the last hour.');
+            return $this->fail(__('Too many confirmation emails were sent to this address in the last hour.'));
         }
 
         RateLimiter::hit($limitKey, 3600);
@@ -199,7 +199,7 @@ class SocialService
         [, $token] = Verification::issue($visitor, $comment, $username);
 
         try {
-            Mail::to($visitor->email)->send(new VerifyVisitorMail(
+            Mail::to($visitor->email)->locale(Locales::forMail())->send(new VerifyVisitorMail(
                 url: route('verify.show', $token),
                 siteTitle: Setting::get('site_title'),
                 name: $username ?: $visitor->publicName(),
@@ -208,10 +208,10 @@ class SocialService
         } catch (Throwable $e) {
             report($e);
 
-            return $this->fail('the mail server refused the message');
+            return $this->fail(__('the mail server refused the message'));
         }
 
-        return ['ok' => true, 'message' => 'sent'];
+        return ['ok' => true, 'message' => __('sent')];
     }
 
     /**
@@ -270,21 +270,21 @@ class SocialService
     public function toggleLike(Model $likeable, bool $like, ?string $visitorKey, ?Visitor $member = null, ?string $fingerprint = null): array
     {
         if (! Setting::get('likes_enabled')) {
-            return $this->fail('Likes are turned off on this site.');
+            return $this->fail(__('Likes are turned off on this site.'));
         }
 
         $visitor = $member;
         if (! $visitor && is_string($visitorKey) && $visitorKey !== '') {
             $visitor = Visitor::findByKey($visitorKey);
             if (! $visitor) {
-                return $this->fail('That visitor_key was not recognised.');
+                return $this->fail(__('That visitor_key was not recognised.'));
             }
         }
 
         $ipHash = Client::ipHash();
 
         if (RateLimiter::tooManyAttempts('like:'.$ipHash, 60)) {
-            return $this->fail('Too many likes from this connection. Please try again later.');
+            return $this->fail(__('Too many likes from this connection. Please try again later.'));
         }
         RateLimiter::hit('like:'.$ipHash, 600);
 
@@ -311,7 +311,7 @@ class SocialService
 
         return [
             'ok' => true,
-            'message' => $like ? ($existing ? 'Already liked.' : 'Liked.') : ($existing ? 'Like removed.' : 'There was no like to remove.'),
+            'message' => $like ? ($existing ? __('Already liked.') : __('Liked.')) : ($existing ? __('Like removed.') : __('There was no like to remove.')),
             'likes' => $count,
         ];
     }

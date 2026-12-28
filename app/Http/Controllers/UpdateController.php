@@ -42,7 +42,7 @@ class UpdateController extends Controller
     {
         $site = ReleaseLayout::siteRoot(base_path());
         if ($site === null) {
-            return back()->withErrors(['update' => 'This copy runs from a plain folder. Update it with git pull, composer install and php artisan migrate.']);
+            return back()->withErrors(['update' => __('This copy runs from a plain folder. Update it with git pull, composer install and php artisan migrate.')]);
         }
 
         $request->validate([
@@ -62,7 +62,7 @@ class UpdateController extends Controller
         } elseif (in_array((string) $request->input('waiting'), $this->waitingZips($site), true)) {
             $zip = $updates.'/'.$request->input('waiting');
         } else {
-            return back()->withErrors(['update' => 'Choose the release zip to upload, or one that is already in shared/updates.']);
+            return back()->withErrors(['update' => __('Choose the release zip to upload, or one that is already in shared/updates.')]);
         }
 
         @set_time_limit(300);
@@ -105,7 +105,7 @@ class UpdateController extends Controller
             Artisan::call('optimize');
         }
 
-        return back()->with('status', 'The caches were rebuilt.');
+        return back()->with('status', __('The caches were rebuilt.'));
     }
 
     /** @return list<string> */

@@ -19,6 +19,7 @@ $application = Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
         $middleware->appendToGroup('web', \App\Http\Middleware\SignOutBlocked::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Expired or revoked tokens are normal for MCP clients; keep them out of the error log.

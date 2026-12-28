@@ -33,7 +33,7 @@ class RegisterController extends Controller
         if (filled($request->input('ob_trap_x7'))) {
             $email = strtolower(trim($data['email']));
 
-            return redirect()->route('register')->with('status', "If {$email} can be used, a link to finish signing up is on its way. It works for 2 days.");
+            return redirect()->route('register')->with('status', __('If :email can be used, a link to finish signing up is on its way. It works for 2 days.', ['email' => $email]));
         }
 
         $result = $members->register($data['name'], $data['email']);
@@ -46,7 +46,7 @@ class RegisterController extends Controller
     public function showFinish(Request $request, User $user): View|RedirectResponse
     {
         if ($user->email_verified_at || $user->is_owner) {
-            return redirect()->route('login')->with('status', 'This account is ready. Please sign in.');
+            return redirect()->route('login')->with('status', __('This account is ready. Please sign in.'));
         }
 
         return view('auth.set-password', ['user' => $user, 'action' => $request->fullUrl()]);
@@ -55,7 +55,7 @@ class RegisterController extends Controller
     public function finish(Request $request, User $user, MemberService $members): RedirectResponse
     {
         if ($user->email_verified_at || $user->is_owner) {
-            return redirect()->route('login')->with('status', 'This account is ready. Please sign in.');
+            return redirect()->route('login')->with('status', __('This account is ready. Please sign in.'));
         }
 
         $data = $request->validate([
@@ -64,6 +64,6 @@ class RegisterController extends Controller
 
         $members->finish($user, $data['password']);
 
-        return redirect()->route('login')->with('status', 'Your email is confirmed. Sign in now; you will set up two-factor sign-in with an authenticator app.');
+        return redirect()->route('login')->with('status', __('Your email is confirmed. Sign in now; you will set up two-factor sign-in with an authenticator app.'));
     }
 }

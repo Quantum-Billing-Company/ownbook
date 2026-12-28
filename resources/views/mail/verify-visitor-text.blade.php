@@ -1,11 +1,11 @@
-Hi {{ $name }},
+{{ __('Hi :name,', ['name' => $name]) }}
 
-Your AI assistant asked {{ $siteTitle }} to confirm this email address{{ $commentExcerpt ? ' for your comment' : '' }} and to reserve your name.
+{{ $commentExcerpt ? __(':site was asked to confirm this email address for your comment and to reserve your name.', ['site' => $siteTitle]) : __(':site was asked to confirm this email address and to reserve your name.', ['site' => $siteTitle]) }}
 @if ($commentExcerpt)
 
 "{{ $commentExcerpt }}"
 @endif
 
-Confirm here: {{ $url }}
+{{ __('Confirm here: :url', ['url' => $url]) }}
 
-The link works for 3 days. If you didn't ask for this, ignore this email and nothing will be published.
+{{ __("The link works for 3 days. If you didn't ask for this, ignore this email and nothing will be published.") }}

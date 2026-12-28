@@ -22,7 +22,7 @@ class SafeFetcher
     public static function get(string $url, int $maxBytes = 2_000_000, ?string $accept = null, ?callable $stopAt = null): array
     {
         if (! function_exists('curl_init')) {
-            throw new InvalidArgumentException('This server has no cURL, so links cannot be fetched.');
+            throw new InvalidArgumentException(__('This server has no cURL, so links cannot be fetched.'));
         }
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
@@ -82,7 +82,7 @@ class SafeFetcher
                     // A long page: the head (where preview tags live) is already in $body.
                     return ['url' => $url, 'status' => $status, 'type' => $type, 'body' => $body];
                 }
-                throw new InvalidArgumentException('The file at that address is too large.');
+                throw new InvalidArgumentException(__('The file at that address is too large.'));
             }
 
             if ($error !== '' && $status === 0) {
@@ -102,7 +102,7 @@ class SafeFetcher
             return ['url' => $url, 'status' => $status, 'type' => $type, 'body' => $body];
         }
 
-        throw new InvalidArgumentException('The address redirected too many times.');
+        throw new InvalidArgumentException(__('The address redirected too many times.'));
     }
 
     /**
@@ -116,16 +116,16 @@ class SafeFetcher
         $scheme = strtolower($parts['scheme'] ?? '');
 
         if (! in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
-            throw new InvalidArgumentException('Only http and https web addresses can be fetched.');
+            throw new InvalidArgumentException(__('Only http and https web addresses can be fetched.'));
         }
 
         if (isset($parts['user']) || isset($parts['pass'])) {
-            throw new InvalidArgumentException('Web addresses with a user name or password are not fetched.');
+            throw new InvalidArgumentException(__('Web addresses with a user name or password are not fetched.'));
         }
 
         $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
         if (! in_array($port, [80, 443], true)) {
-            throw new InvalidArgumentException('Only the standard web ports (80 and 443) can be fetched.');
+            throw new InvalidArgumentException(__('Only the standard web ports (80 and 443) can be fetched.'));
         }
 
         $host = strtolower(trim($parts['host'], '[]'));
@@ -134,18 +134,18 @@ class SafeFetcher
             $ips = [$host];
         } else {
             if (in_array($host, ['localhost'], true) || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || str_ends_with($host, '.internal') || ! str_contains($host, '.')) {
-                throw new InvalidArgumentException('That address points to a private network.');
+                throw new InvalidArgumentException(__('That address points to a private network.'));
             }
             $ips = self::resolve($host);
         }
 
         if ($ips === []) {
-            throw new InvalidArgumentException('That web address does not exist.');
+            throw new InvalidArgumentException(__('That web address does not exist.'));
         }
 
         foreach ($ips as $ip) {
             if (! self::isPublicIp($ip)) {
-                throw new InvalidArgumentException('That address points to a private network, so it is not fetched.');
+                throw new InvalidArgumentException(__('That address points to a private network, so it is not fetched.'));
             }
         }
 

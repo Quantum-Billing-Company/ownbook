@@ -78,6 +78,18 @@ class SiteController extends Controller
         return view('site.post', compact('post', 'comments'));
     }
 
+    /** The language menu: remember the visitor's choice for a year and go back. */
+    public function switchLocale(Request $request, string $code): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(\App\Support\Locales::valid($code), 404);
+
+        $back = url()->previous();
+        $sameSite = parse_url($back, PHP_URL_HOST) === $request->getHost();
+
+        return redirect($sameSite ? $back : route('home'))
+            ->withCookie(cookie(\App\Support\Locales::COOKIE, $code, 60 * 24 * 365));
+    }
+
     /** sitemap.xml: the home page, every published post and page, topics and hashtags. */
     public function sitemap(): Response
     {
@@ -109,6 +121,7 @@ class SiteController extends Controller
             ."Disallow: /account\n"
             ."Disallow: /install/\n"
             ."Disallow: /two-factor\n"
+            ."Disallow: /lang/\n"
             ."Disallow: /*?q=\n"
             ."\nSitemap: ".route('sitemap')."\n";
 

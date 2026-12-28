@@ -29,6 +29,40 @@ $lock = $storage.'/installed';
 session_name('installer');
 session_start();
 
+// The installer's language: chosen at the top of the page, or the browser's, or English.
+// Text comes from lang/<code>.json, the same files the site uses.
+const INSTALLER_LANGS = [
+    'en' => ['English', false], 'ar' => ['العربية', true], 'zh' => ['简体中文', false], 'hi' => ['हिन्दी', false],
+    'es' => ['Español', false], 'fr' => ['Français', false], 'bn' => ['বাংলা', false], 'pt' => ['Português', false],
+    'ru' => ['Русский', false], 'ur' => ['اردو', true], 'id' => ['Bahasa Indonesia', false], 'fil' => ['Filipino', false],
+];
+$lang = (string) ($_GET['lang'] ?? $_POST['lang'] ?? $_SESSION['installer_lang'] ?? '');
+if (! isset(INSTALLER_LANGS[$lang])) {
+    $lang = 'en';
+    foreach (explode(',', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) as $part) {
+        $code = strtolower(substr(trim($part), 0, 3));
+        $code = isset(INSTALLER_LANGS[$code]) ? $code : substr($code, 0, 2);
+        if (isset(INSTALLER_LANGS[$code])) {
+            $lang = $code;
+            break;
+        }
+    }
+}
+$_SESSION['installer_lang'] = $lang;
+$GLOBALS['installer_dict'] = $lang !== 'en' && is_file($root.'/lang/'.$lang.'.json')
+    ? (json_decode((string) file_get_contents($root.'/lang/'.$lang.'.json'), true) ?: [])
+    : [];
+
+function t(string $text, array $replace = []): string
+{
+    $out = $GLOBALS['installer_dict'][$text] ?? $text;
+    foreach ($replace as $k => $v) {
+        $out = str_replace(':'.$k, (string) $v, $out);
+    }
+
+    return $out;
+}
+
 function h(?string $v): string
 {
     return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -90,12 +124,12 @@ function makeOauthKeys(string $storage): void
 function requirements(string $root, ?string $shared, string $web): array
 {
     $checks = [
-        'PHP 8.5 or newer (you have '.PHP_VERSION.')' => version_compare(PHP_VERSION, '8.5.0', '>='),
+        t('PHP 8.5 or newer (you have :version)', ['version' => PHP_VERSION]) => version_compare(PHP_VERSION, '8.5.0', '>='),
     ];
     foreach (['pdo', 'openssl', 'mbstring', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo', 'filter', 'hash', 'session'] as $ext) {
-        $checks["PHP extension: $ext"] = extension_loaded($ext);
+        $checks[t('PHP extension: :name', ['name' => $ext])] = extension_loaded($ext);
     }
-    $checks['PHP extension: pdo_mysql or pdo_sqlite'] = extension_loaded('pdo_mysql') || extension_loaded('pdo_sqlite');
+    $checks[t('PHP extension: :name', ['name' => 'pdo_mysql / pdo_sqlite'])] = extension_loaded('pdo_mysql') || extension_loaded('pdo_sqlite');
     if ($shared !== null) {
         $site = dirname($shared);
         $dirs = [
@@ -121,7 +155,7 @@ function requirements(string $root, ?string $shared, string $web): array
         ];
     }
     foreach ($dirs as $label => $dir) {
-        $checks['Writable folder: '.$label] = is_dir($dir) && is_writable($dir);
+        $checks[t('Writable folder: :name', ['name' => $label])] = is_dir($dir) && is_writable($dir);
     }
 
     return $checks;
@@ -129,7 +163,13 @@ function requirements(string $root, ?string $shared, string $web): array
 
 function render(string $title, string $body): void
 {
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
+    global $lang;
+    $picker = '<form method="get" class="lang"><label for="lang">🌐</label><select id="lang" name="lang" onchange="this.form.submit()">';
+    foreach (INSTALLER_LANGS as $code => [$name]) {
+        $picker .= '<option value="'.$code.'"'.($code === $lang ? ' selected' : '').'>'.h($name).'</option>';
+    }
+    $picker .= '</select><noscript><button type="submit">OK</button></noscript></form>';
+    echo '<!DOCTYPE html><html lang="'.h($lang).'" dir="'.(INSTALLER_LANGS[$lang][1] ? 'rtl' : 'ltr').'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">';
     echo '<title>'.h($title).'</title><style>
         body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;color:#1c1e21;line-height:1.5}
@@ -145,17 +185,19 @@ function render(string $title, string $body): void
         .muted{color:#65676b;font-size:.9rem}
         code{display:block;background:#f0f2f5;padding:8px;border-radius:6px;word-break:break-all}
         ul.req{list-style:none;padding:0;margin:0} ul.req li{padding:2px 0}
-    </style></head><body><main>'.$body.'</main></body></html>';
+        [dir=rtl] body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+        form.lang{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:10px} form.lang select{width:auto} form.lang label{margin:0}
+    </style></head><body><main>'.$picker.$body.'</main></body></html>';
     exit;
 }
 
 if (file_exists($lock)) {
     http_response_code(403);
-    render('Already installed', '<div class="card"><h1>Already installed</h1><p>This site is already set up. To run the installer again, delete <b>'.h($shared !== null ? 'shared/storage/installed' : 'storage/installed').'</b> on the server first.</p><p><a href="'.h(basePath().'/').'">Go to the site</a></p></div>');
+    render(t('Already installed'), '<div class="card"><h1>'.h(t('Already installed')).'</h1><p>'.h(t('This site is already set up. To run the installer again, delete :file on the server first.', ['file' => $shared !== null ? 'shared/storage/installed' : 'storage/installed'])).'</p><p><a href="'.h(basePath().'/').'">'.h(t('Go to the site')).'</a></p></div>');
 }
 
 if (! file_exists($root.'/vendor/autoload.php')) {
-    render('Missing files', '<div class="card"><h1>Missing files</h1><p>The <b>vendor</b> folder is missing. Upload the full zip again, including the vendor folder.</p></div>');
+    render(t('Missing files'), '<div class="card"><h1>'.h(t('Missing files')).'</h1><p>'.h(t('The vendor folder is missing. Upload the full zip again, including the vendor folder.')).'</p></div>');
 }
 
 $_SESSION['installer_token'] ??= bin2hex(random_bytes(16));
@@ -184,32 +226,32 @@ $old = $_POST + [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
     if (! hash_equals($_SESSION['installer_token'], (string) ($_POST['_token'] ?? ''))) {
-        $errors[] = 'The form expired. Please submit it again.';
+        $errors[] = t('The form expired. Please submit it again.');
     }
 
     $old['app_url'] = rtrim(trim($old['app_url']), '/');
     if (! filter_var($old['app_url'], FILTER_VALIDATE_URL)) {
-        $errors[] = 'Site address must be a full URL, like https://example.com.';
+        $errors[] = t('Site address must be a full URL, like https://example.com.');
     }
     if (trim($old['site_title']) === '') {
-        $errors[] = 'Site title is required.';
+        $errors[] = t('Site title is required.');
     }
     if (trim($old['owner_name']) === '') {
-        $errors[] = 'Your name is required.';
+        $errors[] = t('Your name is required.');
     }
     if (! filter_var($old['owner_email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Your email address is not valid.';
+        $errors[] = t('Your email address is not valid.');
     }
     if (strlen((string) ($_POST['owner_password'] ?? '')) < 10) {
-        $errors[] = 'Your password must be at least 10 characters.';
+        $errors[] = t('Your password must be at least 10 characters.');
     } elseif (($_POST['owner_password'] ?? '') !== ($_POST['owner_password_confirm'] ?? '')) {
-        $errors[] = 'The two passwords do not match.';
+        $errors[] = t('The two passwords do not match.');
     }
     if ($old['mail_from'] !== '' && ! filter_var($old['mail_from'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'The "send emails from" address is not valid.';
+        $errors[] = t('The "send emails from" address is not valid.');
     }
     if (! in_array($old['mail_mailer'], ['sendmail', 'smtp', 'log'], true)) {
-        $errors[] = 'Choose how to send email.';
+        $errors[] = t('Choose how to send email.');
     }
 
     // Test the database connection before writing anything.
@@ -226,7 +268,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
                 new PDO('sqlite:'.$file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             }
         } catch (Throwable $e) {
-            $errors[] = 'Could not connect to the database: '.$e->getMessage();
+            $errors[] = t('Could not connect to the database: :reason', ['reason' => $e->getMessage()]);
         }
     }
 
@@ -317,6 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
             );
 
             App\Models\Setting::put('site_title', trim($old['site_title']));
+            App\Models\Setting::put('site_locale', $lang);
 
             if (! is_dir(public_path('uploads'))) {
                 @mkdir(public_path('uploads'), 0755, true);
@@ -337,16 +380,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
     if (! $errors) {
         $url = $old['app_url'];
         session_destroy();
-        render('Installed', '<div class="card"><h1>Your site is ready</h1>
-            <p>Sign in once at <a href="'.h($url.'/login').'">'.h($url.'/login').'</a> to see your dashboard. The first time, you set up two-factor sign-in: have an authenticator app ready on your phone (Google Authenticator, Microsoft Authenticator, 1Password or Authy).</p>
-            <h2>Connect your AI assistant as the owner</h2>
-            <p>In Claude or ChatGPT, add a custom connector with this address. It asks you to sign in with the email and password you just chose, and the code from your phone.</p>
-            <code>'.h($url.'/mcp/owner').'</code>
-            <h2 style="margin-top:16px">Share with visitors</h2>
-            <p>Visitors add this address to their own assistant to read, like, comment and share. No sign-in needed.</p>
-            <code>'.h($url.'/mcp').'</code>
-            <p class="muted" style="margin-top:16px">The installer is now locked. You can also delete the <b>public/install</b> folder.</p>
-            <p><a class="btn" style="text-decoration:none;display:inline-block" href="'.h($url.'/').'">Open the site</a></p></div>');
+        render(t('Installed'), '<div class="card"><h1>'.h(t('Your site is ready')).'</h1>
+            <p>'.h(t('Sign in once to see your dashboard. The first time, you set up two-factor sign-in: have an authenticator app ready on your phone (Google Authenticator, Microsoft Authenticator, 1Password or Authy).')).'</p>
+            <p><a href="'.h($url.'/login').'" dir="ltr">'.h($url.'/login').'</a></p>
+            <h2>'.h(t('Connect your AI assistant as the owner')).'</h2>
+            <p>'.h(t('In Claude or ChatGPT, add a custom connector with this address. It asks you to sign in with the email and password you just chose, and the code from your phone.')).'</p>
+            <code dir="ltr">'.h($url.'/mcp/owner').'</code>
+            <h2 style="margin-top:16px">'.h(t('Share with visitors')).'</h2>
+            <p>'.h(t('Visitors add this address to their own assistant to read, like, comment and share. No sign-in needed.')).'</p>
+            <code dir="ltr">'.h($url.'/mcp').'</code>
+            <p class="muted" style="margin-top:16px">'.h(t('The installer is now locked. You can also delete the public/install folder.')).'</p>
+            <p><a class="btn" style="text-decoration:none;display:inline-block" href="'.h($url.'/').'">'.h(t('Open the site')).'</a></p></div>');
     }
 }
 
@@ -360,43 +404,43 @@ $errorHtml = $errors ? '<div class="alert">'.h(implode("\n", $errors)).'</div>' 
 
 $form = $allOk ? '
 <form method="post" autocomplete="off">
-<input type="hidden" name="_token" value="'.h($_SESSION['installer_token']).'">
-<div class="card"><h2>Your site</h2>
-    <label>Site title</label><input name="site_title" value="'.h($old['site_title']).'" required>
-    <label>Site address</label><input name="app_url" value="'.h($old['app_url']).'" required>
-    <p class="muted">The full address people use to open the site, with https:// if you have SSL.</p>
+<input type="hidden" name="_token" value="'.h($_SESSION['installer_token']).'"><input type="hidden" name="lang" value="'.h($lang).'">
+<div class="card"><h2>'.h(t('Your site')).'</h2>
+    <label>'.h(t('Site title')).'</label><input name="site_title" value="'.h($old['site_title']).'" required>
+    <label>'.h(t('Site address')).'</label><input name="app_url" value="'.h($old['app_url']).'" required dir="ltr">
+    <p class="muted">'.h(t('The full address people use to open the site, with https:// if you have SSL.')).'</p>
 </div>
-<div class="card"><h2>Database</h2>
-    <label>Type</label>
+<div class="card"><h2>'.h(t('Database')).'</h2>
+    <label>'.h(t('Type')).'</label>
     <select name="db_driver">
-        <option value="mysql"'.$sel('db_driver', 'mysql').'>MySQL / MariaDB (recommended)</option>
-        <option value="sqlite"'.$sel('db_driver', 'sqlite').'>SQLite file (no database server needed)</option>
+        <option value="mysql"'.$sel('db_driver', 'mysql').'>'.h(t('MySQL / MariaDB (recommended)')).'</option>
+        <option value="sqlite"'.$sel('db_driver', 'sqlite').'>'.h(t('SQLite file (no database server needed)')).'</option>
     </select>
-    <p class="muted">For MySQL, create an empty database and a user in your hosting control panel first. For SQLite, leave the fields below empty.</p>
-    <div class="row"><div><label>Host</label><input name="db_host" value="'.h($old['db_host']).'"></div><div><label>Port</label><input name="db_port" value="'.h($old['db_port']).'"></div></div>
-    <label>Database name</label><input name="db_name" value="'.h($old['db_name']).'">
-    <div class="row"><div><label>Database user</label><input name="db_user" value="'.h($old['db_user']).'"></div><div><label>Database password</label><input type="password" name="db_pass" value="'.h($old['db_pass']).'"></div></div>
+    <p class="muted">'.h(t('For MySQL, create an empty database and a user in your hosting control panel first. For SQLite, leave the fields below empty.')).'</p>
+    <div class="row"><div><label>'.h(t('Host')).'</label><input name="db_host" value="'.h($old['db_host']).'"></div><div><label>'.h(t('Port')).'</label><input name="db_port" value="'.h($old['db_port']).'"></div></div>
+    <label>'.h(t('Database name')).'</label><input name="db_name" value="'.h($old['db_name']).'">
+    <div class="row"><div><label>'.h(t('Database user')).'</label><input name="db_user" value="'.h($old['db_user']).'"></div><div><label>'.h(t('Database password')).'</label><input type="password" name="db_pass" value="'.h($old['db_pass']).'"></div></div>
 </div>
-<div class="card"><h2>Your owner account</h2>
-    <label>Your name</label><input name="owner_name" value="'.h($old['owner_name']).'" required>
-    <label>Your email</label><input type="email" name="owner_email" value="'.h($old['owner_email']).'" required>
-    <div class="row"><div><label>Password (10+ characters)</label><input type="password" name="owner_password" required minlength="10"></div><div><label>Password again</label><input type="password" name="owner_password_confirm" required minlength="10"></div></div>
+<div class="card"><h2>'.h(t('Your owner account')).'</h2>
+    <label>'.h(t('Your name')).'</label><input name="owner_name" value="'.h($old['owner_name']).'" required>
+    <label>'.h(t('Your email')).'</label><input type="email" dir="ltr" name="owner_email" value="'.h($old['owner_email']).'" required>
+    <div class="row"><div><label>'.h(t('Password (10+ characters)')).'</label><input type="password" name="owner_password" required minlength="10"></div><div><label>'.h(t('Password again')).'</label><input type="password" name="owner_password_confirm" required minlength="10"></div></div>
 </div>
-<div class="card"><h2>Email (for visitors\' confirmation links)</h2>
-    <label>Send email with</label>
+<div class="card"><h2>'.h(t('Email (for visitors\' confirmation links)')).'</h2>
+    <label>'.h(t('Send email with')).'</label>
     <select name="mail_mailer">
-        <option value="sendmail"'.$sel('mail_mailer', 'sendmail').'>The server\'s own mail (sendmail, works on most shared hosting)</option>
-        <option value="smtp"'.$sel('mail_mailer', 'smtp').'>SMTP (a mailbox from your hosting or a mail service)</option>
-        <option value="log"'.$sel('mail_mailer', 'log').'>Don\'t send, write to the log (testing only)</option>
+        <option value="sendmail"'.$sel('mail_mailer', 'sendmail').'>'.h(t('The server\'s own mail (sendmail, works on most shared hosting)')).'</option>
+        <option value="smtp"'.$sel('mail_mailer', 'smtp').'>'.h(t('SMTP (a mailbox from your hosting or a mail service)')).'</option>
+        <option value="log"'.$sel('mail_mailer', 'log').'>'.h(t('Don\'t send, write to the log (testing only)')).'</option>
     </select>
-    <label>Send emails from</label><input type="email" name="mail_from" value="'.h($old['mail_from']).'" placeholder="no-reply@yourdomain.com">
-    <p class="muted">SMTP only:</p>
-    <div class="row"><div><label>SMTP host</label><input name="mail_host" value="'.h($old['mail_host']).'"></div><div><label>SMTP port</label><input name="mail_port" value="'.h($old['mail_port']).'"></div></div>
-    <div class="row"><div><label>SMTP user</label><input name="mail_user" value="'.h($old['mail_user']).'"></div><div><label>SMTP password</label><input type="password" name="mail_pass" value="'.h($old['mail_pass']).'"></div></div>
-    <label>Encryption</label>
-    <select name="mail_encryption"><option value="tls"'.$sel('mail_encryption', 'tls').'>TLS (port 587)</option><option value="ssl"'.$sel('mail_encryption', 'ssl').'>SSL (port 465)</option></select>
+    <label>'.h(t('Send emails from')).'</label><input type="email" dir="ltr" name="mail_from" value="'.h($old['mail_from']).'" placeholder="no-reply@yourdomain.com">
+    <p class="muted">'.h(t('SMTP only:')).'</p>
+    <div class="row"><div><label>'.h(t('SMTP host')).'</label><input name="mail_host" value="'.h($old['mail_host']).'"></div><div><label>'.h(t('SMTP port')).'</label><input name="mail_port" value="'.h($old['mail_port']).'"></div></div>
+    <div class="row"><div><label>'.h(t('SMTP user')).'</label><input name="mail_user" value="'.h($old['mail_user']).'"></div><div><label>'.h(t('SMTP password')).'</label><input type="password" name="mail_pass" value="'.h($old['mail_pass']).'"></div></div>
+    <label>'.h(t('Encryption')).'</label>
+    <select name="mail_encryption"><option value="tls"'.$sel('mail_encryption', 'tls').'>'.h(t('TLS (port 587)')).'</option><option value="ssl"'.$sel('mail_encryption', 'ssl').'>'.h(t('SSL (port 465)')).'</option></select>
 </div>
-<p><button class="btn" type="submit">Install</button></p>
-</form>' : '<div class="card"><p class="bad">Fix the items marked ✗ above, then reload this page.</p></div>';
+<p><button class="btn" type="submit">'.h(t('Install')).'</button></p>
+</form>' : '<div class="card"><p class="bad">'.h(t('Fix the items marked ✗ above, then reload this page.')).'</p></div>';
 
-render('Install Ownbook', '<div class="card"><h1>Install Ownbook</h1><p>This sets up the database, your owner account and the sign-in keys your AI assistant needs.</p><h2>Server check</h2><ul class="req">'.$req.'</ul></div>'.$errorHtml.$form);
+render(t('Install Ownbook'), '<div class="card"><h1>'.h(t('Install Ownbook')).'</h1><p>'.h(t('This sets up the database, your owner account and the sign-in keys your AI assistant needs.')).'</p><h2>'.h(t('Server check')).'</h2><ul class="req">'.$req.'</ul></div>'.$errorHtml.$form);

@@ -156,7 +156,7 @@ class Embed
         }
 
         $open = ($embed['provider'] === 'Facebook' && ! empty($embed['href']))
-            ? '<div class="meta embed-open"><a href="'.e($embed['href']).'" target="_blank" rel="nofollow noopener">Open on Facebook</a> · it only shows here if the post is public.</div>'
+            ? '<div class="meta embed-open"><a href="'.e($embed['href']).'" target="_blank" rel="nofollow noopener">'.e(__('Open on Facebook')).'</a> · '.e(__('it only shows here if the post is public.')).'</div>'
             : '';
 
         return new HtmlString('<div class="'.$class.'" style="'.$style.'"><iframe src="'.$src.'" title="'.$title.'" loading="lazy" allowfullscreen'

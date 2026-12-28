@@ -60,6 +60,12 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   show an error when one is filled.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
   likes on the post and its comments.
+- Interface text is translated (12 languages, `lang/<code>.json`, English text as the
+  key). Wrap new text in `__()` (or `trans_choice()` for plurals, `t()` in the installer,
+  `T()` in `public/js`, adding the text to `Locales::JS_STRINGS`), use `:placeholders`
+  instead of joining strings, and add the translation to every `lang/*.json`;
+  `tests/translations.php` fails CI when one is missing. Use logical CSS
+  (`margin-inline-start`, `text-align:start`), never left/right, so right to left works.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

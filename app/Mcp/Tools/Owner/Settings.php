@@ -26,11 +26,20 @@ class Settings extends BaseTool
             'require_email_for_comments' => 'nullable|boolean',
             'registration_enabled' => 'nullable|boolean',
             'owner_name' => 'nullable|string|min:2|max:60',
+            'site_locale' => 'nullable|string|in:'.implode(',', array_keys(\App\Support\Locales::ALL)),
+            'text_direction' => 'nullable|in:auto,rtl,ltr',
         ]);
 
         $changed = [];
         foreach (array_merge(['site_title', 'site_description'], Setting::EDITABLE_FLAGS) as $key) {
             if ($request->get($key) !== null) {
+                Setting::put($key, $data[$key]);
+                $changed[] = $key;
+            }
+        }
+
+        foreach (['site_locale', 'text_direction'] as $key) {
+            if (filled($data[$key] ?? null)) {
                 Setting::put($key, $data[$key]);
                 $changed[] = $key;
             }
@@ -62,6 +71,8 @@ class Settings extends BaseTool
             'require_email_for_comments' => $schema->boolean()->description('Refuse anonymous comments: every comment needs an email address, confirmed by a link. false allows anonymous comments, on the website and through assistants.'),
             'registration_enabled' => $schema->boolean()->description('Let people join with their name and email, confirmed by an email link; they then choose a password and two-factor sign-in. Members can comment and like on the website.'),
             'owner_name' => $schema->string()->description('The owner\'s display name, shown on posts and comments.'),
+            'site_locale' => $schema->string()->enum(array_keys(\App\Support\Locales::ALL))->description('The site\'s default language: en, ar (Arabic), zh (Chinese, Simplified), hi, es, fr, bn, pt, ru, ur (Urdu), id (Indonesian), fil (Filipino). Visitors can still pick another.'),
+            'text_direction' => $schema->string()->enum(['auto', 'rtl', 'ltr'])->description('auto follows the language (right to left for Arabic and Urdu).'),
         ];
     }
 }

@@ -61,9 +61,17 @@ class DashboardController extends Controller
         $data = $request->validate([
             'site_title' => 'required|string|max:120',
             'site_description' => 'nullable|string|max:500',
+            'site_locale' => 'nullable|string|in:'.implode(',', array_keys(\App\Support\Locales::ALL)),
+            'text_direction' => 'nullable|in:auto,rtl,ltr',
         ]);
 
         Setting::put('site_title', $data['site_title']);
+        if (! empty($data['site_locale'])) {
+            Setting::put('site_locale', $data['site_locale']);
+        }
+        if (! empty($data['text_direction'])) {
+            Setting::put('text_direction', $data['text_direction']);
+        }
         Setting::put('site_description', $data['site_description'] ?? '');
 
         foreach (Setting::EDITABLE_FLAGS as $flag) {
@@ -72,7 +80,8 @@ class DashboardController extends Controller
         // Shown as "Allow anonymous comments", the opposite of the stored setting.
         Setting::put('require_email_for_comments', ! $request->boolean('allow_anonymous_comments'));
 
-        return back()->with('status', 'Settings saved.');
+        // Show the owner the site's language right away, not one they picked earlier in the menu.
+        return back()->with('status', __('Settings saved.'))->withoutCookie(\App\Support\Locales::COOKIE);
     }
 
     public function moderate(Request $request, Comment $comment): RedirectResponse
@@ -82,7 +91,7 @@ class DashboardController extends Controller
         if ($action === 'delete') {
             $comment->deleteWithReplies();
 
-            return back()->with('status', 'Comment deleted.');
+            return back()->with('status', __('Comment deleted.'));
         }
 
         $comment->update(['status' => match ($action) {
@@ -91,14 +100,14 @@ class DashboardController extends Controller
             'spam' => Comment::SPAM,
         }]);
 
-        return back()->with('status', 'Comment updated.');
+        return back()->with('status', __('Comment updated.'));
     }
 
     public function deletePost(Post $post): RedirectResponse
     {
         $post->deleteWithEverything();
 
-        return redirect()->route('home')->with('status', 'Post deleted.');
+        return redirect()->route('home')->with('status', __('Post deleted.'));
     }
 
     public function siteIcon(Request $request): RedirectResponse
@@ -106,7 +115,7 @@ class DashboardController extends Controller
         if ($request->boolean('remove')) {
             Setting::putSiteIcon(null);
 
-            return back()->with('status', 'The site icon is back to the default.');
+            return back()->with('status', __('The site icon is back to the default.'));
         }
 
         $request->validate(['icon' => 'required|file|max:10240'], ['icon.max' => 'The icon can be up to 10 MB.']);
@@ -116,7 +125,7 @@ class DashboardController extends Controller
             return back()->withErrors(['icon' => $e->getMessage()]);
         }
 
-        return back()->with('status', 'Site icon saved.');
+        return back()->with('status', __('Site icon saved.'));
     }
 
     public function profile(Request $request): RedirectResponse
@@ -134,7 +143,7 @@ class DashboardController extends Controller
         }
         Page::saveAbout($data['about'] ?? '');
 
-        return back()->with('status', 'Profile saved.');
+        return back()->with('status', __('Profile saved.'));
     }
 
     public function publish(Request $request, Post $post, PostWriter $writer): RedirectResponse
@@ -145,12 +154,12 @@ class DashboardController extends Controller
             // Publish now, also when it was set to publish later.
             $writer->update($post, ['status' => 'published'] + ($post->isScheduled() || ! $post->published_at ? ['publish_at' => now()->toDateTimeString()] : []));
 
-            return redirect($post->fresh()->url())->with('status', 'Published.');
+            return redirect($post->fresh()->url())->with('status', __('Published.'));
         }
 
         $writer->update($post, ['status' => 'draft']);
 
-        return back()->with('status', 'Moved to drafts. Only you can see it now.');
+        return back()->with('status', __('Moved to drafts. Only you can see it now.'));
     }
 
     public function pin(Request $request, Post $post): RedirectResponse
@@ -165,9 +174,9 @@ class DashboardController extends Controller
         };
 
         return back()->with('status', match ($action) {
-            'pin' => 'Pinned to the sidebar.',
-            'unpin' => 'Unpinned.',
-            default => 'Pinned posts reordered.',
+            'pin' => __('Pinned to the sidebar.'),
+            'unpin' => __('Unpinned.'),
+            default => __('Pinned posts reordered.'),
         });
     }
 
@@ -176,14 +185,14 @@ class DashboardController extends Controller
         $post = $attachment->post;
         $writer->update($post, [], [$attachment->id]);
 
-        return redirect($post->url())->with('status', 'Removed from the post.');
+        return redirect($post->url())->with('status', __('Removed from the post.'));
     }
 
     public function deletePage(Page $page): RedirectResponse
     {
         $page->delete();
 
-        return redirect()->route('home')->with('status', 'Page deleted.');
+        return redirect()->route('home')->with('status', __('Page deleted.'));
     }
 
     public function revokeApp(Request $request, string $client): RedirectResponse
@@ -193,7 +202,7 @@ class DashboardController extends Controller
             $token->revoke();
         });
 
-        return back()->with('status', 'Access removed. That app must sign in again to manage your site.');
+        return back()->with('status', __('Access removed. That app must sign in again to manage your site.'));
     }
 
     public function member(Request $request, User $user): RedirectResponse
@@ -212,7 +221,7 @@ class DashboardController extends Controller
         Setting::put('import_token_hash', hash('sha256', $token));
         Setting::put('import_token_hint', substr($token, 0, 8).'…'.substr($token, -4));
 
-        return back()->with('import_token', $token)->with('status', 'New import token made. Paste it into the browser extension now; it is shown only once.');
+        return back()->with('import_token', $token)->with('status', __('New import token made. Paste it into the browser extension now; it is shown only once.'));
     }
 
     public function revokeImportToken(Request $request): RedirectResponse
@@ -220,7 +229,7 @@ class DashboardController extends Controller
         Setting::put('import_token_hash', '');
         Setting::put('import_token_hint', '');
 
-        return back()->with('status', 'Import token removed. The extension can no longer send posts.');
+        return back()->with('status', __('Import token removed. The extension can no longer send posts.'));
     }
 
     /**

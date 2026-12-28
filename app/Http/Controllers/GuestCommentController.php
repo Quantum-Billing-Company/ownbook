@@ -27,7 +27,7 @@ class GuestCommentController extends Controller
 
         // Spam trap: people never see this field. Bots get the usual answer and nothing is saved.
         if (filled($request->input('ob_trap_c4'))) {
-            return redirect($post->url().'#comments')->with('status', 'Thanks. Your comment is waiting for the site owner to approve it.');
+            return redirect($post->url().'#comments')->with('status', __('Thanks. Your comment is waiting for the site owner to approve it.'));
         }
 
         $result = $social->addVisitorComment($post, [

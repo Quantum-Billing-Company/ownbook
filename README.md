@@ -33,6 +33,7 @@ Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-com
 - [Uploads](#uploads)
 - [Facebook](#facebook)
 - [Email](#email)
+- [Languages](#languages)
 - [Build a release from source](#build-a-release-from-source)
 - [Development](#development)
 - [Changes](#changes)
@@ -202,6 +203,9 @@ You can see and remove connected apps in the dashboard.
   the site name. Without one, the Ownbook "O" is used.
 - Change your name on the Account page (it shows on your posts and comments), or ask
   your AI (`site_settings` with `owner_name`). Members change theirs there too.
+- Choose the site's language and text direction in the dashboard (see
+  [Languages](#languages)), or ask your AI (`site_settings` with `site_locale` and
+  `text_direction`).
 
 ## Two-factor sign-in and members
 
@@ -255,6 +259,30 @@ Choose `sendmail` (most shared hosts) or SMTP in the installer. With `log`, no e
 sent and messages are written to `shared/storage/logs/mail.log` instead. To change it
 later, edit the `MAIL_` lines in `shared/.env`, then press **Rebuild caches** on the
 Updates page.
+
+## Languages
+
+The site, dashboard, installer and emails come in 12 languages: English, Arabic,
+Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, Urdu,
+Indonesian and Filipino.
+
+- **Site language**: the installer asks for it first, and you can change it any time in
+  the dashboard (**Settings**, **Language**). Visitors see this language.
+- **Text direction**: Arabic and Urdu are shown right to left, the others left to right.
+  **Text direction** in the same place lets you force right to left or left to right.
+- **Visitors** can pick another language from the menu at the bottom of every page. The
+  site remembers it in a cookie (`ob_lang`) for a year.
+- Posts, comments and pages are shown as written. Text in another script lines up by
+  itself (`dir="auto"`).
+- The connections for AI assistants (`/mcp`, `/mcp/owner`) stay in English.
+
+**The translations are machine translations.** They were written by an AI and have not
+been checked by native speakers yet. Corrections are welcome: each language is one file,
+`lang/<code>.json` (English text on the left, the translation on the right), plus
+`lang/<code>/validation.php` for form errors. Plural texts such as
+`":count comment|:count comments"` need the number of forms the language uses (Chinese and
+Indonesian 1, Russian 3, Arabic 6, the others 2), separated by `|`.
+`php tests/translations.php` checks that every file is complete.
 
 ## Build a release from source
 
@@ -350,6 +378,32 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (languages)
+
+- **12 languages**: English plus Arabic, Simplified Chinese, Hindi, Spanish, French,
+  Bengali, Portuguese, Russian, Urdu, Indonesian and Filipino (machine translated, see
+  [Languages](#languages)). Interface text is wrapped in `__()` / `trans_choice()` and
+  translated in `lang/<code>.json` (Laravel JSON files, English text as the key), with
+  form errors in `lang/<code>/validation.php`.
+- **Site language** is the `site_locale` setting (dashboard, installer, `site_settings`
+  tool). **Text direction** is `text_direction` (`auto`, `rtl`, `ltr`); `auto` uses
+  right to left for Arabic and Urdu. `App\Support\Locales` lists the languages and works
+  out the direction.
+- **Visitors' choice**: `/lang/{code}` sets the `ob_lang` cookie (menu in the footer).
+  `App\Http\Middleware\SetLocale` (web routes) uses the cookie, else the site language,
+  and sets Carbon's language for dates like "2 hours ago". Emails go out in the
+  visitor's language (`Locales::forMail()`).
+- **JavaScript text** (composer, infinite scroll) comes from `window.OB_T`, filled from
+  `Locales::JS_STRINGS`.
+- **Installer** asks for the language first (menu at the top, or the browser's language)
+  and saves it as the site language. It reads the same `lang/*.json` files with its own
+  `t()`.
+- **Right to left**: the layout CSS uses logical properties, so it mirrors by itself;
+  Arabic text uses Noto Sans Arabic or Segoe UI / Tahoma when installed. Addresses,
+  code and email fields stay left to right.
+- `tests/translations.php` checks that every language file is valid, complete, keeps the
+  `:placeholders` and has the right number of plural forms.
 
 ### 2026-12-28 (RSS)
 

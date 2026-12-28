@@ -10,12 +10,12 @@
         <div>
             <div><strong>{{ $post->user?->name }}</strong>
                 @if ($post->category) · <a href="{{ $post->category->url() }}" class="chip">{{ $post->category->name }}</a> @endif
-                @if ($post->status === 'draft') <span class="badge draft">Draft · only you can see it</span>
-                @elseif ($post->isScheduled()) <span class="badge draft">Scheduled · {{ $post->published_at->toDayDateTimeString() }}</span> @endif
-                @if ($post->isPinned()) <span class="badge pinned">📌 Pinned</span> @endif
+                @if ($post->status === 'draft') <span class="badge draft">{{ __('Draft · only you can see it') }}</span>
+                @elseif ($post->isScheduled()) <span class="badge draft">{{ __('Scheduled · :date', ['date' => $post->published_at->translatedFormat('j M Y, H:i')]) }}</span> @endif
+                @if ($post->isPinned()) <span class="badge pinned">📌 {{ __('Pinned') }}</span> @endif
             </div>
-            <div class="meta"><a href="{{ $post->url() }}" style="color:inherit">{{ $post->published_at?->diffForHumans() ?? 'Not published' }}</a>
-                @if ($post->source_url) · <a href="{{ $post->source_url }}" rel="nofollow noopener" target="_blank" style="color:inherit">from Facebook</a>@endif</div>
+            <div class="meta"><a href="{{ $post->url() }}" style="color:inherit">{{ $post->published_at?->diffForHumans() ?? __('Not published') }}</a>
+                @if ($post->source_url) · <a href="{{ $post->source_url }}" rel="nofollow noopener" target="_blank" style="color:inherit">{{ __('from Facebook') }}</a>@endif</div>
         </div>
     </div>
 
@@ -28,7 +28,7 @@
             @if ($full || mb_strlen($post->plainText()) < 900)
                 {{ $post->bodyHtml() }}
             @else
-                <p>{!! nl2br(e($post->excerptWithLines(500))) !!} <a href="{{ $post->url() }}">Read more</a></p>
+                <p>{!! nl2br(e($post->excerptWithLines(500))) !!} <a href="{{ $post->url() }}">{{ __('Read more') }}</a></p>
             @endif
         </div>
     @endif
@@ -60,7 +60,7 @@
 
     @foreach ($audios as $audio)
         <div class="audio-row">
-            <div class="meta">🎙 {{ $audio->original_name ?: 'Audio' }}</div>
+            <div class="meta">🎙 {{ $audio->original_name ?: __('Audio') }}</div>
             <audio class="audio" src="{{ $audio->url() }}" controls preload="metadata"></audio>
         </div>
     @endforeach
@@ -78,12 +78,12 @@
     @endif
 
     @if ($full && auth()->user()?->is_owner && $post->attachments->isNotEmpty())
-        <details class="remove-files"><summary class="meta">Remove a picture or file</summary>
+        <details class="remove-files"><summary class="meta">{{ __('Remove a picture or file') }}</summary>
             @foreach ($post->attachments as $att)
-                <form method="post" action="{{ route('attachment.delete', $att) }}" onsubmit="return confirm('Remove this from the post? The file is deleted.')">
+                <form method="post" action="{{ route('attachment.delete', $att) }}" onsubmit="return confirm(@js(__('Remove this from the post? The file is deleted.')))">
                     @csrf @method('DELETE')
-                    <span class="meta">{{ $att->kind === 'image' ? 'Picture' : ($att->kind === 'audio' ? 'Audio' : 'File') }} {{ $loop->iteration }}: {{ $att->original_name ?: basename($att->path) }}</span>
-                    <button type="submit" class="link-danger">Remove</button>
+                    <span class="meta">{{ $att->kind === 'image' ? __('Picture') : ($att->kind === 'audio' ? __('Audio') : __('File')) }} {{ $loop->iteration }}: {{ $att->original_name ?: basename($att->path) }}</span>
+                    <button type="submit" class="link-danger">{{ __('Remove') }}</button>
                 </form>
             @endforeach
         </details>
@@ -99,31 +99,31 @@
         @auth
             @if ($siteSettings['likes_enabled'] ?? true)
                 @php($liked = $post->likedBy(auth()->user()))
-                <form class="like-form" method="post" action="{{ route('post.like', $post) }}">@csrf<button type="submit" class="{{ $liked ? 'liked' : '' }}" aria-pressed="{{ $liked ? 'true' : 'false' }}">👍 {{ $post->likes_count }} {{ $liked ? 'Liked' : 'Like' }}</button></form>
+                <form class="like-form" method="post" action="{{ route('post.like', $post) }}">@csrf<button type="submit" class="{{ $liked ? 'liked' : '' }}" aria-pressed="{{ $liked ? 'true' : 'false' }}">👍 {{ $post->likes_count }} {{ $liked ? __('Liked') : __('Like') }}</button></form>
             @else
                 <span>👍 {{ $post->likes_count }}</span>
             @endif
         @else
             <span>👍 {{ $post->likes_count }}</span>
         @endauth
-        <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ $post->comments_count }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}</a>
-        <span>↗ {{ $post->shares_count }} {{ \Illuminate\Support\Str::plural('share', $post->shares_count) }}</span>
+        <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ trans_choice(':count comment|:count comments', $post->comments_count) }}</a>
+        <span>↗ {{ trans_choice(':count share|:count shares', $post->shares_count) }}</span>
         @if (auth()->user()?->is_owner)
             <form class="delete-form" method="post" action="{{ route('post.publish', $post) }}" style="margin-inline-start:auto">
                 @csrf
                 @if ($post->isPublished())
-                    <button type="submit" class="linkbtn" name="action" value="draft">Move to drafts</button>
+                    <button type="submit" class="linkbtn" name="action" value="draft">{{ __('Move to drafts') }}</button>
                 @else
-                    <button type="submit" class="btn small" name="action" value="publish">{{ $post->isScheduled() ? 'Publish now' : 'Publish' }}</button>
+                    <button type="submit" class="btn small" name="action" value="publish">{{ $post->isScheduled() ? __('Publish now') : __('Publish') }}</button>
                 @endif
             </form>
             <form class="delete-form" method="post" action="{{ route('post.pin', $post) }}">
                 @csrf
-                <button type="submit" class="linkbtn" name="action" value="{{ $post->isPinned() ? 'unpin' : 'pin' }}">{{ $post->isPinned() ? 'Unpin' : 'Pin to sidebar' }}</button>
+                <button type="submit" class="linkbtn" name="action" value="{{ $post->isPinned() ? 'unpin' : 'pin' }}">{{ $post->isPinned() ? __('Unpin') : __('Pin to sidebar') }}</button>
             </form>
-            <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm('Delete this post with its comments, likes and files? This cannot be undone.')">
+            <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm(@js(__('Delete this post with its comments, likes and files? This cannot be undone.')))">
                 @csrf @method('DELETE')
-                <button type="submit" class="link-danger">Delete post</button>
+                <button type="submit" class="link-danger">{{ __('Delete post') }}</button>
             </form>
         @endif
     </div>

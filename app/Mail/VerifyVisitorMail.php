@@ -18,7 +18,7 @@ class VerifyVisitorMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Confirm your name on '.$this->siteTitle);
+        return new Envelope(subject: __('Confirm your name on :site', ['site' => $this->siteTitle]));
     }
 
     public function content(): Content

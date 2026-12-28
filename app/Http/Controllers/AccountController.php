@@ -22,16 +22,16 @@ class AccountController extends Controller
         $user = $request->user();
 
         if (mb_strlen($name) < 2) {
-            throw ValidationException::withMessages(['name' => 'Please give a name of at least 2 letters.']);
+            throw ValidationException::withMessages(['name' => __('Please give a name of at least 2 letters.')]);
         }
         if (! $user->is_owner && $social->nameIsReserved($name, $user->visitor)) {
-            throw ValidationException::withMessages(['name' => "The name \"{$name}\" is already taken on this site. Please choose another."]);
+            throw ValidationException::withMessages(['name' => __('The name ":name" is already taken on this site. Please choose another.', ['name' => $name])]);
         }
 
         $user->forceFill(['name' => $name])->save();
         $user->visitor?->forceFill(['display_name' => $name])->save();
 
-        return back()->with('status', 'Your name is now '.$name.'.');
+        return back()->with('status', __('Your name is now :name.', ['name' => $name]));
     }
 
     public function updateAvatar(Request $request): RedirectResponse
@@ -44,14 +44,14 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['avatar' => $e->getMessage()]);
         }
 
-        return back()->with('status', 'Your profile picture is saved.');
+        return back()->with('status', __('Your profile picture is saved.'));
     }
 
     public function removeAvatar(Request $request): RedirectResponse
     {
         $request->user()->removeAvatar();
 
-        return back()->with('status', 'Your profile picture is removed.');
+        return back()->with('status', __('Your profile picture is removed.'));
     }
 
     public function recovery(Request $request): View|RedirectResponse
@@ -66,7 +66,7 @@ class AccountController extends Controller
         $request->validate(['password' => 'required|string']);
 
         if (! Hash::check($request->input('password'), $request->user()->password)) {
-            throw ValidationException::withMessages(['password' => 'The password is not right.']);
+            throw ValidationException::withMessages(['password' => __('The password is not right.')]);
         }
 
         $codes = Totp::recoveryCodes();

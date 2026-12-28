@@ -39,9 +39,9 @@ class ComposerController extends Controller
             'hashtags' => 'nullable|string|max:500',
             'allow_comments' => 'nullable|boolean',
         ], [
-            'images.*.max' => 'Each picture can be up to 10 MB.',
-            'audio.max' => 'Audio can be up to 25 MB.',
-            'files.*.max' => 'Each file can be up to 20 MB.',
+            'images.*.max' => __('Each picture can be up to 10 MB.'),
+            'audio.max' => __('Audio can be up to 25 MB.'),
+            'files.*.max' => __('Each file can be up to 20 MB.'),
         ]);
 
         $article = $request->input('mode') === 'article';
@@ -72,7 +72,7 @@ class ComposerController extends Controller
             return back()->withInput($request->except(['images', 'audio', 'files']))->withErrors(['composer' => $e->getMessage()]);
         }
 
-        $message = $post->status === 'published' ? 'Posted.' : 'Draft saved.';
+        $message = $post->status === 'published' ? __('Posted.') : __('Draft saved.');
         if ($writer->warnings) {
             $message .= ' '.implode(' ', $writer->warnings);
         }

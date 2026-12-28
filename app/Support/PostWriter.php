@@ -38,11 +38,11 @@ class PostWriter
         $d = $this->prepare($d);
 
         if (blank($d['body']) && blank($d['title']) && blank($d['link_url']) && $d['images'] === [] && $d['image_urls'] === [] && $d['audio'] === null && $d['files'] === []) {
-            throw new InvalidArgumentException('A post needs some text, a title, a link, a picture, audio or a file.');
+            throw new InvalidArgumentException(__('A post needs some text, a title, a link, a picture, audio or a file.'));
         }
 
         if (! empty($d['source_url']) && Post::where('source_url', $d['source_url'])->exists()) {
-            throw new InvalidArgumentException('This post was already imported.');
+            throw new InvalidArgumentException(__('This post was already imported.'));
         }
 
         try {
@@ -175,7 +175,7 @@ class PostWriter
         if (filled($d['link_url'])) {
             $url = trim((string) $d['link_url']);
             if (! preg_match('~^https?://~i', $url) || strlen($url) > 2048 || ! filter_var($url, FILTER_VALIDATE_URL)) {
-                throw new InvalidArgumentException('The link must be a full web address starting with http:// or https://.');
+                throw new InvalidArgumentException(__('The link must be a full web address starting with http:// or https://.'));
             }
             // Facebook share links only work in a player once followed to the post itself.
             $d['link_url'] = $d['fetch_preview'] ? FacebookLink::normalise($url) : $url;
@@ -184,7 +184,7 @@ class PostWriter
         }
 
         if (! empty($d['type']) && ! in_array($d['type'], Post::TYPES, true)) {
-            throw new InvalidArgumentException('Unknown post type.');
+            throw new InvalidArgumentException(__('Unknown post type.'));
         }
 
         $d['images'] = array_values(array_filter((array) $d['images']));
@@ -202,10 +202,10 @@ class PostWriter
         $rows = [];
 
         if ($imagesAlready + count($d['images']) + count($d['image_urls']) > self::MAX_IMAGES) {
-            throw new InvalidArgumentException('A post can have up to '.self::MAX_IMAGES.' pictures.');
+            throw new InvalidArgumentException(__('A post can have up to :count pictures.', ['count' => self::MAX_IMAGES]));
         }
         if ($filesAlready + count($d['files']) > self::MAX_FILES) {
-            throw new InvalidArgumentException('A post can have up to '.self::MAX_FILES.' files.');
+            throw new InvalidArgumentException(__('A post can have up to :count files.', ['count' => self::MAX_FILES]));
         }
 
         foreach ($d['images'] as $img) {

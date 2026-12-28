@@ -18,7 +18,7 @@ class AccountLinkMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Finish signing up on '.$this->siteTitle);
+        return new Envelope(subject: __('Finish signing up on :site', ['site' => $this->siteTitle]));
     }
 
     public function content(): Content

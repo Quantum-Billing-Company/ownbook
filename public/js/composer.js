@@ -6,6 +6,13 @@
 (function () {
   'use strict';
 
+  // Interface text in the site's language (from the page; English if missing).
+  function T(text, repl) {
+    var t = (window.OB_T && window.OB_T[text]) || text;
+    if (repl) Object.keys(repl).forEach(function (k) { t = t.split(':' + k).join(repl[k]); });
+    return t;
+  }
+
   var box = document.getElementById('composer');
   if (!box) return;
 
@@ -74,16 +81,16 @@
       var t = el('div', { class: 'thumb' });
       var img = el('img', { alt: file.name });
       img.src = URL.createObjectURL(file);
-      var x = el('button', { type: 'button', title: 'Remove' }, '×');
+      var x = el('button', { type: 'button', title: T('Remove') }, '×');
       x.onclick = function () { state.images.splice(i, 1); syncInputs(); };
       t.appendChild(img); t.appendChild(x); thumbs.appendChild(t);
     });
     remoteInputs.innerHTML = '';
     state.remote.forEach(function (url, i) {
-      var t = el('div', { class: 'thumb', title: 'Copied from the pasted post' });
+      var t = el('div', { class: 'thumb', title: T('Copied from the pasted post') });
       var img = el('img', { alt: '', referrerpolicy: 'no-referrer' });
       img.src = url;
-      var x = el('button', { type: 'button', title: 'Remove' }, '×');
+      var x = el('button', { type: 'button', title: T('Remove') }, '×');
       x.onclick = function () { state.remote.splice(i, 1); render(); };
       t.appendChild(img); t.appendChild(x); thumbs.appendChild(t);
       remoteInputs.appendChild(el('input', { type: 'hidden', name: 'remote_images[]', value: url }));
@@ -106,7 +113,7 @@
       var li = el('li');
       li.appendChild(el('span', {}, '📄 ' + file.name));
       li.appendChild(el('span', { class: 'meta' }, sizeText(file.size)));
-      var x = el('button', { type: 'button', title: 'Remove' }, '×');
+      var x = el('button', { type: 'button', title: T('Remove') }, '×');
       x.onclick = function () { state.files.splice(i, 1); syncInputs(); };
       li.appendChild(x);
       fileList.appendChild(li);
@@ -123,7 +130,7 @@
       }
       state.images.push(f);
     });
-    if (skipped) alert('Some pictures were not added. A post takes up to 10 JPEG, PNG, GIF or WebP pictures.');
+    if (skipped) alert(T('Some pictures were not added. A post takes up to 10 JPEG, PNG, GIF or WebP pictures.'));
     syncInputs();
   }
 
@@ -181,7 +188,7 @@
     linkInput.value = url;
     linkBox.hidden = false;
     linkBox.innerHTML = '';
-    linkBox.appendChild(el('div', { class: 'meta' }, 'Reading ' + url + '…'));
+    linkBox.appendChild(el('div', { class: 'meta' }, T('Reading :url…', { url: url })));
     fetch(previewUrl + '?url=' + encodeURIComponent(url), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -192,7 +199,7 @@
           var wrap = el('div');
           wrap.innerHTML = data.embed.html;
           linkBox.appendChild(wrap);
-          linkBox.appendChild(el('div', { class: 'meta' }, data.embed.provider + ' player'));
+          linkBox.appendChild(el('div', { class: 'meta' }, T(':provider player', { provider: data.embed.provider })));
         } else if (data.preview) {
           var a = el('a', { class: 'preview', href: url, target: '_blank', rel: 'noopener' });
           if (data.preview.image) { var im = el('img', { alt: '' }); im.src = data.preview.image; a.appendChild(im); }
@@ -204,9 +211,9 @@
           linkBox.appendChild(a);
         } else {
           linkBox.appendChild(el('a', { class: 'linkcard', href: url, target: '_blank', rel: 'noopener' }, '🔗 ' + url));
-          if (data.note) linkBox.appendChild(el('div', { class: 'meta' }, 'No preview: ' + data.note));
+          if (data.note) linkBox.appendChild(el('div', { class: 'meta' }, T('No preview: :reason', { reason: data.note })));
         }
-        var x = el('button', { type: 'button', class: 'x', title: 'Remove the link' }, '×');
+        var x = el('button', { type: 'button', class: 'x', title: T('Remove the link') }, '×');
         x.onclick = function () { state.dismissedUrl = url; state.previewFor = null; linkInput.value = ''; linkBox.hidden = true; linkBox.innerHTML = ''; };
         linkBox.appendChild(x);
       })
@@ -301,7 +308,7 @@
         }
         if (read.facebook) {
           fbNote.hidden = false;
-          fbNote.textContent = 'Copied the text and ' + read.images.length + ' picture(s) from Facebook. The site saves its own copy of the pictures when you post. Videos stay on Facebook and show with Facebook\'s player if the post is public.';
+          fbNote.textContent = T("Copied the text and :count picture(s) from Facebook. The site saves its own copy of the pictures when you post. Videos stay on Facebook and show with Facebook's player if the post is public.", { count: read.images.length });
         }
         render();
         return;
@@ -340,11 +347,11 @@
   recordBtn.addEventListener('click', function () {
     if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) {
-      alert('This browser cannot record audio. Try a recent Chrome, Edge, Firefox or Safari.');
+      alert(T('This browser cannot record audio. Try a recent Chrome, Edge, Firefox or Safari.'));
       return;
     }
     if (!window.isSecureContext) {
-      alert('Recording needs the site to open over https.');
+      alert(T('Recording needs the site to open over https.'));
       return;
     }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
@@ -360,7 +367,7 @@
         var ext = mime.indexOf('mp4') > -1 ? 'm4a' : (mime.indexOf('ogg') > -1 ? 'ogg' : 'webm');
         var stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.');
         state.audio = new File(chunks, 'Recording ' + stamp + '.' + ext, { type: mime });
-        recordBtn.textContent = '🎙 Record';
+        recordBtn.textContent = '🎙 ' + T('Record');
         recordBtn.classList.remove('rec');
         syncInputs();
       };
@@ -369,11 +376,11 @@
       recordBtn.classList.add('rec');
       recTimer = setInterval(function () {
         var s = Math.round((Date.now() - recStart) / 1000);
-        recordBtn.textContent = '■ Stop ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+        recordBtn.textContent = '■ ' + T('Stop') + ' ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
         if (s >= MAX_SECONDS) recorder.stop();
       }, 500);
     }).catch(function () {
-      alert('The microphone could not be used. Allow it in the browser and try again.');
+      alert(T('The microphone could not be used. Allow it in the browser and try again.'));
     });
   });
 
@@ -389,13 +396,13 @@
     return fetch(uploadUrl, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (!res.url) throw new Error(res.error || 'Upload failed');
+        if (!res.url) throw new Error(res.error || T('Upload failed'));
         editor.focus();
         var img = el('img', { alt: '' });
         img.src = res.url;
         insertNode(img);
       })
-      .catch(function (err) { alert('The picture was not added: ' + err.message); });
+      .catch(function (err) { alert(T('The picture was not added: :reason', { reason: err.message })); });
   }
 
   function insertNode(node) {
@@ -433,7 +440,7 @@
   }
   form.querySelector('[data-action=link]').addEventListener('click', function () {
     saveRange();
-    var url = prompt('Link address (https://…)');
+    var url = prompt(T('Link address (https://…)'));
     restoreRange();
     if (url && /^(https?:\/\/|mailto:)/i.test(url.trim())) exec('createLink', url.trim());
   });
@@ -444,7 +451,7 @@
   });
   form.querySelector('[data-action=embed]').addEventListener('click', function () {
     saveRange();
-    var url = prompt('Video or audio address (YouTube, Vimeo, SoundCloud, Spotify, TikTok, Facebook video…)');
+    var url = prompt(T('Video or audio address (YouTube, Vimeo, SoundCloud, Spotify, TikTok, Facebook video…)'));
     restoreRange();
     if (!url || !/^https?:\/\//i.test(url.trim())) return;
     var fig = el('figure', { 'data-embed': url.trim(), contenteditable: 'false' });
@@ -484,7 +491,7 @@
   form.addEventListener('submit', function (e) {
     if (modeInput.value === 'article') {
       htmlInput.value = editor.innerHTML;
-      if (!titleInput.value.trim() && !editor.textContent.trim()) { e.preventDefault(); alert('Write a title or some text first.'); return; }
+      if (!titleInput.value.trim() && !editor.textContent.trim()) { e.preventDefault(); alert(T('Write a title or some text first.')); return; }
     } else if (!textarea.value.trim() && !linkInput.value && !state.images.length && !state.remote.length && !state.audio && !state.files.length) {
       e.preventDefault();
       textarea.focus();
@@ -495,12 +502,12 @@
     if (state.audio) total += state.audio.size;
     if (uploadLimit && total > uploadLimit) {
       e.preventDefault();
-      alert('These files add up to ' + sizeText(total) + ', but this server takes up to ' + sizeText(uploadLimit) + ' per post. Remove some, or raise post_max_size and upload_max_filesize in your hosting control panel.');
+      alert(T('These files add up to :total, but this server takes up to :limit per post. Remove some, or raise post_max_size and upload_max_filesize in your hosting control panel.', { total: sizeText(total), limit: sizeText(uploadLimit) }));
       return;
     }
     var btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
-    btn.textContent = 'Posting…';
+    btn.textContent = T('Posting…');
   });
 
   if (linkInput.value) showLink(linkInput.value);

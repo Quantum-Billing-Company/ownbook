@@ -32,7 +32,7 @@ class LinkPreview
             $res = SafeFetcher::get($url);
 
             if ($res['status'] >= 400) {
-                throw new InvalidArgumentException('The page answered with an error (HTTP '.$res['status'].').');
+                throw new InvalidArgumentException(__('The page answered with an error (HTTP :status).', ['status' => $res['status']]));
             }
 
             if (! str_contains(strtolower($res['type']), 'html')) {

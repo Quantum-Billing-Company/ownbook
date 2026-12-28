@@ -37,35 +37,35 @@
         <div class="alert err">{{ $errors->first('composer') ?: ($errors->first('images.*') ?: ($errors->first('audio') ?: $errors->first('files.*'))) }}</div>
     @endif
     <div class="tabs" role="tablist">
-        <button type="button" data-mode="status" class="on">Post</button>
-        <button type="button" data-mode="article">Article</button>
+        <button type="button" data-mode="status" class="on">{{ __('Post') }}</button>
+        <button type="button" data-mode="article">{{ __('Article') }}</button>
     </div>
     <form method="post" action="{{ route('composer.store') }}" enctype="multipart/form-data" id="composer-form">
         @csrf
         <input type="hidden" name="mode" value="status">
         <div class="mode-status">
-            <textarea name="body" rows="3" dir="auto" placeholder="What's on your mind? You can paste text, a link, pictures or a whole Facebook post.">{{ old('body') }}</textarea>
+            <textarea name="body" rows="3" dir="auto" placeholder="{{ __("What's on your mind? You can paste text, a link, pictures or a whole Facebook post.") }}">{{ old('body') }}</textarea>
         </div>
         <div class="mode-article" hidden>
-            <input type="text" name="title" value="{{ old('title') }}" placeholder="Article title" dir="auto" style="font-size:1.2rem;font-weight:700;margin-bottom:8px">
+            <input type="text" name="title" value="{{ old('title') }}" placeholder="{{ __('Article title') }}" dir="auto" style="font-size:1.2rem;font-weight:700;margin-bottom:8px">
             <div class="toolbar">
-                <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
-                <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
-                <button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
-                <button type="button" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
-                <button type="button" data-block="h2" title="Heading">H2</button>
-                <button type="button" data-block="h3" title="Smaller heading">H3</button>
-                <button type="button" data-block="blockquote" title="Quote">❝</button>
-                <button type="button" data-block="p" title="Normal text">¶</button>
-                <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
-                <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
-                <button type="button" data-action="link" title="Add a link">🔗 Link</button>
-                <button type="button" data-action="image" title="Add a picture">🖼 Picture</button>
-                <button type="button" data-action="embed" title="Add a video or audio player">▶ Video / audio</button>
-                <button type="button" data-cmd="insertHorizontalRule" title="Divider">―</button>
-                <button type="button" data-cmd="removeFormat" title="Clear formatting">✕ Format</button>
+                <button type="button" data-cmd="bold" title="{{ __('Bold') }}"><b>B</b></button>
+                <button type="button" data-cmd="italic" title="{{ __('Italic') }}"><i>I</i></button>
+                <button type="button" data-cmd="underline" title="{{ __('Underline') }}"><u>U</u></button>
+                <button type="button" data-cmd="strikeThrough" title="{{ __('Strike through') }}"><s>S</s></button>
+                <button type="button" data-block="h2" title="{{ __('Heading') }}">H2</button>
+                <button type="button" data-block="h3" title="{{ __('Smaller heading') }}">H3</button>
+                <button type="button" data-block="blockquote" title="{{ __('Quote') }}">❝</button>
+                <button type="button" data-block="p" title="{{ __('Normal text') }}">¶</button>
+                <button type="button" data-cmd="insertUnorderedList" title="{{ __('Bulleted list') }}">• {{ __('List') }}</button>
+                <button type="button" data-cmd="insertOrderedList" title="{{ __('Numbered list') }}">1. {{ __('List') }}</button>
+                <button type="button" data-action="link" title="{{ __('Add a link') }}">🔗 {{ __('Link') }}</button>
+                <button type="button" data-action="image" title="{{ __('Add a picture') }}">🖼 {{ __('Picture') }}</button>
+                <button type="button" data-action="embed" title="{{ __('Add a video or audio player') }}">▶ {{ __('Video / audio') }}</button>
+                <button type="button" data-cmd="insertHorizontalRule" title="{{ __('Divider') }}">―</button>
+                <button type="button" data-cmd="removeFormat" title="{{ __('Clear formatting') }}">✕ {{ __('Format') }}</button>
             </div>
-            <div class="editor" contenteditable="true" dir="auto" data-placeholder="Write your article. Paste text, pictures and links, or use the buttons above."></div>
+            <div class="editor" contenteditable="true" dir="auto" data-placeholder="{{ __('Write your article. Paste text, pictures and links, or use the buttons above.') }}"></div>
             <input type="hidden" name="html">
             <input type="file" accept="image/*" hidden id="c-inline-image">
         </div>
@@ -78,7 +78,7 @@
         <div class="remote-inputs"></div>
         <div class="audio-box" hidden style="position:relative">
             <div class="audio-row"><div class="meta audio-name"></div><audio class="audio" controls></audio></div>
-            <button type="button" class="x" data-remove-audio title="Remove">×</button>
+            <button type="button" class="x" data-remove-audio title="{{ __('Remove') }}">×</button>
         </div>
         <ul class="file-list"></ul>
 
@@ -87,24 +87,24 @@
         <input type="file" name="files[]" accept="{{ \App\Support\Uploads::acceptedFileExtensions() }}" multiple hidden id="c-files">
 
         <details class="more">
-            <summary>Category, hashtags and more</summary>
+            <summary>{{ __('Category, hashtags and more') }}</summary>
             <div class="row2">
-                <div><label>Category</label><input type="text" name="category" list="c-categories" value="{{ old('category') }}" placeholder="Leave empty to sort later"></div>
-                <div><label>Hashtags</label><input type="text" name="hashtags" value="{{ old('hashtags') }}" placeholder="#travel #food"></div>
+                <div><label>{{ __('Category') }}</label><input type="text" name="category" list="c-categories" value="{{ old('category') }}" placeholder="{{ __('Leave empty to sort later') }}"></div>
+                <div><label>{{ __('Hashtags') }}</label><input type="text" name="hashtags" value="{{ old('hashtags') }}" placeholder="#travel #food"></div>
             </div>
             <datalist id="c-categories">@foreach (\App\Models\Category::orderBy('name')->pluck('name') as $cat)<option value="{{ $cat }}">@endforeach</datalist>
-            <label class="check"><input type="checkbox" name="allow_comments" value="1" checked> Allow comments</label>
-            <label class="check"><input type="checkbox" name="status" value="draft"> Save as a draft</label>
+            <label class="check"><input type="checkbox" name="allow_comments" value="1" checked> {{ __('Allow comments') }}</label>
+            <label class="check"><input type="checkbox" name="status" value="draft"> {{ __('Save as a draft') }}</label>
         </details>
 
         <div class="actions">
-            <button type="button" class="pick" data-pick="c-images">🖼 Photos</button>
-            <button type="button" class="pick" data-pick="c-audio">🎵 Audio</button>
-            <button type="button" class="pick" id="c-record">🎙 Record</button>
-            <button type="button" class="pick" data-pick="c-files">📎 Files</button>
-            <button class="btn" type="submit">Post</button>
+            <button type="button" class="pick" data-pick="c-images">🖼 {{ __('Photos') }}</button>
+            <button type="button" class="pick" data-pick="c-audio">🎵 {{ __('Audio') }}</button>
+            <button type="button" class="pick" id="c-record">🎙 {{ __('Record') }}</button>
+            <button type="button" class="pick" data-pick="c-files">📎 {{ __('Files') }}</button>
+            <button class="btn" type="submit">{{ __('Post') }}</button>
         </div>
-        <p class="meta c-limit" style="margin:6px 0 0">Up to 10 pictures, one audio file and 10 documents (PDF, Word, Excel, PowerPoint, text). @if ($uploadLimit) This server takes up to {{ round($uploadLimit / 1048576) }} MB per post. @endif</p>
+        <p class="meta c-limit" style="margin:6px 0 0">{{ __('Up to 10 pictures, one audio file and 10 documents (PDF, Word, Excel, PowerPoint, text).') }} @if ($uploadLimit) {{ __('This server takes up to :size MB per post.', ['size' => round($uploadLimit / 1048576)]) }} @endif</p>
     </form>
 </div>
 @push('scripts')

@@ -135,7 +135,7 @@ class Uploads
         $absolute = public_path($dir);
 
         if (! is_dir($absolute) && ! @mkdir($absolute, 0755, true) && ! is_dir($absolute)) {
-            throw new InvalidArgumentException('The uploads folder is not writable. Check the permissions of public/uploads.');
+            throw new InvalidArgumentException(__('The uploads folder is not writable. Check the permissions of public/uploads.'));
         }
 
         return [$dir, $absolute];
@@ -155,18 +155,18 @@ class Uploads
     public static function storeImage(string $binary, ?string $originalName = null): array
     {
         if (strlen($binary) > self::IMAGE_MAX) {
-            throw new InvalidArgumentException('Images can be up to 10 MB each.');
+            throw new InvalidArgumentException(__('Images can be up to 10 MB each.'));
         }
 
         $mime = self::mimeOf($binary);
 
         if (! isset(self::IMAGES[$mime])) {
-            throw new InvalidArgumentException('Only JPEG, PNG, GIF and WebP images are accepted'.($originalName ? " (\"{$originalName}\" is not one)" : '').'.');
+            throw new InvalidArgumentException($originalName ? __('Only JPEG, PNG, GIF and WebP images are accepted (":name" is not one).', ['name' => $originalName]) : __('Only JPEG, PNG, GIF and WebP images are accepted.'));
         }
 
         $info = @getimagesizefromstring($binary);
         if ($info === false) {
-            throw new InvalidArgumentException('The image could not be read.');
+            throw new InvalidArgumentException(__('The image could not be read.'));
         }
 
         [$width, $height] = $info;
@@ -196,23 +196,23 @@ class Uploads
     public static function storeAvatar(string $binary): string
     {
         if (strlen($binary) > self::IMAGE_MAX) {
-            throw new InvalidArgumentException('The picture can be up to 10 MB.');
+            throw new InvalidArgumentException(__('The picture can be up to 10 MB.'));
         }
         $mime = self::mimeOf($binary);
         if (! isset(self::IMAGES[$mime])) {
-            throw new InvalidArgumentException('Only JPEG, PNG, GIF and WebP pictures are accepted.');
+            throw new InvalidArgumentException(__('Only JPEG, PNG, GIF and WebP pictures are accepted.'));
         }
         $info = @getimagesizefromstring($binary);
         if ($info === false || $info[0] * $info[1] > 40_000_000) {
-            throw new InvalidArgumentException('The picture could not be read.');
+            throw new InvalidArgumentException(__('The picture could not be read.'));
         }
         if (! function_exists('imagecreatefromstring')) {
-            throw new InvalidArgumentException('This server cannot resize pictures (the PHP GD extension is missing).');
+            throw new InvalidArgumentException(__('This server cannot resize pictures (the PHP GD extension is missing).'));
         }
 
         $image = @imagecreatefromstring($binary);
         if (! $image) {
-            throw new InvalidArgumentException('The picture could not be read.');
+            throw new InvalidArgumentException(__('The picture could not be read.'));
         }
         if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
             $exif = @exif_read_data('data://image/jpeg;base64,'.base64_encode($binary));
@@ -258,22 +258,22 @@ class Uploads
     public static function storeSiteIcon(string $binary): array
     {
         if (strlen($binary) > self::IMAGE_MAX) {
-            throw new InvalidArgumentException('The icon can be up to 10 MB.');
+            throw new InvalidArgumentException(__('The icon can be up to 10 MB.'));
         }
         $mime = self::mimeOf($binary);
         if (! isset(self::IMAGES[$mime])) {
-            throw new InvalidArgumentException('Only JPEG, PNG, GIF and WebP pictures are accepted.');
+            throw new InvalidArgumentException(__('Only JPEG, PNG, GIF and WebP pictures are accepted.'));
         }
         $info = @getimagesizefromstring($binary);
         if ($info === false || $info[0] * $info[1] > 40_000_000) {
-            throw new InvalidArgumentException('The picture could not be read.');
+            throw new InvalidArgumentException(__('The picture could not be read.'));
         }
         if (! function_exists('imagecreatefromstring')) {
-            throw new InvalidArgumentException('This server cannot resize pictures (the PHP GD extension is missing).');
+            throw new InvalidArgumentException(__('This server cannot resize pictures (the PHP GD extension is missing).'));
         }
         $image = @imagecreatefromstring($binary);
         if (! $image) {
-            throw new InvalidArgumentException('The picture could not be read.');
+            throw new InvalidArgumentException(__('The picture could not be read.'));
         }
 
         $w = imagesx($image);
@@ -313,7 +313,7 @@ class Uploads
         }
 
         if ($width * $height > 40_000_000) {
-            throw new InvalidArgumentException('The image has too many pixels.');
+            throw new InvalidArgumentException(__('The image has too many pixels.'));
         }
 
         $image = @imagecreatefromstring($binary);
@@ -378,13 +378,13 @@ class Uploads
     public static function storeAudio(string $binary, ?string $originalName = null): array
     {
         if (strlen($binary) > self::AUDIO_MAX) {
-            throw new InvalidArgumentException('Audio files can be up to 25 MB.');
+            throw new InvalidArgumentException(__('Audio files can be up to 25 MB.'));
         }
 
         $mime = self::mimeOf($binary);
 
         if (! isset(self::AUDIO[$mime])) {
-            throw new InvalidArgumentException('Only MP3, M4A, AAC, OGG, Opus, WebM, WAV and FLAC audio is accepted.');
+            throw new InvalidArgumentException(__('Only MP3, M4A, AAC, OGG, Opus, WebM, WAV and FLAC audio is accepted.'));
         }
 
         // finfo reports some MP4 audio as video/mp4; serve it as audio.
@@ -420,35 +420,35 @@ class Uploads
     public static function storeFile(string $binary, string $originalName): array
     {
         if (strlen($binary) > self::FILE_MAX) {
-            throw new InvalidArgumentException('Files can be up to 20 MB each.');
+            throw new InvalidArgumentException(__('Files can be up to 20 MB each.'));
         }
 
         $originalName = trim(str_replace(["\0", '/', '\\'], '', $originalName)) ?: 'file';
         $extension = Str::lower(pathinfo($originalName, PATHINFO_EXTENSION));
 
         if (! isset(self::FILES[$extension])) {
-            throw new InvalidArgumentException("\"{$originalName}\" is not an accepted file type. Accepted: ".implode(', ', array_map('strtoupper', array_keys(self::FILES))).'.');
+            throw new InvalidArgumentException(__('":name" is not an accepted file type. Accepted: :types.', ['name' => $originalName, 'types' => implode(', ', array_map('strtoupper', array_keys(self::FILES)))]));
         }
 
         $mime = self::mimeOf($binary);
 
         if (! in_array($mime, self::FILES[$extension], true)) {
-            throw new InvalidArgumentException("\"{$originalName}\" does not look like a real .{$extension} file.");
+            throw new InvalidArgumentException(__('":name" does not look like a real .:ext file.', ['name' => $originalName, 'ext' => $extension]));
         }
 
         if ($extension === 'pdf' && ! str_starts_with($binary, '%PDF-')) {
-            throw new InvalidArgumentException("\"{$originalName}\" is not a valid PDF.");
+            throw new InvalidArgumentException(__('":name" is not a valid PDF.', ['name' => $originalName]));
         }
 
         if (in_array($extension, ['txt', 'csv', 'md'], true) && preg_match('/<\s*(script|html|iframe|svg)\b/i', substr($binary, 0, 4096))) {
-            throw new InvalidArgumentException("\"{$originalName}\" contains web page code and was not accepted.");
+            throw new InvalidArgumentException(__('":name" contains web page code and was not accepted.', ['name' => $originalName]));
         }
 
         $dir = 'attachments/'.date('Y/m');
         $absolute = storage_path('app/private/'.$dir);
 
         if (! is_dir($absolute) && ! @mkdir($absolute, 0755, true) && ! is_dir($absolute)) {
-            throw new InvalidArgumentException('The storage folder is not writable.');
+            throw new InvalidArgumentException(__('The storage folder is not writable.'));
         }
 
         $name = self::randomName($extension);

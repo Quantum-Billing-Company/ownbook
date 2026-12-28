@@ -13,6 +13,8 @@
   var pager = document.getElementById('feed-pager');
   if (!list || !pager || !('IntersectionObserver' in window) || !window.fetch || !window.DOMParser) return;
 
+  function T(text) { return (window.OB_T && window.OB_T[text]) || text; }
+
   var nextUrl = pager.getAttribute('data-next');
   if (!nextUrl) return;
 
@@ -26,7 +28,7 @@
   function loadNext() {
     if (loading || !nextUrl) return;
     loading = true;
-    status.textContent = 'Loading more posts…';
+    status.textContent = T('Loading more posts…');
 
     fetch(nextUrl, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -41,12 +43,12 @@
 
         nextUrl = newPager ? newPager.getAttribute('data-next') : '';
         if (newPager) pager.innerHTML = newPager.innerHTML;
-        status.textContent = nextUrl ? '' : 'You have reached the oldest post.';
+        status.textContent = nextUrl ? '' : T('You have reached the oldest post.');
         loading = false;
         if (!nextUrl) observer.disconnect();
       })
       .catch(function () {
-        status.textContent = 'More posts could not be loaded. Use the links below.';
+        status.textContent = T('More posts could not be loaded. Use the links below.');
         pager.hidden = false;
         observer.disconnect();
         loading = false;

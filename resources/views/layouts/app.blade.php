@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php($obLocale = app()->getLocale())
+<html lang="{{ \App\Support\Locales::htmlLang($obLocale) }}" dir="{{ \App\Support\Locales::direction($obLocale) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -147,6 +148,16 @@
         .pagination { display:flex; gap:10px; justify-content:center; align-items:center; }
         .feed-status { text-align:center; padding:10px 0 20px; min-height:1em; }
         footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0; }
+        .lang-menu { display:inline-block; margin-inline-start:6px; position:relative; }
+        .lang-menu summary { cursor:pointer; list-style:none; display:inline; }
+        .lang-menu summary::-webkit-details-marker { display:none; }
+        .lang-menu ul { position:absolute; bottom:1.8em; inset-inline-start:50%; transform:translateX(-50%); background:var(--card); box-shadow:0 2px 10px rgba(0,0,0,.18); border-radius:8px; list-style:none; margin:0; padding:6px 0; min-width:170px; text-align:start; z-index:20; }
+        [dir=rtl] .lang-menu ul { transform:translateX(50%); }
+        .lang-menu li a { display:block; padding:4px 14px; color:var(--text); }
+        .lang-menu li a[aria-current] { font-weight:700; color:var(--blue); }
+        [dir=rtl] body { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif; }
+        code, pre, input[type=email], input[type=url] { direction: ltr; unicode-bidi: isolate; }
+        [dir=rtl] code.block, [dir=rtl] pre { text-align: left; }
         table { width:100%; border-collapse:collapse; }
         td, th { text-align:start; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
         [dir=rtl] .replies { margin-inline-start:40px; }
@@ -162,16 +173,16 @@
             @endforeach
         </nav>
         <form class="search" action="{{ route('home') }}" method="get">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search posts">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search posts') }}">
         </form>
         <nav class="account">
             @auth
-                @if (auth()->user()->is_owner)<a href="{{ route('dashboard') }}">Dashboard</a>@endif
+                @if (auth()->user()->is_owner)<a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>@endif
                 <a href="{{ route('account') }}" class="me">@if (auth()->user()->avatarUrl())<img class="avatar xs" src="{{ auth()->user()->avatarUrl() }}" alt="">@endif{{ auth()->user()->name }}</a>
-                <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Sign out</button></form>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Sign out') }}</button></form>
             @else
-                <a href="{{ route('login') }}">Sign in</a>
-                @if ($siteSettings['registration_enabled'])<a class="btn small" href="{{ route('register') }}">Join</a>@endif
+                <a href="{{ route('login') }}">{{ __('Sign in') }}</a>
+                @if ($siteSettings['registration_enabled'])<a class="btn small" href="{{ route('register') }}">{{ __('Join') }}</a>@endif
             @endauth
         </nav>
     </div>
@@ -180,8 +191,18 @@
 @yield('body')
 
 <footer>
-    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · AI assistants: <a href="{{ url('/mcp') }}">{{ url('/mcp') }}</a>
+    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
+    <details class="lang-menu">
+        <summary>🌐 {{ \App\Support\Locales::ALL[$obLocale][1] ?? 'English' }}</summary>
+        <ul>
+            @foreach (\App\Support\Locales::ALL as $code => $lang)
+                <li><a href="{{ route('locale.switch', $code) }}" lang="{{ \App\Support\Locales::htmlLang($code) }}" rel="nofollow" @if ($code === $obLocale) aria-current="true" @endif>{{ $lang[1] }}</a></li>
+            @endforeach
+        </ul>
+    </details>
 </footer>
+{{-- Interface text for the page's scripts, in the visitor's language. --}}
+<script>window.OB_T = @json(\App\Support\Locales::jsStrings());</script>
 {{-- WebMCP: lets an AI assistant built into the browser use this site's tools (navigator.modelContext). --}}
 @php($mcpManifest = ['name' => $siteSettings['site_title'], 'public_endpoint' => url('/mcp'), 'owner_endpoint' => url('/mcp/owner'), 'webmcp_owner_endpoint' => auth()->user()?->is_owner ? url('/webmcp/owner') : null, 'oauth_metadata' => url('/.well-known/oauth-protected-resource')])
 <script type="application/json" id="mcp-manifest">{!! json_encode($mcpManifest, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

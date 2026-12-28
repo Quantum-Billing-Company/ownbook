@@ -35,15 +35,15 @@ class AuthController extends Controller
         $user = User::where('email', strtolower(trim($data['email'])))->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['email' => 'The email or password is not right.']);
+            throw ValidationException::withMessages(['email' => __('The email or password is not right.')]);
         }
 
         if ($user->is_blocked) {
-            throw ValidationException::withMessages(['email' => 'This account has been switched off by the site owner.']);
+            throw ValidationException::withMessages(['email' => __('This account has been switched off by the site owner.')]);
         }
 
         if (! $user->is_owner && ! $user->email_verified_at) {
-            throw ValidationException::withMessages(['email' => 'Please open the link in the sign-up email first.']);
+            throw ValidationException::withMessages(['email' => __('Please open the link in the sign-up email first.')]);
         }
 
         $request->session()->put('login.pending', [
@@ -74,7 +74,7 @@ class AuthController extends Controller
     {
         $user = $this->pendingUser($request);
         if (! $user || ! $user->hasTwoFactor()) {
-            return redirect()->route('login')->withErrors(['email' => 'Please sign in again.']);
+            return redirect()->route('login')->withErrors(['email' => __('Please sign in again.')]);
         }
 
         return view('auth.two-factor-challenge');
@@ -84,30 +84,30 @@ class AuthController extends Controller
     {
         $user = $this->pendingUser($request);
         if (! $user || ! $user->hasTwoFactor()) {
-            return redirect()->route('login')->withErrors(['email' => 'Please sign in again.']);
+            return redirect()->route('login')->withErrors(['email' => __('Please sign in again.')]);
         }
 
         $data = $request->validate(['code' => 'nullable|string|max:20', 'recovery_code' => 'nullable|string|max:40']);
         $limitKey = '2fa:'.$user->id;
 
         if (RateLimiter::tooManyAttempts($limitKey, 6)) {
-            throw ValidationException::withMessages(['code' => 'Too many tries. Wait a few minutes and sign in again.']);
+            throw ValidationException::withMessages(['code' => __('Too many tries. Wait a few minutes and sign in again.')]);
         }
 
         if (! empty($data['recovery_code'])) {
             if (! $user->useRecoveryCode($data['recovery_code'])) {
                 RateLimiter::hit($limitKey, 300);
-                throw ValidationException::withMessages(['recovery_code' => 'That recovery code is not right or was already used.']);
+                throw ValidationException::withMessages(['recovery_code' => __('That recovery code is not right or was already used.')]);
             }
             $left = count($user->two_factor_recovery_codes ?? []);
 
-            return $this->complete($request, $user)->with('status', "Signed in with a recovery code. You have {$left} left; you can make new ones on your account page.");
+            return $this->complete($request, $user)->with('status', __('Signed in with a recovery code. You have :count left; you can make new ones on your account page.', ['count' => $left]));
         }
 
         $step = Totp::verify((string) $user->two_factor_secret, (string) ($data['code'] ?? ''), $user->two_factor_last_step);
         if ($step === null) {
             RateLimiter::hit($limitKey, 300);
-            throw ValidationException::withMessages(['code' => 'That code is not right. Use the newest code from your app.']);
+            throw ValidationException::withMessages(['code' => __('That code is not right. Use the newest code from your app.')]);
         }
 
         RateLimiter::clear($limitKey);
@@ -120,7 +120,7 @@ class AuthController extends Controller
     {
         $user = $this->pendingUser($request);
         if (! $user) {
-            return redirect()->route('login')->withErrors(['email' => 'Please sign in again.']);
+            return redirect()->route('login')->withErrors(['email' => __('Please sign in again.')]);
         }
         if ($user->hasTwoFactor()) {
             return redirect()->route('two-factor.challenge');
@@ -142,14 +142,14 @@ class AuthController extends Controller
         $user = $this->pendingUser($request);
         $secret = $request->session()->get('login.secret');
         if (! $user || ! $secret || $user->hasTwoFactor()) {
-            return redirect()->route('login')->withErrors(['email' => 'Please sign in again.']);
+            return redirect()->route('login')->withErrors(['email' => __('Please sign in again.')]);
         }
 
         $data = $request->validate(['code' => 'required|string|max:20']);
         $step = Totp::verify($secret, $data['code']);
 
         if ($step === null) {
-            throw ValidationException::withMessages(['code' => 'That code is not right. Check the time on your phone and try the newest code.']);
+            throw ValidationException::withMessages(['code' => __('That code is not right. Check the time on your phone and try the newest code.')]);
         }
 
         $codes = Totp::recoveryCodes();

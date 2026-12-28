@@ -31,6 +31,8 @@ class Setting extends Model
         'import_token_hint' => ['string', ''],
         'social_links' => ['string', ''],
         'site_icon' => ['string', ''],
+        'site_locale' => ['string', 'en'],
+        'text_direction' => ['string', 'auto'],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
@@ -93,7 +95,7 @@ class Setting extends Model
                 $value = 'https://'.ltrim($value, '/');
             }
             if (strlen($value) > 300 || ! filter_var($value, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $value)) {
-                throw new \InvalidArgumentException('The '.static::SOCIAL[$key].' link is not a web address.');
+                throw new \InvalidArgumentException(__('The :network link is not a web address.', ['network' => static::SOCIAL[$key]]));
             }
             $out[$key] = $value;
         }

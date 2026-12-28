@@ -39,12 +39,12 @@ class MemberActionController extends Controller
             ]);
             $post->recountComments();
 
-            return redirect($post->url().'#comments')->with('status', 'Comment published.');
+            return redirect($post->url().'#comments')->with('status', __('Comment published.'));
         }
 
         $visitor = $user->visitor;
         if (! $visitor) {
-            return back()->withErrors(['body' => 'Your member account is not ready yet. Please sign in again.']);
+            return back()->withErrors(['body' => __('Your member account is not ready yet. Please sign in again.')]);
         }
 
         $result = $social->addVisitorComment($post, [
@@ -65,7 +65,7 @@ class MemberActionController extends Controller
         $post = $comment->post;
         $comment->deleteWithReplies();
 
-        return redirect($post->url().'#comments')->with('status', 'Comment deleted.');
+        return redirect($post->url().'#comments')->with('status', __('Comment deleted.'));
     }
 
     public function like(Request $request, Post $post, SocialService $social): RedirectResponse
@@ -76,7 +76,7 @@ class MemberActionController extends Controller
         $visitor = $user->visitor;
 
         if (! $visitor && ! $user->is_owner) {
-            return back()->withErrors(['like' => 'Your member account is not ready yet.']);
+            return back()->withErrors(['like' => __('Your member account is not ready yet.')]);
         }
 
         $fingerprint = $user->is_owner ? 'u'.$user->id : 'v'.$visitor->id;
