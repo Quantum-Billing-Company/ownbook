@@ -1,4 +1,20 @@
-@extends('layouts.app', ['title' => $heading ?? null])
+@php($pageNo = $posts->currentPage())
+@php($baseTitle = $heading ?? null)
+@php($prevUrl = $pageNo === 2 ? request()->fullUrlWithoutQuery('page') : $posts->previousPageUrl())
+@extends('layouts.app', [
+    'title' => $pageNo > 1 ? trim(($baseTitle ? $baseTitle.' · ' : '').'Page '.$pageNo) : $baseTitle,
+    'canonical' => $pageNo > 1 ? $posts->url($pageNo) : url()->current(),
+    'noindex' => $search !== '',
+])
+
+@push('head')
+    @if ($prevUrl)<link rel="prev" href="{{ $prevUrl }}">@endif
+    @if ($posts->nextPageUrl())<link rel="next" href="{{ $posts->nextPageUrl() }}">@endif
+@endpush
+
+@push('scripts')
+    <script src="{{ asset('js/feed.js') }}?v={{ config('app.version') }}" defer></script>
+@endpush
 
 @section('body')
 <div class="layout">
@@ -13,15 +29,22 @@
         @if ($search !== '')
             <div class="card">Results for “{{ $search }}” · <a href="{{ url()->current() }}">Clear</a></div>
         @endif
-        @forelse ($posts as $post)
-            @include('site._post_card', ['post' => $post])
-        @empty
-            <div class="card">No posts yet.</div>
-        @endforelse
-        <div class="pagination">
-            @if ($posts->previousPageUrl())<a class="btn secondary" href="{{ $posts->previousPageUrl() }}">Newer</a>@endif
-            @if ($posts->nextPageUrl())<a class="btn secondary" href="{{ $posts->nextPageUrl() }}">Older</a>@endif
+        {{-- Each page is a block of its own, so the script can add the next page under it. --}}
+        <div id="feed-posts">
+            <div class="feed-page" data-page="{{ $pageNo }}" data-url="{{ $pageNo > 1 ? $posts->url($pageNo) : request()->fullUrlWithoutQuery('page') }}">
+                @forelse ($posts as $post)
+                    @include('site._post_card', ['post' => $post])
+                @empty
+                    <div class="card">No posts yet.</div>
+                @endforelse
+            </div>
         </div>
+        {{-- Real links: they work without JavaScript and let search engines reach every page. --}}
+        <nav class="pagination" id="feed-pager" aria-label="Pages" data-next="{{ $posts->nextPageUrl() }}">
+            @if ($prevUrl)<a class="btn secondary" rel="prev" href="{{ $prevUrl }}">Newer</a>@endif
+            @if ($posts->lastPage() > 1)<span class="meta">Page {{ $pageNo }} of {{ $posts->lastPage() }}</span>@endif
+            @if ($posts->nextPageUrl())<a class="btn secondary" rel="next" href="{{ $posts->nextPageUrl() }}">Older</a>@endif
+        </nav>
     </main>
     @include('site._sidebar')
 </div>

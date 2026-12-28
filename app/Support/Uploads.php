@@ -188,6 +188,68 @@ class Uploads
     }
 
     /**
+     * A profile picture: cropped to a square from the middle, scaled to 256 x 256 and saved
+     * again as JPEG, which also removes camera data such as GPS location.
+     *
+     * @return string the public path
+     */
+    public static function storeAvatar(string $binary): string
+    {
+        if (strlen($binary) > self::IMAGE_MAX) {
+            throw new InvalidArgumentException('The picture can be up to 10 MB.');
+        }
+        $mime = self::mimeOf($binary);
+        if (! isset(self::IMAGES[$mime])) {
+            throw new InvalidArgumentException('Only JPEG, PNG, GIF and WebP pictures are accepted.');
+        }
+        $info = @getimagesizefromstring($binary);
+        if ($info === false || $info[0] * $info[1] > 40_000_000) {
+            throw new InvalidArgumentException('The picture could not be read.');
+        }
+        if (! function_exists('imagecreatefromstring')) {
+            throw new InvalidArgumentException('This server cannot resize pictures (the PHP GD extension is missing).');
+        }
+
+        $image = @imagecreatefromstring($binary);
+        if (! $image) {
+            throw new InvalidArgumentException('The picture could not be read.');
+        }
+        if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+            $exif = @exif_read_data('data://image/jpeg;base64,'.base64_encode($binary));
+            $rotated = match ((int) ($exif['Orientation'] ?? 1)) {
+                3 => imagerotate($image, 180, 0),
+                6 => imagerotate($image, -90, 0),
+                8 => imagerotate($image, 90, 0),
+                default => null,
+            };
+            if ($rotated) {
+                imagedestroy($image);
+                $image = $rotated;
+            }
+        }
+
+        $w = imagesx($image);
+        $h = imagesy($image);
+        $side = min($w, $h);
+        $size = 256;
+        $square = imagecreatetruecolor($size, $size);
+        imagefill($square, 0, 0, imagecolorallocate($square, 255, 255, 255));
+        imagecopyresampled($square, $image, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 2), $size, $size, $side, $side);
+        imagedestroy($image);
+
+        ob_start();
+        imagejpeg($square, null, 88);
+        $out = (string) ob_get_clean();
+        imagedestroy($square);
+
+        [$dir, $absolute] = self::publicDir();
+        $name = self::randomName('jpg');
+        file_put_contents($absolute.'/'.$name, $out);
+
+        return $dir.'/'.$name;
+    }
+
+    /**
      * Re-encode with GD where it helps. Animated GIFs and GD-less hosts keep the original.
      */
     protected static function processImage(string $binary, string $mime, int &$width, int &$height): string

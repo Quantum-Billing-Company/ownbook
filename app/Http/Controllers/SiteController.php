@@ -28,6 +28,9 @@ class SiteController extends Controller
             ->latest('published_at')->latest('id')
             ->paginate(10)->withQueryString();
 
+        // A page number past the end is not a real page (keeps search engines' lists clean).
+        abort_if($posts->currentPage() > 1 && $posts->isEmpty(), 404);
+
         return view('site.feed', $extra + [
             'posts' => $posts,
             'search' => $search,
@@ -73,6 +76,43 @@ class SiteController extends Controller
             ->get();
 
         return view('site.post', compact('post', 'comments'));
+    }
+
+    /** sitemap.xml: the home page, every published post and page, topics and hashtags. */
+    public function sitemap(): Response
+    {
+        $urls = [['loc' => route('home'), 'lastmod' => Post::published()->max('updated_at')]];
+        Post::published()->select(['id', 'slug', 'updated_at'])->latest('published_at')->limit(45000)->get()
+            ->each(function (Post $p) use (&$urls) { $urls[] = ['loc' => $p->url(), 'lastmod' => $p->updated_at]; });
+        Page::where('is_published', true)->get(['slug', 'updated_at'])
+            ->each(function (Page $p) use (&$urls) { $urls[] = ['loc' => $p->url(), 'lastmod' => $p->updated_at]; });
+        Category::whereHas('posts', fn ($q) => $q->published())->get()
+            ->each(function (Category $c) use (&$urls) { $urls[] = ['loc' => $c->url(), 'lastmod' => null]; });
+        Hashtag::whereHas('posts', fn ($q) => $q->published())->limit(2000)->get()
+            ->each(function (Hashtag $h) use (&$urls) { $urls[] = ['loc' => $h->url(), 'lastmod' => null]; });
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        foreach ($urls as $u) {
+            $lastmod = $u['lastmod'] ? '<lastmod>'.\Illuminate\Support\Carbon::parse($u['lastmod'])->toAtomString().'</lastmod>' : '';
+            $xml .= '  <url><loc>'.e($u['loc']).'</loc>'.$lastmod.'</url>'."\n";
+        }
+        $xml .= '</urlset>'."\n";
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /** robots.txt that points search engines at the sitemap and keeps them out of private pages. */
+    public function robots(): Response
+    {
+        $text = "User-agent: *\n"
+            ."Disallow: /dashboard\n"
+            ."Disallow: /account\n"
+            ."Disallow: /install/\n"
+            ."Disallow: /two-factor\n"
+            ."Disallow: /*?q=\n"
+            ."\nSitemap: ".route('sitemap')."\n";
+
+        return response($text, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function page(string $slug): View

@@ -34,6 +34,26 @@ class AccountController extends Controller
         return back()->with('status', 'Your name is now '.$name.'.');
     }
 
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $request->validate(['avatar' => 'required|file|max:10240'], ['avatar.max' => 'The picture can be up to 10 MB.']);
+
+        try {
+            $request->user()->setAvatar((string) file_get_contents($request->file('avatar')->getRealPath()));
+        } catch (\InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['avatar' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Your profile picture is saved.');
+    }
+
+    public function removeAvatar(Request $request): RedirectResponse
+    {
+        $request->user()->removeAvatar();
+
+        return back()->with('status', 'Your profile picture is removed.');
+    }
+
     public function recovery(Request $request): View|RedirectResponse
     {
         $codes = $request->session()->get('recovery_codes');

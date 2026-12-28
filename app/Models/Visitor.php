@@ -20,6 +20,12 @@ class Visitor extends Model
         ];
     }
 
+    /** The member account linked to this visitor, if they joined. */
+    public function user(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(User::class);
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);

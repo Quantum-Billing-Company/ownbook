@@ -31,6 +31,42 @@ class Page extends Model
         return $slug;
     }
 
+    public const ABOUT_SLUG = 'about';
+
+    /** The owner's About page, when it is written and published. */
+    public static function about(): ?self
+    {
+        return static::where('slug', self::ABOUT_SLUG)->where('is_published', true)->whereNotNull('body')->where('body', '!=', '')->first();
+    }
+
+    /** Write the About page, or remove it when the text is empty. */
+    public static function saveAbout(?string $markdown): ?self
+    {
+        $markdown = trim((string) $markdown);
+        $page = static::where('slug', self::ABOUT_SLUG)->first();
+
+        if ($markdown === '') {
+            $page?->delete();
+
+            return null;
+        }
+
+        $page ??= new static(['slug' => self::ABOUT_SLUG, 'title' => 'About me', 'show_in_menu' => false, 'sort_order' => 0]);
+        $page->body = $markdown;
+        $page->is_published = true;
+        $page->save();
+
+        return $page;
+    }
+
+    /** The page's text without Markdown, on one line. */
+    public function excerptText(): string
+    {
+        $html = \Illuminate\Support\Str::markdown((string) $this->body, ['html_input' => 'strip']);
+
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    }
+
     public function url(): string
     {
         return route('page.show', $this->slug);

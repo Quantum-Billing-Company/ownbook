@@ -50,7 +50,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('site._sidebar', function ($view) {
-            $view->with('sidePinned', \App\Models\Post::published()->pinned()->with('attachments')->limit(10)->get())
+            $view->with('sideOwner', \App\Models\User::owner())
+                ->with('sideAbout', Page::about())
+                ->with('sideSocial', Setting::socialLinks())
+                ->with('sidePinned', \App\Models\Post::published()->pinned()->with('attachments')->limit(10)->get())
                 ->with('sideCategories', Category::withCount(['posts' => fn ($q) => $q->published()])->orderByDesc('posts_count')->limit(15)->get()->filter(fn ($c) => $c->posts_count > 0))
                 ->with('sideHashtags', Hashtag::withCount(['posts' => fn ($q) => $q->published()])->orderByDesc('posts_count')->limit(25)->get()->filter(fn ($h) => $h->posts_count > 0));
         });

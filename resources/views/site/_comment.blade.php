@@ -1,5 +1,5 @@
 <div class="comment" id="comment-{{ $comment->id }}" dir="auto">
-    <div class="avatar sm {{ $comment->isByOwner() ? 'owner' : '' }}">{{ mb_strtoupper(mb_substr($comment->author_name, 0, 1)) }}</div>
+    @if ($comment->avatarUrl())<img class="avatar sm" src="{{ $comment->avatarUrl() }}" alt="">@else<div class="avatar sm {{ $comment->isByOwner() ? 'owner' : '' }}">{{ mb_strtoupper(mb_substr($comment->author_name, 0, 1)) }}</div>@endif
     <div style="flex:1">
         <div class="bubble">
             <div class="name">{{ $comment->author_name }}

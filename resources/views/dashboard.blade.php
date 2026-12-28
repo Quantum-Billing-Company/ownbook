@@ -103,6 +103,22 @@
             <table>@foreach ($stats as $label => $value)<tr><td>{{ $label }}</td><td><strong>{{ $value }}</strong></td></tr>@endforeach</table>
         </div>
         <div class="card">
+            <h3>Your profile in the sidebar</h3>
+            <p class="meta">Your picture and name come from <a href="{{ route('account') }}">your account</a>. The About text and the links show only when filled in.</p>
+            <form method="post" action="{{ route('dashboard.profile') }}">
+                @csrf
+                <label for="about">About you</label>
+                <textarea id="about" name="about" rows="4" dir="auto" placeholder="A few lines about yourself. Markdown works.">{{ old('about', $aboutText) }}</textarea>
+                <details @if ($social || $errors->has('social')) open @endif><summary class="meta" style="cursor:pointer">Social links</summary>
+                    @foreach (\App\Models\Setting::SOCIAL as $key => $label)
+                        <label for="social-{{ $key }}">{{ $label }}</label>
+                        <input type="text" id="social-{{ $key }}" name="social[{{ $key }}]" value="{{ old('social.'.$key, $social[$key] ?? '') }}" placeholder="{{ $key === 'whatsapp' ? 'Phone number or link' : 'https://' }}" dir="ltr">
+                    @endforeach
+                </details>
+                <p><button class="btn" type="submit">Save profile</button></p>
+            </form>
+        </div>
+        <div class="card">
             <h3>Pinned posts</h3>
             @forelse ($pinned as $p)
                 <div class="pin-row">

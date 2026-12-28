@@ -10,6 +10,9 @@
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $siteSettings['site_title'] }}</title>
     <meta name="description" content="{{ $metaDescription ?? $siteSettings['site_description'] }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $siteSettings['site_title'] }}" href="{{ route('feed') }}">
+    <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
+    @if (! empty($noindex))<meta name="robots" content="noindex, follow">@endif
+    @stack('head')
     <style>
         :root { --blue:#1877f2; --bg:#f0f2f5; --card:#fff; --text:#1c1e21; --muted:#65676b; --line:#e4e6eb; --green:#2e7d32; --amber:#b26a00; }
         * { box-sizing: border-box; }
@@ -46,6 +49,22 @@
         .avatar { width:40px; height:40px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
         .avatar.sm { width:32px; height:32px; font-size:.85rem; background:#8a8d91; }
         .avatar.sm.owner { background:var(--blue); }
+        img.avatar { object-fit:cover; background:var(--line); }
+        .avatar.xs { width:24px; height:24px; display:inline-block; vertical-align:middle; margin-inline-end:6px; }
+        .avatar.lg { width:96px; height:96px; font-size:2.2rem; }
+        .avatar-edit { display:flex; gap:16px; align-items:flex-start; }
+        .avatar-edit form { margin:0; }
+        .profile-card { text-align:center; }
+        .profile-card .avatar.lg { margin:0 auto 8px; }
+        .profile-card h3 { margin:0 0 6px; }
+        .profile-card .about { text-align:start; margin:8px 0 0; }
+        .social { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+        .social a { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.8rem; text-decoration:none; }
+        .social a:hover { opacity:.85; text-decoration:none; }
+        .s-facebook { background:#1877f2; } .s-x { background:#000; } .s-instagram { background:#d62976; } .s-linkedin { background:#0a66c2; }
+        .s-youtube { background:#ff0000; } .s-tiktok { background:#111; } .s-github { background:#24292f; } .s-whatsapp { background:#25d366; }
+        .s-telegram { background:#229ed9; } .s-snapchat { background:#fffc00; color:#000 !important; } .s-threads { background:#000; } .s-website { background:#65676b; font-size:.65rem !important; }
+        .pinned-list .unpin { margin:2px 0 0; } .pinned-list .unpin button { color:#b3261e; font-size:.8rem; }
         .meta { color:var(--muted); font-size:.85rem; }
         .post-title { font-size:1.25rem; margin:6px 0 8px; }
         .post-body img, .media img { max-width:100%; border-radius:8px; }
@@ -109,7 +128,8 @@
         .alert { padding:10px 14px; border-radius:8px; margin-bottom:16px; }
         .alert.ok { background:#e6f4ea; color:var(--green); }
         .alert.err { background:#fdecea; color:#b3261e; }
-        .pagination { display:flex; gap:10px; justify-content:center; }
+        .pagination { display:flex; gap:10px; justify-content:center; align-items:center; }
+        .feed-status { text-align:center; padding:10px 0 20px; min-height:1em; }
         footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0; }
         table { width:100%; border-collapse:collapse; }
         td, th { text-align:start; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -131,7 +151,7 @@
         <nav class="account">
             @auth
                 @if (auth()->user()->is_owner)<a href="{{ route('dashboard') }}">Dashboard</a>@endif
-                <a href="{{ route('account') }}">{{ auth()->user()->name }}</a>
+                <a href="{{ route('account') }}" class="me">@if (auth()->user()->avatarUrl())<img class="avatar xs" src="{{ auth()->user()->avatarUrl() }}" alt="">@endif{{ auth()->user()->name }}</a>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Sign out</button></form>
             @else
                 <a href="{{ route('login') }}">Sign in</a>

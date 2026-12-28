@@ -46,6 +46,13 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   path so moderation and email confirmation stay the same.
 - Pinned posts use `posts.pinned_order` (1 is the top). Change it only through
   `Post::pinAt()` / `unpin()`, which keep the numbers 1, 2, 3...
+- The owner's profile card in the sidebar is built from `User::owner()` (picture via
+  `avatar_path`), `Page::about()` (slug `about`) and `Setting::socialLinks()`. Save
+  pictures only through `Uploads::storeAvatar` (re-encodes, strips location) and links
+  only through `Setting::putSocialLinks` (validates them).
+- Feed pages must keep working without JavaScript: `#feed-posts .feed-page` blocks and
+  the `#feed-pager` links are what `public/js/feed.js` reads, and what search engines
+  follow. Keep those ids if you change `site/feed.blade.php`.
 - The spam traps are `ob_trap_x7` (join form) and `ob_trap_c4` (comment form). Don't
   rename them to anything browsers autofill (website, url, company, phone...) and don't
   show an error when one is filled.

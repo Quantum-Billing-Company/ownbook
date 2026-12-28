@@ -13,6 +13,21 @@
             <tr><td>Two-factor sign-in</td><td>{{ $user->hasTwoFactor() ? 'On since '.$user->two_factor_confirmed_at->toFormattedDateString() : 'Set up at next sign-in' }}</td></tr>
             <tr><td>Recovery codes left</td><td>{{ count($user->two_factor_recovery_codes ?? []) }}</td></tr>
         </table>
+        <h3>Profile picture</h3>
+        <div class="avatar-edit">
+            @if ($user->avatarUrl())<img class="avatar lg" src="{{ $user->avatarUrl() }}" alt="">@else<div class="avatar lg">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</div>@endif
+            <div>
+                <form method="post" action="{{ route('account.avatar') }}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required>
+                    <p class="meta">JPEG, PNG, WebP or GIF, up to 10 MB. It is cut to a square, and location data is removed.</p>
+                    <p><button class="btn secondary" type="submit">Upload picture</button></p>
+                </form>
+                @if ($user->avatarUrl())
+                    <form method="post" action="{{ route('account.avatar.remove') }}" onsubmit="return confirm('Remove your profile picture?')">@csrf @method('DELETE')<button type="submit" class="link-danger">Remove picture</button></form>
+                @endif
+            </div>
+        </div>
         <h3>Your name</h3>
         <p class="meta">{{ $user->is_owner ? 'Shown on your posts and comments.' : 'Shown on your comments.' }}</p>
         <form method="post" action="{{ route('account.name') }}">

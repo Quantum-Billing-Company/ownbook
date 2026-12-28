@@ -50,6 +50,8 @@ class DashboardController extends Controller
             ],
             'apps' => $apps,
             'pinned' => Post::pinned()->get(),
+            'social' => Setting::socialLinks(),
+            'aboutText' => (string) Page::where('slug', Page::ABOUT_SLUG)->value('body'),
         ]);
     }
 
@@ -96,6 +98,24 @@ class DashboardController extends Controller
         $post->deleteWithEverything();
 
         return redirect()->route('home')->with('status', 'Post deleted.');
+    }
+
+    public function profile(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'about' => 'nullable|string|max:20000',
+            'social' => 'nullable|array',
+            'social.*' => 'nullable|string|max:300',
+        ]);
+
+        try {
+            Setting::putSocialLinks($data['social'] ?? []);
+        } catch (\InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['social' => $e->getMessage()]);
+        }
+        Page::saveAbout($data['about'] ?? '');
+
+        return back()->with('status', 'Profile saved.');
     }
 
     public function pin(Request $request, Post $post): RedirectResponse

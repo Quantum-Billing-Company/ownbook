@@ -20,6 +20,8 @@ Route::get('/category/{slug}', [SiteController::class, 'category'])->name('categ
 Route::get('/tag/{tag}', [SiteController::class, 'hashtag'])->name('hashtag.show');
 Route::get('/p/{slug}', [SiteController::class, 'page'])->name('page.show');
 Route::get('/feed', [SiteController::class, 'feed'])->name('feed');
+Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
 Route::get('/files/{attachment}/{name}', [FileController::class, 'show'])->name('file.show');
 
 Route::get('/verify/{token}', [VerificationController::class, 'show'])->name('verify.show');
@@ -46,6 +48,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::post('/account/name', [AccountController::class, 'updateName'])->name('account.name')->middleware('throttle:20,1');
+    Route::post('/account/avatar', [AccountController::class, 'updateAvatar'])->name('account.avatar')->middleware('throttle:20,1');
+    Route::delete('/account/avatar', [AccountController::class, 'removeAvatar'])->name('account.avatar.remove');
     Route::get('/account/recovery-codes', [AccountController::class, 'recovery'])->name('account.recovery');
     Route::post('/account/recovery-codes', [AccountController::class, 'newRecoveryCodes'])->name('account.recovery.new')->middleware('throttle:login');
     Route::post('/posts/{post}/comments', [MemberActionController::class, 'comment'])->name('post.comment')->middleware('throttle:20,10');
@@ -57,6 +61,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/settings', [DashboardController::class, 'settings'])->name('dashboard.settings');
+    Route::post('/dashboard/profile', [DashboardController::class, 'profile'])->name('dashboard.profile');
     Route::post('/dashboard/comments/{comment}', [DashboardController::class, 'moderate'])->name('dashboard.moderate');
     Route::post('/dashboard/apps/{client}/revoke', [DashboardController::class, 'revokeApp'])->name('dashboard.revoke');
     Route::post('/dashboard/members/{user}', [DashboardController::class, 'member'])->name('dashboard.member');

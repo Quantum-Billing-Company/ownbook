@@ -93,6 +93,16 @@ class Comment extends Model
         return $user->is_owner || ($user->visitor_id && $this->visitor_id === $user->visitor_id);
     }
 
+    /** The author's profile picture: the owner's, or the member's who wrote it. */
+    public function avatarUrl(): ?string
+    {
+        if ($this->user_id) {
+            return $this->user?->avatarUrl();
+        }
+
+        return $this->visitor?->user?->avatarUrl();
+    }
+
     public function isByOwner(): bool
     {
         return $this->user_id !== null;

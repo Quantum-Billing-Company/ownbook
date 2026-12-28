@@ -1,4 +1,21 @@
 <aside class="side">
+    @if ($sideOwner)
+        <div class="card profile-card">
+            @if ($sideOwner->avatarUrl())<img class="avatar lg" src="{{ $sideOwner->avatarUrl() }}" alt="{{ $sideOwner->name }}">@else<div class="avatar lg">{{ mb_strtoupper(mb_substr($sideOwner->name, 0, 1)) }}</div>@endif
+            <h3 dir="auto">{{ $sideOwner->name }}</h3>
+            @if ($sideAbout)
+                <p class="meta about" dir="auto">{{ \Illuminate\Support\Str::limit($sideAbout->excerptText(), 220) }} <a href="{{ $sideAbout->url() }}">Read more</a></p>
+            @endif
+            @if ($sideSocial)
+                @php($short = ['facebook' => 'f', 'x' => 'X', 'instagram' => 'IG', 'linkedin' => 'in', 'youtube' => '▶', 'tiktok' => 'TT', 'github' => 'GH', 'whatsapp' => 'WA', 'telegram' => 'TG', 'snapchat' => 'SC', 'threads' => '@', 'website' => 'www'])
+                <div class="social">
+                    @foreach ($sideSocial as $network => $link)
+                        <a class="s-{{ $network }}" href="{{ $link }}" target="_blank" rel="me noopener nofollow" title="{{ \App\Models\Setting::SOCIAL[$network] }}" aria-label="{{ \App\Models\Setting::SOCIAL[$network] }}">{{ $short[$network] }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    @endif
     @if ($sidePinned->isNotEmpty())
         <div class="card pinned-list">
             <h3>📌 Pinned</h3>
@@ -7,7 +24,11 @@
                     <li dir="auto">
                         @if ($pin->images()->isNotEmpty())<img src="{{ $pin->images()->first()->url() }}" alt="" loading="lazy">@endif
                         <div><a href="{{ $pin->url() }}">{{ \Illuminate\Support\Str::limit($pin->title ?: $pin->excerpt(90), 90) }}</a>
-                            <div class="meta">{{ $pin->published_at?->toFormattedDateString() }}</div></div>
+                            <div class="meta">{{ $pin->published_at?->toFormattedDateString() }}</div>
+                            @if (auth()->user()?->is_owner)
+                                <form class="unpin" method="post" action="{{ route('post.pin', $pin) }}">@csrf<button type="submit" class="linkbtn" name="action" value="unpin">✕ Unpin</button></form>
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ul>
@@ -19,7 +40,7 @@
         <code>{{ url('/mcp') }}</code>
     </div>
     @if ($siteSettings['site_description'])
-        <div class="card"><h3>About</h3><p class="meta" style="margin:0">{{ $siteSettings['site_description'] }}</p></div>
+        <div class="card"><h3>This site</h3><p class="meta" style="margin:0">{{ $siteSettings['site_description'] }}</p></div>
     @endif
     @if ($sideCategories->isNotEmpty())
         <div class="card">

@@ -29,6 +29,7 @@ class Setting extends Model
         'registration_enabled' => ['bool', true],
         'import_token_hash' => ['string', ''],
         'import_token_hint' => ['string', ''],
+        'social_links' => ['string', ''],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
@@ -54,6 +55,50 @@ class Setting extends Model
         unset($values['import_token_hash']);
 
         return $values;
+    }
+
+    /** Social networks the owner can link to, with their labels. */
+    public const SOCIAL = [
+        'facebook' => 'Facebook', 'x' => 'X (Twitter)', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn',
+        'youtube' => 'YouTube', 'tiktok' => 'TikTok', 'github' => 'GitHub', 'whatsapp' => 'WhatsApp',
+        'telegram' => 'Telegram', 'snapchat' => 'Snapchat', 'threads' => 'Threads', 'website' => 'Website',
+    ];
+
+    /** The owner's social links that are filled in: network => address. */
+    public static function socialLinks(): array
+    {
+        $links = json_decode((string) static::get('social_links'), true);
+
+        return is_array($links) ? array_intersect_key(array_filter($links, 'is_string'), static::SOCIAL) : [];
+    }
+
+    /**
+     * Save social links. Empty ones are removed. A WhatsApp phone number becomes a wa.me
+     * link; addresses without http(s):// get https://. Returns the saved links.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function putSocialLinks(array $input): array
+    {
+        $out = [];
+        foreach (array_keys(static::SOCIAL) as $key) {
+            $value = trim((string) ($input[$key] ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            if ($key === 'whatsapp' && preg_match('/^\+?[\d\s\-()]{6,20}$/', $value)) {
+                $value = 'https://wa.me/'.preg_replace('/\D/', '', $value);
+            } elseif (! preg_match('~^https?://~i', $value)) {
+                $value = 'https://'.ltrim($value, '/');
+            }
+            if (strlen($value) > 300 || ! filter_var($value, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $value)) {
+                throw new \InvalidArgumentException('The '.static::SOCIAL[$key].' link is not a web address.');
+            }
+            $out[$key] = $value;
+        }
+        static::put('social_links', $out ? json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : '');
+
+        return $out;
     }
 
     public static function get(string $key): mixed

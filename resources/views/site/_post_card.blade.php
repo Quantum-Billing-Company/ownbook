@@ -6,7 +6,7 @@
 @php($preview = $post->link_preview)
 <article class="card" dir="auto">
     <div class="post-head">
-        <div class="avatar">{{ mb_strtoupper(mb_substr($post->user?->name ?? 'O', 0, 1)) }}</div>
+        @if ($post->user?->avatarUrl())<img class="avatar" src="{{ $post->user->avatarUrl() }}" alt="">@else<div class="avatar">{{ mb_strtoupper(mb_substr($post->user?->name ?? 'O', 0, 1)) }}</div>@endif
         <div>
             <div><strong>{{ $post->user?->name }}</strong>
                 @if ($post->category) · <a href="{{ $post->category->url() }}" class="chip">{{ $post->category->name }}</a> @endif

@@ -188,8 +188,13 @@ You can see and remove connected apps in the dashboard.
   the dashboard's moderation list. Each one asks you to confirm first. Your AI can do
   the same with `delete_post`, `delete_page`, `update_post` (`remove_attachment_ids`)
   and `moderate_comment` (`delete`).
-- Pin posts to the top of the sidebar with **Pin to sidebar** under a post. Reorder or
-  unpin them in the dashboard's **Pinned posts** box, or ask your AI (`pin_post`).
+- Pin posts to the top of the sidebar with **Pin to sidebar** under a post. Unpin them
+  with **✕ Unpin** on the post in the sidebar or under the post, reorder them in the
+  dashboard's **Pinned posts** box, or ask your AI (`pin_post`).
+- Your profile card tops the sidebar: picture and name (Account page), and, when you
+  fill them in, an About text and social links (dashboard, **Your profile in the
+  sidebar**). Your AI can change all of it with `update_profile`. The About text is
+  also its own page at `/p/about`.
 - Change your name on the Account page (it shows on your posts and comments), or ask
   your AI (`site_settings` with `owner_name`). Members change theirs there too.
 
@@ -340,6 +345,36 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (night)
+
+- **Profile picture** for the owner and members (Account page, `POST`/`DELETE
+  /account/avatar`, `users.avatar_path`, migration `2026_12_28_000300`).
+  `Uploads::storeAvatar` crops to a 256px square JPEG, which also removes camera data
+  and location. Shown on posts, comments (owner and members), the header and the
+  sidebar.
+- **Profile card** at the top of the sidebar: picture, name, About excerpt with a link,
+  and social links as small round badges. The About part and the links are hidden when
+  empty.
+- **Social links**: `Setting::SOCIAL` lists the networks; `Setting::putSocialLinks()`
+  cleans them (adds https://, turns a WhatsApp number into a wa.me link, refuses
+  anything that isn't a web address) and stores JSON in the `social_links` setting.
+- **About page**: the Page with slug `about` (`Page::about()`, `Page::saveAbout()`);
+  saving empty text removes it.
+- **Unpin from the sidebar**: the owner sees ✕ Unpin on each pinned post there.
+- MCP tool `update_profile` (name, about, social_links, avatar_url, avatar_base64,
+  remove_avatar). `tests/profile.php` checks links and the About page.
+- **Infinite scroll** on the home, topic, hashtag and search pages (`public/js/feed.js`).
+  The HTML still has real **Newer** / **Older** links (`?page=N`) with `rel="prev"` and
+  `rel="next"`, so it works without JavaScript and search engines can reach every
+  page. With JavaScript the links are hidden, the next page is added as you near the
+  end, and the address bar follows the page you are reading (`history.replaceState`).
+  Each page has its own canonical link and title ("Page 2"); search results are
+  `noindex`; a page number past the end is a 404.
+- **sitemap.xml** (home, posts, pages, topics, hashtags) and a generated
+  **robots.txt** that points to it and keeps crawlers out of the dashboard, account and
+  installer (`public/robots.txt` was removed so the route answers).
+  `tests/seo.php` checks them.
 
 ### 2026-12-28 (evening)
 
