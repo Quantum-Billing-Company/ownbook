@@ -48,7 +48,7 @@
                 </table>
             @endif
             @php($keyText = $newKey ?: 'YOUR_API_KEY')
-            <details class="setup" @if ($newKey) open @endif>
+            <details class="setup">
                 <summary>{{ __('How to add the key to your app') }}</summary>
                 @unless ($newKey)<p class="meta">{{ __('Replace YOUR_API_KEY with your key.') }}</p>@endunless
                 <p><strong>{{ __('Claude (website or desktop app)') }}</strong> · {{ __('Settings, Connectors, Add custom connector. Paste the owner connector URL, choose API key as the sign-in method, paste the key and keep Send as: Authorization: Bearer.') }}</p>
