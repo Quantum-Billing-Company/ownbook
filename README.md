@@ -195,6 +195,8 @@ You can see and remove connected apps in the dashboard.
   fill them in, an About text and social links (dashboard, **Your profile in the
   sidebar**). Your AI can change all of it with `update_profile`. The About text is
   also its own page at `/p/about`.
+- Upload a site icon in the dashboard: it becomes the browser tab icon and shows next to
+  the site name. Without one, the Ownbook "O" is used.
 - Change your name on the Account page (it shows on your posts and comments), or ask
   your AI (`site_settings` with `owner_name`). Members change theirs there too.
 
@@ -345,6 +347,15 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (site icon)
+
+- **Site icon**: upload it in the dashboard (**Site icon**) or with `update_profile`
+  (`site_icon_url`, `remove_site_icon`). `Uploads::storeSiteIcon` makes square PNGs of
+  32, 180 and 192 pixels (transparency kept), stored in the `site_icon` setting;
+  `Setting::siteIcon()` gives them, or the default Ownbook "O" when none is set. The
+  icon is the favicon and the apple-touch icon, and shows next to the site name in the
+  header.
 
 ### 2026-12-28 (night)
 

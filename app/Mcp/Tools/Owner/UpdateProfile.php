@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Throwable;
 
 #[Name('update_profile')]
-#[Description('Read or change the owner\'s profile shown in the sidebar: name, profile picture, About text and social links. Pass only what changes; call with no arguments to read it. about is Markdown (an empty string removes the About section). social_links replaces all links: keys facebook, x, instagram, linkedin, youtube, tiktok, github, whatsapp (a link or phone number), telegram, snapchat, threads, website; leave a key out to remove it.')]
+#[Description('Read or change the owner\'s profile shown in the sidebar (name, profile picture, About text, social links) and the site icon. Pass only what changes; call with no arguments to read it. about is Markdown (an empty string removes the About section). social_links replaces all links: keys facebook, x, instagram, linkedin, youtube, tiktok, github, whatsapp (a link or phone number), telegram, snapchat, threads, website; leave a key out to remove it.')]
 class UpdateProfile extends BaseTool
 {
     public function handle(Request $request): Response
@@ -29,6 +29,8 @@ class UpdateProfile extends BaseTool
             'avatar_url' => 'nullable|url|max:2048',
             'avatar_base64' => 'nullable|string|max:15000000',
             'remove_avatar' => 'nullable|boolean',
+            'site_icon_url' => 'nullable|url|max:2048',
+            'remove_site_icon' => 'nullable|boolean',
         ]);
 
         $owner = User::owner();
@@ -54,6 +56,11 @@ class UpdateProfile extends BaseTool
                 $fetched = SafeFetcher::get($data['avatar_url'], Uploads::IMAGE_MAX, 'image/*');
                 $owner->setAvatar($fetched['body']);
             }
+            if (! empty($data['remove_site_icon'])) {
+                Setting::putSiteIcon(null);
+            } elseif (filled($data['site_icon_url'] ?? null)) {
+                Setting::putSiteIcon(SafeFetcher::get($data['site_icon_url'], Uploads::IMAGE_MAX, 'image/*')['body']);
+            }
         } catch (Throwable $e) {
             return $this->failure($e->getMessage());
         }
@@ -68,6 +75,7 @@ class UpdateProfile extends BaseTool
             'about' => $about?->body,
             'about_url' => $about?->url(),
             'social_links' => Setting::socialLinks(),
+            'site_icon' => Setting::siteIcon()[192],
         ]);
     }
 
@@ -80,6 +88,8 @@ class UpdateProfile extends BaseTool
             'avatar_url' => $schema->string()->description('Address of a picture to use as the profile picture.'),
             'avatar_base64' => $schema->string()->description('A picture as base64 or a data: URL, to use as the profile picture.'),
             'remove_avatar' => $schema->boolean()->description('Remove the profile picture.'),
+            'site_icon_url' => $schema->string()->description('Address of a square picture to use as the site icon (browser tab and header).'),
+            'remove_site_icon' => $schema->boolean()->description('Go back to the default Ownbook icon.'),
         ];
     }
 }

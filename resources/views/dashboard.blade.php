@@ -103,6 +103,23 @@
             <table>@foreach ($stats as $label => $value)<tr><td>{{ $label }}</td><td><strong>{{ $value }}</strong></td></tr>@endforeach</table>
         </div>
         <div class="card">
+            <h3>Site icon</h3>
+            <div class="avatar-edit">
+                <img src="{{ \App\Models\Setting::siteIcon()['custom'] ? \App\Models\Setting::siteIcon()[192] : asset('favicon.svg') }}" alt="" width="56" height="56" style="border-radius:12px;flex-shrink:0">
+                <div>
+                    <p class="meta" style="margin-top:0">Shown in the browser tab, on phones' home screens and next to the site name. A square picture works best.</p>
+                    <form method="post" action="{{ route('dashboard.site-icon') }}" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" name="icon" accept="image/png,image/jpeg,image/webp,image/gif" required>
+                        <p><button class="btn small" type="submit">Upload icon</button></p>
+                    </form>
+                    @if (\App\Models\Setting::siteIcon()['custom'])
+                        <form method="post" action="{{ route('dashboard.site-icon') }}">@csrf<input type="hidden" name="remove" value="1"><button type="submit" class="link-danger">Use the default icon</button></form>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="card">
             <h3>Your profile in the sidebar</h3>
             <p class="meta">Your picture and name come from <a href="{{ route('account') }}">your account</a>. The About text and the links show only when filled in.</p>
             <form method="post" action="{{ route('dashboard.profile') }}">

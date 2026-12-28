@@ -4,9 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    @php($siteIcon = \App\Models\Setting::siteIcon())
+    @if ($siteIcon['custom'])
+        <link rel="icon" href="{{ $siteIcon[32] }}" sizes="32x32" type="image/png">
+        <link rel="icon" href="{{ $siteIcon[192] }}" sizes="192x192" type="image/png">
+    @else
+        <link rel="icon" href="{{ $siteIcon[32] }}" sizes="any">
+        <link rel="icon" href="{{ $siteIcon['svg'] }}" type="image/svg+xml">
+    @endif
+    <link rel="apple-touch-icon" href="{{ $siteIcon[180] }}">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $siteSettings['site_title'] }}</title>
     <meta name="description" content="{{ $metaDescription ?? $siteSettings['site_description'] }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $siteSettings['site_title'] }}" href="{{ route('feed') }}">
@@ -21,7 +27,9 @@
         a:hover { text-decoration: underline; }
         header.top { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
         header.top .inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:16px; padding:10px 16px; flex-wrap:wrap; }
-        .brand { font-weight:700; font-size:1.3rem; color:var(--blue); }
+        .brand { font-weight:700; font-size:1.3rem; color:var(--blue); display:inline-flex; align-items:center; gap:8px; }
+        .brand:hover { text-decoration:none; }
+        .brand-icon { width:32px; height:32px; border-radius:7px; object-fit:cover; flex-shrink:0; }
         nav.menu { display:flex; gap:14px; flex-wrap:wrap; }
         nav.menu a { color:var(--text); font-weight:500; }
         form.search { margin-inline-start:auto; }
@@ -54,6 +62,8 @@
         .avatar.lg { width:96px; height:96px; font-size:2.2rem; }
         .avatar-edit { display:flex; gap:16px; align-items:flex-start; }
         .avatar-edit form { margin:0; }
+        .avatar-edit > div { min-width:0; flex:1; }
+        input[type=file] { max-width:100%; font-size:.85rem; }
         .profile-card { text-align:center; }
         .profile-card .avatar.lg { margin:0 auto 8px; }
         .profile-card h3 { margin:0 0 6px; }
@@ -139,7 +149,7 @@
 <body>
 <header class="top">
     <div class="inner">
-        <a class="brand" href="{{ route('home') }}">{{ $siteSettings['site_title'] }}</a>
+        <a class="brand" href="{{ route('home') }}"><img class="brand-icon" src="{{ $siteIcon['custom'] ? $siteIcon[192] : $siteIcon['svg'] }}" alt="" width="32" height="32">{{ $siteSettings['site_title'] }}</a>
         <nav class="menu">
             @foreach ($menuPages as $menuPage)
                 <a href="{{ $menuPage->url() }}">{{ $menuPage->title }}</a>

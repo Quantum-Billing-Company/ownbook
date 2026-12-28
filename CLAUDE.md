@@ -50,6 +50,8 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   `avatar_path`), `Page::about()` (slug `about`) and `Setting::socialLinks()`. Save
   pictures only through `Uploads::storeAvatar` (re-encodes, strips location) and links
   only through `Setting::putSocialLinks` (validates them).
+- Favicon and header icon come from `Setting::siteIcon()` (custom upload or the
+  default `public/favicon.*`). Don't hard-code `favicon.ico` in views.
 - Feed pages must keep working without JavaScript: `#feed-posts .feed-page` blocks and
   the `#feed-pager` links are what `public/js/feed.js` reads, and what search engines
   follow. Keep those ids if you change `site/feed.blade.php`.

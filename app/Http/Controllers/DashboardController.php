@@ -100,6 +100,24 @@ class DashboardController extends Controller
         return redirect()->route('home')->with('status', 'Post deleted.');
     }
 
+    public function siteIcon(Request $request): RedirectResponse
+    {
+        if ($request->boolean('remove')) {
+            Setting::putSiteIcon(null);
+
+            return back()->with('status', 'The site icon is back to the default.');
+        }
+
+        $request->validate(['icon' => 'required|file|max:10240'], ['icon.max' => 'The icon can be up to 10 MB.']);
+        try {
+            Setting::putSiteIcon((string) file_get_contents($request->file('icon')->getRealPath()));
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['icon' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Site icon saved.');
+    }
+
     public function profile(Request $request): RedirectResponse
     {
         $data = $request->validate([

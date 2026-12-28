@@ -30,6 +30,7 @@ class Setting extends Model
         'import_token_hash' => ['string', ''],
         'import_token_hint' => ['string', ''],
         'social_links' => ['string', ''],
+        'site_icon' => ['string', ''],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
@@ -99,6 +100,34 @@ class Setting extends Model
         static::put('social_links', $out ? json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : '');
 
         return $out;
+    }
+
+    /**
+     * The site icon's addresses by size (32, 180, 192), or the default Ownbook icon.
+     *
+     * @return array{custom:bool, 32:string, 180:string, 192:string, svg:?string}
+     */
+    public static function siteIcon(): array
+    {
+        $paths = json_decode((string) static::get('site_icon'), true);
+        if (is_array($paths) && isset($paths[32], $paths[180], $paths[192])) {
+            return ['custom' => true, 32 => asset($paths[32]), 180 => asset($paths[180]), 192 => asset($paths[192]), 'svg' => null];
+        }
+
+        return ['custom' => false, 32 => asset('favicon.ico'), 180 => asset('apple-touch-icon.png'), 192 => asset('apple-touch-icon.png'), 'svg' => asset('favicon.svg')];
+    }
+
+    /** Save a new site icon (null removes it and goes back to the default). */
+    public static function putSiteIcon(?string $binary): void
+    {
+        $old = json_decode((string) static::get('site_icon'), true);
+        $new = $binary === null ? null : \App\Support\Uploads::storeSiteIcon($binary);
+        static::put('site_icon', $new ? json_encode($new, JSON_UNESCAPED_SLASHES) : '');
+        foreach (is_array($old) ? $old : [] as $path) {
+            if (is_string($path)) {
+                \App\Support\Uploads::delete('public', $path);
+            }
+        }
     }
 
     public static function get(string $key): mixed

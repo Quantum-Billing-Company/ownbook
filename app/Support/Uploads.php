@@ -250,6 +250,55 @@ class Uploads
     }
 
     /**
+     * The site icon: cropped to a square from the middle and saved as PNG in the sizes
+     * browsers and phones use (transparency is kept). Returns size => public path.
+     *
+     * @return array<int, string>
+     */
+    public static function storeSiteIcon(string $binary): array
+    {
+        if (strlen($binary) > self::IMAGE_MAX) {
+            throw new InvalidArgumentException('The icon can be up to 10 MB.');
+        }
+        $mime = self::mimeOf($binary);
+        if (! isset(self::IMAGES[$mime])) {
+            throw new InvalidArgumentException('Only JPEG, PNG, GIF and WebP pictures are accepted.');
+        }
+        $info = @getimagesizefromstring($binary);
+        if ($info === false || $info[0] * $info[1] > 40_000_000) {
+            throw new InvalidArgumentException('The picture could not be read.');
+        }
+        if (! function_exists('imagecreatefromstring')) {
+            throw new InvalidArgumentException('This server cannot resize pictures (the PHP GD extension is missing).');
+        }
+        $image = @imagecreatefromstring($binary);
+        if (! $image) {
+            throw new InvalidArgumentException('The picture could not be read.');
+        }
+
+        $w = imagesx($image);
+        $h = imagesy($image);
+        $side = min($w, $h);
+        [$dir, $absolute] = self::publicDir();
+        $base = self::randomName('');
+        $paths = [];
+        foreach ([32, 180, 192] as $size) {
+            $square = imagecreatetruecolor($size, $size);
+            imagealphablending($square, false);
+            imagesavealpha($square, true);
+            imagefill($square, 0, 0, imagecolorallocatealpha($square, 0, 0, 0, 127));
+            imagecopyresampled($square, $image, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 2), $size, $size, $side, $side);
+            $name = rtrim($base, '.').'-'.$size.'.png';
+            imagepng($square, $absolute.'/'.$name, 6);
+            imagedestroy($square);
+            $paths[$size] = $dir.'/'.$name;
+        }
+        imagedestroy($image);
+
+        return $paths;
+    }
+
+    /**
      * Re-encode with GD where it helps. Animated GIFs and GD-less hosts keep the original.
      */
     protected static function processImage(string $binary, string $mime, int &$width, int &$height): string
