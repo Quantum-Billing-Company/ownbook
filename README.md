@@ -35,6 +35,7 @@ Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-com
 - [Email](#email)
 - [Build a release from source](#build-a-release-from-source)
 - [Development](#development)
+- [Changes](#changes)
 - [Security](#security)
 
 ## Requirements
@@ -181,6 +182,12 @@ You can see and remove connected apps in the dashboard.
 - Post from the dashboard or the home page: paste pictures, links, YouTube, Vimeo,
   SoundCloud and other players, record audio, attach PDFs and documents, or switch to
   Article for a long post with headings, pictures and videos.
+- Delete things you own from the site while signed in: **Delete post** under a post
+  (its comments, likes and uploaded files go with it), **Remove a picture or file** on
+  a post's own page, **Delete page** on a page, and **Delete** under any comment or in
+  the dashboard's moderation list. Each one asks you to confirm first. Your AI can do
+  the same with `delete_post`, `delete_page`, `update_post` (`remove_attachment_ids`)
+  and `moderate_comment` (`delete`).
 
 ## Two-factor sign-in and members
 
@@ -190,6 +197,7 @@ once if you lose your phone. New codes are on the Account page.
 
 People can join at `https://your-site/register` with their email. They choose a
 password, set up two-factor sign-in, and can then comment and like on the website.
+Members can delete their own comments.
 Switch joining off in the dashboard settings, and block, unblock or remove members
 there.
 
@@ -203,8 +211,9 @@ convert video.
 
 ## Facebook
 
-- Paste a Facebook post into the box on the dashboard: its text and pictures are
-  copied.
+- Paste a Facebook post into the box on the dashboard: its text, line breaks, emoji
+  and pictures are copied. (Facebook draws emoji as small pictures; Ownbook turns them
+  back into emoji characters.)
 - The Chrome extension (`ownbook-extension-<version>.zip` on the releases page, or the
   `browser-extension` folder here) copies the posts you wrote yourself from your
   Facebook profile, and can check for new ones every so often while Chrome is open.
@@ -286,6 +295,68 @@ touch(storage_path('installed'));
 
 Built with Laravel 13, `laravel/mcp` for the MCP endpoints and `laravel/passport` for
 the owner's OAuth sign-in. The project website is in `docs/`.
+
+If you use the web installer on a local checkout, run the site with PHP's own server
+from `public/` rather than `php artisan serve`, because `artisan serve` restarts when
+the installer writes `.env` and cuts the install request off:
+
+```bash
+cd public && php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+```
+
+### Run the CI checks locally
+
+There are no automated tests yet. CI (`.github/workflows/ci.yml`) runs these steps on
+PHP 8.5, and they are worth running before every push, because every push to `main`
+that passes CI is deployed to faceprintlab.com:
+
+```bash
+composer validate --strict
+composer audit --locked --no-dev
+composer install --no-interaction --no-progress --prefer-dist
+git ls-files -z '*.php' | xargs -0 -n 50 php -l > /dev/null
+touch /tmp/ci.sqlite
+DB_CONNECTION=sqlite DB_DATABASE=/tmp/ci.sqlite php artisan migrate --force --no-interaction
+php artisan route:list > /dev/null
+php artisan optimize && php artisan optimize:clear
+scripts/build-release.sh   # files must be committed: the zip is built from git
+```
+
+On Ubuntu, PHP 8.5 comes from `ppa:ondrej/php` (`php8.5-cli php8.5-mbstring
+php8.5-sqlite3 php8.5-xml php8.5-zip php8.5-gd php8.5-curl php8.5-mysql`). To test
+MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql` and the
+`DB_` lines at a test database.
+
+## Changes
+
+### 2026-12-28
+
+- **Locked packages** updated (phpseclib 4.0.5, guzzle 8.9.1, carbon 3.17.0,
+  commonmark 2.11.5, symfony translation/clock 8, nette/utils) so
+  `composer audit --locked --no-dev` passes.
+- **Join form**: the hidden spam-trap field is now `ob_trap_x7` (was `website`, which
+  Chrome autofilled, so real people got "The website field must not be greater than
+  0 characters"). A filled trap gets the normal "link is on its way" answer and no
+  email; no error is shown. See `RegisterController::store`.
+- **Emoji**: pasted Facebook emoji pictures become emoji characters in the composer
+  (`public/js/composer.js`, `isEmojiImage`), in saved article HTML
+  (`RichText::emojiImagesToText`) and in the Chrome extension (`readableText` in
+  `browser-extension/content.js`). The migration
+  `2026_12_28_000100_convert_tables_to_utf8mb4` converts a MySQL/MariaDB database and
+  any table or column that is not utf8mb4 (older installs or a host default of utf8 or
+  latin1); it does nothing on SQLite.
+- **Line breaks**: Markdown posts and pages keep single line breaks (`soft_break` in
+  `App\Support\Markdown`), the feed's short version keeps them
+  (`Post::excerptWithLines`), and pending comments keep them on the dashboard.
+- **Favicon**: `public/favicon.ico`, `favicon.svg` and `apple-touch-icon.png`, linked
+  from the site layout and the installer.
+- **Delete**: owner routes `DELETE /dashboard/posts/{post}`,
+  `/dashboard/attachments/{attachment}`, `/dashboard/pages/{page}`, plus `delete` in
+  dashboard moderation; `DELETE /comments/{comment}` for the owner or the member who
+  wrote it (`Comment::canBeDeletedBy`). `Post::deleteWithEverything` and
+  `Comment::deleteWithReplies` remove likes and replies too; the MCP tools
+  `delete_post` and `moderate_comment` use them.
+- `storage/installed` (the installer's lock file) is now in `.gitignore`.
 
 ## Security
 

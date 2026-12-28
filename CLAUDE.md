@@ -1,0 +1,56 @@
+# Notes for Claude
+
+Ownbook is a self-hosted social site that the owner runs through their own AI
+assistant over MCP. Read `README.md` first; its **Changes** section lists recent work.
+
+## Stack and layout
+
+- Laravel 13 on PHP 8.5, `laravel/mcp` (MCP servers in `app/Mcp`), `laravel/passport`
+  (owner OAuth). SQLite or MySQL/MariaDB. Meant for ordinary shared hosting: no queue
+  worker, no cron, no Node build step.
+- `app/Support/PostWriter.php` creates and edits posts for the web composer, the owner
+  MCP tools and the Facebook extension, so all three behave the same. Put post logic
+  there, not in controllers or tools.
+- `app/Support/RichText.php` cleans article HTML (Symfony HtmlSanitizer);
+  `app/Support/Markdown.php` renders status posts and pages.
+- Owner MCP tools: `app/Mcp/Tools/Owner`; public (visitor) tools: `app/Mcp/Tools/Public`.
+  Web and MCP share model methods such as `Post::deleteWithEverything` and
+  `Comment::deleteWithReplies`.
+- Views are plain Blade in `resources/views` with inline CSS in
+  `layouts/app.blade.php`. Composer JS is `public/js/composer.js` (no build step).
+- `public/install/index.php` is a standalone web installer (no Laravel until it boots
+  the app); it writes `.env` and the lock file `storage/installed`.
+- `browser-extension/` is the Chrome extension that copies the owner's Facebook posts.
+- `docs/` is the project website (GitHub Pages).
+
+## Rules that matter
+
+- Every push to `main` that passes CI is deployed to the owner's live site
+  (faceprintlab.com) by the `deploy` job in `.github/workflows/ci.yml`. Run the CI
+  checks locally first (README, "Run the CI checks locally"). There are no automated
+  tests, so also try the change in a running copy.
+- `scripts/build-release.sh` builds the zip from git, so new files must be committed
+  before they reach a release or a deploy.
+- Migrations must work on both SQLite and MySQL/MariaDB, and on hosts where the site's
+  database user has limited rights.
+- Text must keep emoji (utf8mb4) and line breaks. Facebook draws emoji as `<img alt>`
+  pictures; keep the existing conversions to text when touching paste or import code.
+- The join form's spam trap is `ob_trap_x7`. Don't rename it to anything browsers
+  autofill (website, url, company, phone...) and don't show an error when it is filled.
+- Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
+  likes on the post and its comments.
+- Write user-facing text in plain, short English. Ask before tagging or releasing; the
+  version is in `VERSION`.
+
+## Running it locally
+
+```bash
+composer install && cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate && php artisan passport:keys
+cd public && php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+```
+
+Then open `/install/` for the web installer, or create the owner in tinker as the
+README shows. Use `php -S` rather than `php artisan serve`, which restarts when the
+installer writes `.env`. Every account needs two-factor sign-in; for scripted tests,
+set a known `two_factor_secret` on the user and get codes from `App\Support\Totp::code`.
