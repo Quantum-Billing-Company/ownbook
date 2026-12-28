@@ -63,6 +63,8 @@ class SiteController extends Controller
         $post = Post::with(['category', 'hashtags', 'user', 'attachments'])->where('slug', $slug)->firstOrFail();
         abort_unless($post->isPublished() || auth()->user()?->is_owner, 404);
 
+        $post->resolveFacebookLinkOnce();
+
         $comments = $post->comments()
             ->whereNull('parent_id')
             ->where('status', Comment::APPROVED)

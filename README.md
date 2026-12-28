@@ -306,7 +306,8 @@ cd public && php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Fo
 
 ### Run the CI checks locally
 
-There are no automated tests yet. CI (`.github/workflows/ci.yml`) runs these steps on
+There is no test framework yet; `tests/*.php` are small scripts that print their
+checks and fail CI if one fails. CI (`.github/workflows/ci.yml`) runs these steps on
 PHP 8.5, and they are worth running before every push, because every push to `main`
 that passes CI is deployed to faceprintlab.com:
 
@@ -319,6 +320,7 @@ touch /tmp/ci.sqlite
 DB_CONNECTION=sqlite DB_DATABASE=/tmp/ci.sqlite php artisan migrate --force --no-interaction
 php artisan route:list > /dev/null
 php artisan optimize && php artisan optimize:clear
+for f in tests/*.php; do php "$f"; done   # small checks, no network
 scripts/build-release.sh   # files must be committed: the zip is built from git
 ```
 
@@ -328,6 +330,21 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (later)
+
+- **Facebook share links** (`facebook.com/share/p/...`, `/share/v/`, `/share/r/`,
+  `fb.watch`, also on `m.` and `web.` hosts) showed Facebook's "This Facebook post is no
+  longer available", because Facebook's players don't accept them. `App\Support\FacebookLink`
+  follows the link once when a post is saved (through `SafeFetcher`, which can now stop
+  at the first redirect that matches) and stores the post's own address without
+  tracking parts. This happens in the composer, its live preview, article embeds and
+  the `fetch_link_preview` tool. Posts saved earlier are fixed the first time their page
+  is opened (tried at most once a day).
+- A Facebook link that can't be followed (for example the post isn't public and
+  Facebook asks to log in) is shown as a plain link card, not a broken player. Every
+  Facebook player has an "Open on Facebook" link under it.
+- `tests/facebook-links.php` checks this without network; CI runs `tests/*.php`.
 
 ### 2026-12-28
 

@@ -46,6 +46,10 @@ jobs:
           php artisan optimize
           php artisan optimize:clear
 
+      - name: Run the checks in tests/
+        run: |
+          for f in tests/*.php; do php "$f"; done
+
       - name: Build the release zip
         run: scripts/build-release.sh
 

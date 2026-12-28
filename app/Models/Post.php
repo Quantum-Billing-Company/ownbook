@@ -196,6 +196,23 @@ class Post extends Model
         $this->delete();
     }
 
+    /**
+     * Posts saved before share links were resolved: follow a Facebook share link once
+     * (tried at most once a day) and keep the post's own address, so it shows as a player.
+     */
+    public function resolveFacebookLinkOnce(): void
+    {
+        if (! \App\Support\FacebookLink::needsResolving($this->link_url)
+            || ! \Illuminate\Support\Facades\Cache::add('fb-resolve:'.$this->id, 1, now()->addDay())) {
+            return;
+        }
+
+        $resolved = \App\Support\FacebookLink::resolve((string) $this->link_url);
+        if ($resolved) {
+            $this->forceFill(['link_url' => $resolved, 'link_preview' => null])->saveQuietly();
+        }
+    }
+
     public function recountComments(): void
     {
         $this->forceFill(['comments_count' => $this->approvedComments()->count()])->saveQuietly();

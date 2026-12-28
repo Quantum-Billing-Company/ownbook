@@ -177,7 +177,8 @@ class PostWriter
             if (! preg_match('~^https?://~i', $url) || strlen($url) > 2048 || ! filter_var($url, FILTER_VALIDATE_URL)) {
                 throw new InvalidArgumentException('The link must be a full web address starting with http:// or https://.');
             }
-            $d['link_url'] = $url;
+            // Facebook share links only work in a player once followed to the post itself.
+            $d['link_url'] = $d['fetch_preview'] ? FacebookLink::normalise($url) : $url;
         } else {
             $d['link_url'] = null;
         }

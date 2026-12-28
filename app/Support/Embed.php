@@ -83,17 +83,19 @@ class Embed
         }
 
         // Facebook: videos and reels use the video player, other public posts use the post plugin.
+        // Share links (/share/p/..., fb.watch/...) are not accepted by the players and are
+        // resolved to the post's own address when a post is saved (see FacebookLink); until
+        // then they get a plain link card instead of a player that says "no longer available".
         if ($is('facebook.com', 'fb.watch', 'fb.com')) {
-            $clean = 'https://www.facebook.com'.$path.(isset($query['v']) ? '?v='.rawurlencode((string) $query['v']) : (isset($query['story_fbid'], $query['id']) ? '?story_fbid='.rawurlencode((string) $query['story_fbid']).'&id='.rawurlencode((string) $query['id']) : (isset($query['fbid']) ? '?fbid='.rawurlencode((string) $query['fbid']) : '')));
-            if ($host === 'fb.watch') {
-                $clean = $url;
+            if (FacebookLink::needsResolving($url) || ! FacebookLink::isCanonical($url)) {
+                return null;
             }
-            if ($host === 'fb.watch' || preg_match('~/(videos|reel|watch)/?~', $path) || ($path === '/watch' && isset($query['v']))) {
-                return ['provider' => 'Facebook', 'kind' => 'video', 'src' => 'https://www.facebook.com/plugins/video.php?href='.rawurlencode($clean).'&show_text=false', 'ratio' => '16/9'];
+            $clean = FacebookLink::clean($url);
+            if (preg_match('~/(videos|reel)/~', $path) || preg_match('~^/watch/?$~', $path)) {
+                return ['provider' => 'Facebook', 'kind' => 'video', 'src' => 'https://www.facebook.com/plugins/video.php?href='.rawurlencode($clean).'&show_text=false', 'ratio' => '16/9', 'href' => $clean];
             }
-            if (preg_match('~/(posts|permalink\.php|story\.php|photo|photos|share/p|share/r|share/v)~', $path) || isset($query['story_fbid'])) {
-                return ['provider' => 'Facebook', 'kind' => 'post', 'src' => 'https://www.facebook.com/plugins/post.php?href='.rawurlencode($clean).'&show_text=true&width=500', 'height' => 640];
-            }
+
+            return ['provider' => 'Facebook', 'kind' => 'post', 'src' => 'https://www.facebook.com/plugins/post.php?href='.rawurlencode($clean).'&show_text=true&width=500', 'height' => 640, 'href' => $clean];
         }
 
         // Instagram
@@ -153,9 +155,13 @@ class Embed
             $class .= ' vertical';
         }
 
+        $open = ($embed['provider'] === 'Facebook' && ! empty($embed['href']))
+            ? '<div class="meta embed-open"><a href="'.e($embed['href']).'" target="_blank" rel="nofollow noopener">Open on Facebook</a> · it only shows here if the post is public.</div>'
+            : '';
+
         return new HtmlString('<div class="'.$class.'" style="'.$style.'"><iframe src="'.$src.'" title="'.$title.'" loading="lazy" allowfullscreen'
             .' allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen"'
             .' referrerpolicy="strict-origin-when-cross-origin"'
-            .' sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-forms"></iframe></div>');
+            .' sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-forms"></iframe></div>'.$open);
     }
 }

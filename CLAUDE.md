@@ -30,13 +30,17 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - Every push to `main` that passes CI is deployed to the owner's live site
   (faceprintlab.com) by the `deploy` job in `.github/workflows/ci.yml`. Run the CI
   checks locally first (README, "Run the CI checks locally"). There are no automated
-  tests, so also try the change in a running copy.
+  tests beyond the small scripts in `tests/` (CI runs them), so also try the change in a
+  running copy.
 - `scripts/build-release.sh` builds the zip from git, so new files must be committed
   before they reach a release or a deploy.
 - Migrations must work on both SQLite and MySQL/MariaDB, and on hosts where the site's
   database user has limited rights.
 - Text must keep emoji (utf8mb4) and line breaks. Facebook draws emoji as `<img alt>`
   pictures; keep the existing conversions to text when touching paste or import code.
+- Facebook share links (`/share/p/`, `fb.watch`...) must be resolved with
+  `App\Support\FacebookLink` before they reach `Embed`; `Embed::detect` returns null for
+  them on purpose. Add a case to `tests/facebook-links.php` when changing link handling.
 - The join form's spam trap is `ob_trap_x7`. Don't rename it to anything browsers
   autofill (website, url, company, phone...) and don't show an error when it is filled.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and

@@ -19,7 +19,7 @@ class SafeFetcher
     /**
      * @return array{url:string, status:int, type:string, body:string}
      */
-    public static function get(string $url, int $maxBytes = 2_000_000, ?string $accept = null): array
+    public static function get(string $url, int $maxBytes = 2_000_000, ?string $accept = null, ?callable $stopAt = null): array
     {
         if (! function_exists('curl_init')) {
             throw new InvalidArgumentException('This server has no cURL, so links cannot be fetched.');
@@ -90,6 +90,10 @@ class SafeFetcher
             }
 
             if ($status >= 300 && $status < 400 && $location !== '') {
+                // The caller only needs to know where it leads (for example a share link).
+                if ($stopAt !== null && $stopAt($location)) {
+                    return ['url' => $location, 'status' => $status, 'type' => '', 'body' => ''];
+                }
                 $url = $location;
 
                 continue;

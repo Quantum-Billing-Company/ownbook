@@ -21,6 +21,7 @@ class FetchLinkPreview extends BaseTool
     public function handle(Request $request): Response
     {
         $data = $request->validate(['url' => 'required|url|max:2048']);
+        $data['url'] = \App\Support\FacebookLink::normalise($data['url']);
         $embed = Embed::detect($data['url']);
 
         $preview = null;

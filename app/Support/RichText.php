@@ -97,11 +97,16 @@ class RichText
 
         $clean = self::sanitizer()->sanitize($html);
 
-        // Drop embeds that are not from a supported provider.
-        $clean = preg_replace_callback('~<figure data-embed="([^"]*)">(.*?)</figure>~s', function ($m) {
+        // Drop embeds that are not from a supported provider. Facebook share links are
+        // followed to the post itself first (owner only, like copying pictures).
+        $clean = preg_replace_callback('~<figure data-embed="([^"]*)">(.*?)</figure>~s', function ($m) use ($copyImages) {
             $url = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($copyImages) {
+                $url = FacebookLink::normalise($url);
+            }
 
-            return Embed::detect($url) ? '<figure data-embed="'.e($url).'"></figure>' : '';
+            // A Facebook link that couldn't be followed is kept and shown as a plain link.
+            return Embed::detect($url) || FacebookLink::isFacebook($url) ? '<figure data-embed="'.e($url).'"></figure>' : '';
         }, $clean);
 
         // Pictures whose address was removed, and empty paragraphs left behind by editors.
@@ -194,9 +199,14 @@ class RichText
     public static function render(?string $html): HtmlString
     {
         $html = preg_replace_callback('~<figure data-embed="([^"]*)">(.*?)</figure>~s', function ($m) {
-            $embed = Embed::detect(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $url = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $embed = Embed::detect($url);
+            if ($embed) {
+                return (string) Embed::html($embed);
+            }
 
-            return $embed ? (string) Embed::html($embed) : '';
+            // A link that can't be a player (such as an old Facebook share link) stays a link.
+            return preg_match('~^https?://~i', $url) ? '<p><a href="'.e($url).'" target="_blank" rel="nofollow noopener">'.e($url).'</a></p>' : '';
         }, (string) $html);
 
         return new HtmlString($html);

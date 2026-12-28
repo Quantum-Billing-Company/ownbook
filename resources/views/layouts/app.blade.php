@@ -36,6 +36,7 @@
         .post-body img, .media img { max-width:100%; border-radius:8px; }
         .media { display:grid; gap:6px; margin:10px 0; }
         .media.multi { grid-template-columns: 1fr 1fr; }
+        .embed-open { margin:-4px 0 10px; }
         .embed { position:relative; width:100%; margin:10px 0; background:#000; border-radius:8px; overflow:hidden; }
         .embed.fixed { background:transparent; }
         .embed.vertical { max-width:360px; margin-inline:auto; }

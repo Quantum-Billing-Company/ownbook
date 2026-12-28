@@ -90,6 +90,7 @@ class ComposerController extends Controller
             return response()->json(['error' => 'Not a web address.'], 422);
         }
 
+        $url = \App\Support\FacebookLink::normalise($url);
         $embed = Embed::detect($url);
         $out = ['url' => $url];
 
