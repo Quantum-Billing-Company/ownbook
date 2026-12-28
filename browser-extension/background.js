@@ -240,6 +240,19 @@ chrome.alarms.onAlarm.addListener(function (alarm) {
     if (alarm.name === ALARM) autoRun();
 });
 
+// The window saves each field as it is typed, so react to the stored values here.
+chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area !== 'local') return;
+    if (changes.autoMinutes && changes.autoMinutes.oldValue !== changes.autoMinutes.newValue) {
+        scheduleAlarm();
+        // Turning automatic copying on starts from the posts that are there now.
+        if (!changes.autoMinutes.oldValue && changes.autoMinutes.newValue > 0) chrome.storage.local.set({ baselineDone: false });
+    }
+    if (changes.profileUrl && changes.profileUrl.oldValue !== changes.profileUrl.newValue) {
+        chrome.storage.local.set({ baselineDone: false });
+    }
+});
+
 chrome.runtime.onInstalled.addListener(async function () {
     await migrate();
     await scheduleAlarm();
