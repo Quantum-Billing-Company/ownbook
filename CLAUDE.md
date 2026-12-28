@@ -70,6 +70,11 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   instead of joining strings, and add the translation to every `lang/*.json`;
   `tests/translations.php` fails CI when one is missing. Use logical CSS
   (`margin-inline-start`, `text-align:start`), never left/right, so right to left works.
+- The Ownbook Reader app (Quantum-Billing-Company/ownbook-app) finds a site through the
+  `/app` page: its QR code holds `route('reader-app')`, and the app reads the page's
+  `<link rel="alternate">` feed link and `ownbook://add?feed=...` links
+  (`App\Support\ReaderApp`). Keep the `/app` and `/feed` routes and that link in
+  `layouts/app.blade.php`; change the app repo too if the format changes.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

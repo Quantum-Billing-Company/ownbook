@@ -20,6 +20,8 @@ Route::get('/category/{slug}', [SiteController::class, 'category'])->name('categ
 Route::get('/tag/{tag}', [SiteController::class, 'hashtag'])->name('hashtag.show');
 Route::get('/p/{slug}', [SiteController::class, 'page'])->name('page.show');
 Route::get('/feed', [SiteController::class, 'feed'])->name('feed');
+Route::get('/app', [SiteController::class, 'readerApp'])->name('reader-app');
+Route::get('/get-ownbook', [SiteController::class, 'getOwnbook'])->name('get-ownbook');
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
 Route::get('/lang/{code}', [SiteController::class, 'switchLocale'])->name('locale.switch')->where('code', '[a-z]{2,3}');
