@@ -21,6 +21,8 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - `public/install/index.php` is a standalone web installer (no Laravel until it boots
   the app); it writes `.env` and the lock file `storage/installed`.
 - `browser-extension/` is the Chrome extension that copies the owner's Facebook posts.
+  Its own repo is Quantum-Billing-Company/ownbook-extension (Web Store files, tests, notes).
+  Keep the extension files the same in both repos.
 - `docs/` is the project website (GitHub Pages).
 
 ## Rules that matter
