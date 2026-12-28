@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Copy my Facebook posts to my site",
   "short_name": "My site importer",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Copies the Facebook posts you wrote yourself, with their text and pictures, to your own Ownbook site.",
   "action": {
     "default_title": "Copy my Facebook posts",

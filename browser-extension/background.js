@@ -101,6 +101,8 @@ async function sendPost(settings, post) {
         if (b) images.push(b);
     }
     var body = { source_url: post.source_url, text: post.text, images: images, is_video: post.is_video, publish: !!settings.publishNow };
+    // A shared post: the site shows the original post from its address.
+    if (post.link_url) body.link_url = post.link_url;
     var res = await api(settings, '/api/import', body);
     // Hosts with a small upload limit: try again with fewer pictures.
     while (res.status === 413 && body.images.length > 1) {
@@ -120,15 +122,17 @@ async function remember(urls, key) {
     await chrome.storage.local.set(out);
 }
 
-async function collectFromTab(tabId, settings, extra, useSeen) {
+// One piece of a run: content.js scrolls a few times and returns the posts it found
+// since the last piece. The same run id carries on where the last piece stopped.
+async function collectPiece(tabId, settings, opts, useSeen) {
     var known = {}, seen = {};
     settings.known.forEach(function (u) { known[u] = true; });
     if (useSeen) settings.seen.forEach(function (u) { if (!known[u]) seen[u] = true; });
     await chrome.scripting.executeScript({ target: { tabId: tabId }, files: ['content.js'] });
     var results = await chrome.scripting.executeScript({
         target: { tabId: tabId },
-        func: function (opts) { return window.__llmSocialCollect(opts); },
-        args: [Object.assign({ ownerKey: ownerKeyOf(settings.profileUrl), ownerName: settings.ownerName, maxPosts: settings.maxPosts, known: known, seen: seen }, extra || {})]
+        func: function (o) { return window.__llmSocialCollect(o); },
+        args: [Object.assign({ ownerKey: ownerKeyOf(settings.profileUrl), ownerName: settings.ownerName, known: known, seen: seen }, opts)]
     });
     return results && results[0] ? results[0].result : null;
 }
@@ -137,9 +141,9 @@ var SKIP_WORDS = {
     'already sent': 'already on your site',
     'older': 'older than automatic copying (Copy from this tab sends these)',
     'someone else': 'written by someone else',
-    'shared or with others': 'shares or posts with other people',
     'ad': 'ads',
-    'empty': 'with nothing to copy'
+    'empty': 'with nothing to copy',
+    'no link': 'whose address Facebook didn\'t show'
 };
 
 function skippedText(skipped) {
@@ -147,47 +151,80 @@ function skippedText(skipped) {
     return parts.length ? ' Left out: ' + parts.join(', ') + '.' : '';
 }
 
+async function progress(text) {
+    await chrome.storage.local.set({ progress: text, running: text ? Date.now() : 0 });
+}
+
+// Copy from this tab scrolls to the end of the profile (up to MANUAL_LIMIT posts),
+// sending posts as it finds them. Automatic checks look at the newest posts only.
+var MANUAL_LIMIT = 2000;
+var MANUAL_PIECES = 80; // 10 scrolls each, about 20 minutes in all
+
 async function importFromTab(tabId, options) {
     options = options || {};
     var settings = await getSettings();
     if (!settings.siteUrl || !settings.token || !ownerKeyOf(settings.profileUrl)) {
         throw new Error('Set the site address, the key and your Facebook profile address first.');
     }
-    if (settings.running && Date.now() - settings.running < 10 * 60 * 1000) throw new Error('An import is already running.');
-    await chrome.storage.local.set({ running: Date.now() });
+    if (settings.running && Date.now() - settings.running < 10 * 60 * 1000) throw new Error('Copying is already running.');
+    await chrome.storage.local.set({ running: Date.now(), stopRequested: false });
+
+    var run = 'run-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    var manual = !options.auto;
+    var piece = manual
+        ? { run: run, rounds: 10, maxPosts: MANUAL_LIMIT }
+        : Object.assign({ run: run, maxPosts: settings.maxPosts }, options.collect || {});
+    var pieces = manual ? MANUAL_PIECES : 1;
+    var where = settings.publishNow ? 'published' : 'saved as drafts';
+    var found = 0, sent = 0, already = 0, failed = 0, shares = 0, lastError = '', stopped = false;
+    var last = null, baseline = [];
 
     try {
         await migrate();
         settings = await getSettings();
-        // Only automatic checks leave out posts marked when automatic copying was turned on.
-        var found = await collectFromTab(tabId, settings, options.collect, !!options.auto);
-        if (!found) throw new Error('Could not read this Facebook page.');
+        for (var n = 0; n < pieces; n++) {
+            // Only automatic checks leave out posts marked when automatic copying was turned on.
+            var got = await collectPiece(tabId, settings, piece, !manual);
+            if (!got) throw new Error('Could not read this Facebook page.');
+            last = got;
+            found += got.posts.length;
+            if (options.baselineOnly) {
+                baseline = baseline.concat(got.posts.map(function (p) { return p.source_url; }));
+            } else {
+                var done = [];
+                for (var i = 0; i < got.posts.length; i++) {
+                    var post = got.posts[i];
+                    var res = await sendPost(settings, post);
+                    if (res.status === 201) { sent++; done.push(post.source_url); if (post.shared) shares++; }
+                    else if (res.status === 200 && res.data && res.data.skipped) { already++; done.push(post.source_url); }
+                    else if (res.status === 401) { throw new Error('The site refused the key. Make a new key in the dashboard and paste it here.'); }
+                    else { failed++; lastError = (res.data && (res.data.message || res.data.error)) || ('error ' + res.status); }
+                    if ((await chrome.storage.local.get({ stopRequested: false })).stopRequested) { stopped = true; break; }
+                }
+                await remember(done);
+                settings = await getSettings();
+            }
+            if (got.done || stopped) break;
+            if ((await chrome.storage.local.get({ stopRequested: false })).stopRequested) { stopped = true; break; }
+            if (manual) await progress('Copying: found ' + found + ' of your posts so far, sent ' + sent + '. Still scrolling your profile…');
+        }
 
         if (options.baselineOnly) {
-            await remember(found.posts.map(function (p) { return p.source_url; }), 'seen');
+            await remember(baseline, 'seen');
             await chrome.storage.local.set({ baselineDone: true });
-            await log('Automatic copying is on. It will copy posts newer than the ' + found.posts.length + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
-            return { sent: 0, found: found.posts.length };
+            await log('Automatic copying is on. It will copy posts newer than the ' + found + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
+            return { sent: 0, found: found };
         }
 
-        var sent = 0, already = 0, failed = 0, lastError = '';
-        var done = [];
-        for (var i = 0; i < found.posts.length; i++) {
-            var post = found.posts[i];
-            var res = await sendPost(settings, post);
-            if (res.status === 201) { sent++; done.push(post.source_url); }
-            else if (res.status === 200 && res.data && res.data.skipped) { already++; done.push(post.source_url); }
-            else if (res.status === 401) { throw new Error('The site refused the key. Make a new key in the dashboard and paste it here.'); }
-            else { failed++; lastError = (res.data && (res.data.message || res.data.error)) || ('error ' + res.status); }
-        }
-        await remember(done);
-        var where = settings.publishNow ? 'published' : 'saved as drafts';
-        await log((options.auto ? 'Automatic check: ' : '') + 'Found ' + found.posts.length + ' of your posts. Sent ' + sent + ' (' + where + ')' +
+        var end = stopped ? ' Stopped before the end of your profile.'
+            : (manual && last && !last.done ? ' Stopped after ' + found + ' posts; press Copy from this tab again to go on.' : '');
+        await log((options.auto ? 'Automatic check: ' : '') + 'Found ' + found + ' of your posts. Sent ' + sent + ' (' + where + ')' +
+            (shares ? ', ' + shares + ' of them shares' : '') +
             (already ? ', ' + already + ' were already on the site' : '') +
-            (failed ? ', ' + failed + ' failed (' + lastError + ')' : '') + '.' + skippedText(found.skipped));
-        return { sent: sent, already: already, failed: failed, found: found.posts.length };
+            (failed ? ', ' + failed + ' failed (' + lastError + ')' : '') + '.' + skippedText(last && last.skipped) + end);
+        return { sent: sent, already: already, failed: failed, found: found, stopped: stopped };
     } finally {
-        await chrome.storage.local.set({ running: 0 });
+        await chrome.storage.local.set({ running: 0, progress: '', stopRequested: false });
     }
 }
 
@@ -276,8 +313,11 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
                     reply({ ok: false, text: 'The site answered ' + res.status + '. Check the address.' });
                 }
             } else if (msg.type === 'importTab') {
-                var r = await importFromTab(msg.tabId, { collect: { scrolls: msg.scrolls || 15 } });
-                reply({ ok: true, text: 'Sent ' + r.sent + ' of ' + r.found + ' posts found.' });
+                var r = await importFromTab(msg.tabId);
+                reply({ ok: true, text: (r.stopped ? 'Stopped. ' : '') + 'Sent ' + r.sent + ' of ' + r.found + ' posts found.' });
+            } else if (msg.type === 'stop') {
+                await chrome.storage.local.set({ stopRequested: true });
+                reply({ ok: true, text: 'Stopping after the post being sent now.' });
             } else if (msg.type === 'schedule') {
                 await scheduleAlarm();
                 reply({ ok: true });

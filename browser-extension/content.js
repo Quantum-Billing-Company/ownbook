@@ -63,19 +63,21 @@
         return !!(a && a !== post && a !== main && post.contains(a));
     }
 
-    function authorLinks(post) {
+    // Profile links in post headers, in page order: [{ key, el, name }].
+    function authorAnchors(post) {
         var out = [];
         post.querySelectorAll('h2 a[href], h3 a[href], h4 a[href], strong a[href], [data-ad-rendering-role="profile_name"] a[href]').forEach(function (a) {
             if (insideInner(post, a)) return;
             var key = profileKey(a.getAttribute('href'));
-            if (key && out.indexOf(key) === -1) out.push(key);
+            if (!key || out.some(function (o) { return o.el === a; })) return;
+            out.push({ key: key, el: a, name: (a.textContent || '').trim() });
         });
         return out;
     }
 
-    function authorName(post) {
-        var h = post.querySelector('h2 strong, h3 strong, h4 strong, h2 a, h3 a, h4 a, [data-ad-rendering-role="profile_name"]');
-        return h ? h.textContent.trim() : '';
+    // true when node a comes before node b in the page.
+    function before(a, b) {
+        return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     }
 
     function cleanPermalink(href) {
@@ -89,18 +91,62 @@
         return keep.toString();
     }
 
-    function permalink(post) {
+    var POST_LINK = /\/posts\/|\/permalink\.php|story_fbid=|\/videos\/|\/reel\/|\/watch\/?\?v=|pfbid/i;
+    var PHOTO_LINK = /\/photo(\.php)?\/?\?(.*&)?fbid=|\/photos\//i;
+
+    // The post's own address. Only links before `stop` (the start of a shared post) count.
+    // A photo address is the fallback for photo posts whose date link can't be read.
+    function permalink(post, stop) {
+        var photo = null;
         var links = post.querySelectorAll('a[href]');
         for (var i = 0; i < links.length; i++) {
             var a = links[i];
-            if (insideInner(post, a)) continue;
+            if (insideInner(post, a) || (stop && !before(a, stop))) continue;
             var href = a.getAttribute('href') || '';
-            if (/\/posts\/|\/permalink\.php|story_fbid=|\/videos\/|\/reel\/|\/watch\/?\?v=|pfbid/i.test(href)) {
+            if (POST_LINK.test(href)) {
+                var clean = cleanPermalink(href);
+                if (clean) return clean;
+            } else if (!photo && PHOTO_LINK.test(href)) {
+                photo = cleanPermalink(href);
+            }
+        }
+        return photo;
+    }
+
+    // A shared post's own address: the first post link after its author's name.
+    function sharedLink(post, from) {
+        var links = post.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+            var a = links[i];
+            if (insideInner(post, a) || !before(from, a)) continue;
+            var href = a.getAttribute('href') || '';
+            if (POST_LINK.test(href) || PHOTO_LINK.test(href)) {
                 var clean = cleanPermalink(href);
                 if (clean) return clean;
             }
         }
         return null;
+    }
+
+    // Facebook fills in the address of a post's date link only when the mouse is over it
+    // (until then it is "#"). Point at those links so the real address appears.
+    async function reveal(post) {
+        var hidden = [];
+        post.querySelectorAll('a').forEach(function (a) {
+            var href = a.getAttribute('href');
+            if ((href === null || href === '' || href.charAt(0) === '#') && !insideInner(post, a)) hidden.push(a);
+        });
+        if (!hidden.length) return;
+        hidden.slice(0, 8).forEach(function (a) {
+            ['pointerover', 'mouseover', 'mouseenter', 'focusin', 'focus'].forEach(function (type) {
+                var ev = /^focus/.test(type) ? new FocusEvent(type, { bubbles: type === 'focusin' }) : new MouseEvent(type, { bubbles: type !== 'mouseenter', view: window });
+                try { a.dispatchEvent(ev); } catch (e) { /* ignore */ }
+            });
+        });
+        await sleep(200);
+        hidden.slice(0, 8).forEach(function (a) {
+            try { a.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, view: window })); } catch (e) { /* ignore */ }
+        });
     }
 
     async function expand(post) {
@@ -137,13 +183,24 @@
         return text;
     }
 
-    function postText(post) {
-        var msg = post.querySelector('[data-ad-preview="message"], [data-ad-comet-preview="message"], [data-ad-rendering-role="story_message"]');
-        if (msg && !insideInner(post, msg)) return readableText(msg);
+    var MESSAGE = '[data-ad-preview="message"], [data-ad-comet-preview="message"], [data-ad-rendering-role="story_message"]';
+
+    // Text of the post. With `stop`, only text before it (the owner's own words above a
+    // shared post); with `from`, only text after it (the shared post's words).
+    function postText(post, stop, from) {
+        function inRange(node) {
+            if (insideInner(post, node)) return false;
+            if (stop && !before(node, stop)) return false;
+            if (from && !before(from, node)) return false;
+            return true;
+        }
+        var msgs = Array.prototype.filter.call(post.querySelectorAll(MESSAGE), inRange);
+        if (msgs.length) return readableText(msgs[0]);
+        if (post.querySelector(MESSAGE) && stop && !from) return ''; // only the shared post has text
         // Fallback: the longest block of user text outside the header and comments.
         var best = '';
         post.querySelectorAll('div[dir="auto"]').forEach(function (d) {
-            if (insideInner(post, d) || d.closest('h2, h3, h4, a, [role="button"]')) return;
+            if (!inRange(d) || d.closest('h2, h3, h4, a, [role="button"]')) return;
             var t = readableText(d);
             if (t.length > best.length) best = t;
         });
@@ -172,70 +229,147 @@
         return /sponsored|مُموَّل|ممول|sponsorisé|gesponsert|patrocinado/.test(text);
     }
 
-    function readPost(post, owner) {
-        if (isSponsored(post)) return { skip: 'ad' };
-        var authors = authorLinks(post);
-        var ownerKey = owner.key;
-        var nameMatch = owner.name && authorName(post) === owner.name && owner.onOwnProfile;
-        if (!authors.length && !nameMatch) return { skip: 'no author' };
-        if (authors.length && authors[0] !== ownerKey && !nameMatch) return { skip: 'someone else' };
-        // A second author heading means a share of someone else's post, or a post by someone else on this timeline.
-        // On the owner's own profile, Facebook may link the owner's name with the numeric id instead of the user name.
-        var selfKey = authors.length && nameMatch ? authors[0] : ownerKey;
-        if (authors.filter(function (k) { return k !== ownerKey && k !== selfKey; }).length) return { skip: 'shared or with others' };
-        var link = permalink(post);
-        if (!link) return { skip: 'no link' };
-        var text = postText(post);
-        var images = postImages(post);
-        var isVideo = !!post.querySelector('video') || /\/videos\/|\/reel\/|\/watch/i.test(link);
-        if (!text && !images.length && !isVideo) return { skip: 'empty' };
-        return { post: { source_url: link, text: text, images: images, is_video: isVideo } };
+    function isOwner(a, owner) {
+        return a.key === owner.key || (!!owner.name && a.name === owner.name) || owner.alias[a.key] === true;
     }
 
-    // Marks left on page elements belong to one run only. The page keeps them after a run
-    // ends, so without this a second "Copy from this tab" in the same tab found nothing.
+    function readPost(post, owner) {
+        if (isSponsored(post)) return { skip: 'ad' };
+        var authors = authorAnchors(post);
+        if (!authors.length) return { skip: 'no author' };
+        var first = authors[0];
+        if (!isOwner(first, owner)) return { skip: 'someone else' };
+        // On the owner's own profile Facebook may link the name with the numeric id.
+        owner.alias[first.key] = true;
+
+        // Another name outside the owner's own heading line starts a shared post. Names in
+        // the same line are people tagged with the owner ("Mo is with Sam"), which is still his post.
+        var line = first.el.closest('h2, h3, h4') || first.el.parentElement;
+        var shared = null;
+        for (var i = 1; i < authors.length; i++) {
+            if (!line.contains(authors[i].el) && !isOwner(authors[i], owner)) { shared = authors[i]; break; }
+        }
+
+        var link = permalink(post, shared && shared.el);
+        if (!link) return { skip: 'no link' };
+        var isVideo = /\/videos\/|\/reel\/|\/watch/i.test(link) || (!shared && !!post.querySelector('video'));
+        var item = { source_url: link, text: '', images: [], is_video: isVideo };
+
+        if (shared) {
+            var own = postText(post, shared.el, null);
+            var theirs = postText(post, null, shared.el);
+            var original = sharedLink(post, shared.el);
+            var lines = [];
+            if (own) lines.push(own);
+            if (original) {
+                // The site shows the shared post itself from this address.
+                item.link_url = original;
+                lines.push('Shared a post by ' + shared.name + '.');
+            } else {
+                lines.push('Shared a post by ' + shared.name + (theirs ? ':' : '.'));
+                if (theirs) lines.push(theirs.split('\n').map(function (l) { return '> ' + l; }).join('\n'));
+                item.images = postImages(post);
+            }
+            item.text = lines.join('\n\n');
+            item.shared = true;
+            return { post: item };
+        }
+
+        item.text = postText(post);
+        item.images = postImages(post);
+        if (!item.text && !item.images.length && !isVideo) return { skip: 'empty' };
+        return { post: item };
+    }
+
+    // The name at the top of a profile page.
+    function profileName() {
+        var hs = document.querySelectorAll('h1');
+        for (var i = 0; i < hs.length; i++) {
+            var t = (hs[i].textContent || '').trim();
+            if (t && t.length < 80) return t;
+        }
+        return '';
+    }
+
+    function atBottom() {
+        return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+    }
+
+    // Each run is called again and again with the same run id, a few scrolls at a time, so
+    // posts can be sent while the page keeps scrolling. A new run id starts again from the
+    // posts on the page now. Marks left on page elements belong to one run only: the page
+    // keeps them after a run ends, so a later run must not skip them.
     var runId = 0;
+    var runs = {};
 
     window.__llmSocialCollect = async function (opts) {
         opts = opts || {};
-        runId++;
+        var token = opts.run || ('r' + Math.random());
+        var st = runs[token];
+        if (!st) {
+            runId++;
+            st = runs[token] = { id: runId, seen: {}, skipped: {}, pending: [], total: 0, quiet: 0, elements: 0, height: 0, alias: {}, done: false };
+        }
+        var id = st.id;
+        var onOwnProfile = profileKey(location.href) === opts.ownerKey;
         var owner = {
             key: opts.ownerKey,
-            name: (opts.ownerName || '').trim(),
-            onOwnProfile: profileKey(location.href) === opts.ownerKey
+            name: (opts.ownerName || '').trim() || (onOwnProfile ? profileName() : ''),
+            alias: st.alias
         };
-        var max = Math.max(1, Math.min(opts.maxPosts || 20, 200));
-        var rounds = Math.max(1, Math.min(opts.scrolls || 15, 80));
-        var seen = {};
-        var posts = [];
-        var skipped = {};
+        var max = Math.max(1, Math.min(opts.maxPosts || 20, 2000));
+        var rounds = Math.max(1, Math.min(opts.rounds || opts.scrolls || 15, 80));
         var known = opts.known || {};
         var older = opts.seen || {};
-        var quiet = 0;
+        var posts = [];
 
-        for (var r = 0; r < rounds && posts.length < max; r++) {
+        function count(k) { st.skipped[k] = (st.skipped[k] || 0) + 1; }
+
+        for (var r = 0; r < rounds && st.total < max && !st.done; r++) {
             var list = topLevelPosts();
-            var before = posts.length;
-            for (var i = 0; i < list.length && posts.length < max; i++) {
+            var had = st.total;
+            for (var i = 0; i < list.length && st.total < max; i++) {
                 var el = list[i];
-                if (el.__llmRead === runId) continue;
+                if (el.__llmRead === id) continue;
+                if (!(el.innerText || '').trim()) continue; // Facebook emptied it while off screen
+                await reveal(el);
                 await expand(el);
                 var res = readPost(el, owner);
-                if (res.skip === 'no link' || res.skip === 'no author') continue; // may load later
-                el.__llmRead = runId;
-                if (res.skip) { skipped[res.skip] = (skipped[res.skip] || 0) + 1; continue; }
-                if (seen[res.post.source_url]) continue;
-                seen[res.post.source_url] = true;
-                if (known[res.post.source_url]) { skipped['already sent'] = (skipped['already sent'] || 0) + 1; continue; }
-                if (older[res.post.source_url]) { skipped['older'] = (skipped['older'] || 0) + 1; continue; }
+                if (res.skip === 'no link' || res.skip === 'no author') { // may load later
+                    if (st.pending.indexOf(el) === -1) st.pending.push(el);
+                    continue;
+                }
+                el.__llmRead = id;
+                var p = st.pending.indexOf(el);
+                if (p !== -1) st.pending.splice(p, 1);
+                if (res.skip) { count(res.skip); continue; }
+                var url = res.post.source_url;
+                if (st.seen[url]) continue;
+                st.seen[url] = true;
+                if (known[url]) { count('already sent'); continue; }
+                if (older[url]) { count('older'); continue; }
                 posts.push(res.post);
+                st.total++;
             }
-            quiet = posts.length === before ? quiet + 1 : 0;
-            if (opts.stopWhenKnown && quiet >= 3 && (skipped['already sent'] || skipped['older'])) break;
-            window.scrollBy(0, Math.round(window.innerHeight * 1.6));
-            await sleep(1400 + Math.random() * 600);
+            // The end of the profile: nothing new on the page for several scrolls.
+            var elements = document.querySelectorAll(POST_SELECTORS.join(',')).length;
+            var height = document.documentElement.scrollHeight;
+            var grew = elements > st.elements || height > st.height || st.total > had;
+            st.elements = Math.max(st.elements, elements);
+            st.height = Math.max(st.height, height);
+            st.quiet = grew ? 0 : st.quiet + 1;
+            if (st.quiet >= 5 && atBottom()) st.done = true;
+            if (opts.stopWhenKnown && st.quiet >= 3 && (st.skipped['already sent'] || st.skipped['older'])) st.done = true;
+            if (st.done) break;
+            window.scrollBy(0, Math.round(window.innerHeight * 0.85));
+            await sleep(1100 + Math.random() * 500);
         }
-        return { posts: posts, skipped: skipped, url: location.href, ownerFound: owner.onOwnProfile };
+        var skipped = Object.assign({}, st.skipped);
+        // Posts still on the page whose address never appeared.
+        var noLink = st.pending.filter(function (el) { return el.isConnected && el.__llmRead !== id; }).length;
+        if (noLink) skipped['no link'] = noLink;
+        if (st.done || st.total >= max) delete runs[token];
+        return { posts: posts, skipped: skipped, total: st.total, done: st.done || st.total >= max, url: location.href, ownerFound: onOwnProfile };
     };
 
     window.__llmSocialProfileKey = profileKey;

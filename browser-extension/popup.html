@@ -37,7 +37,7 @@
 
 <label class="check"><input type="checkbox" id="publishNow"> Publish copied posts right away (otherwise they wait as drafts)</label>
 
-<label for="maxPosts">Most posts per run</label>
+<label for="maxPosts">Most posts per automatic check</label>
 <input type="number" id="maxPosts" min="1" max="200" value="20">
 
 <label for="autoMinutes">Copy new posts automatically</label>
@@ -59,6 +59,10 @@
 <div class="row">
   <button id="importTab">Copy from this tab</button>
   <button id="autoNow" class="secondary">Check for new posts now</button>
+</div>
+<p class="hint">Copy from this tab scrolls to the end of your profile and sends posts as it finds them. Keep the tab open; you can close this window.</p>
+<div class="row">
+  <button id="stop" class="secondary">Stop copying</button>
 </div>
 <div id="msg" class="msg"></div>
 <div id="log"></div>
