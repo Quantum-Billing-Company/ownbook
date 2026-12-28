@@ -125,7 +125,7 @@ class SiteController extends Controller
 
     public function feed(): Response
     {
-        $posts = Post::published()->with('category')->latest('published_at')->limit(30)->get();
+        $posts = Post::published()->with(['category', 'hashtags', 'attachments', 'user'])->latest('published_at')->limit(30)->get();
 
         return response()
             ->view('site.rss', ['posts' => $posts, 'settings' => Setting::all_values()])

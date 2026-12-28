@@ -19,6 +19,18 @@ t('sitemap urlset', str_contains($body, '<urlset xmlns="http://www.sitemaps.org/
 t('home 200', $s, 200);
 t('home has a canonical link', (bool) preg_match('~<link rel="canonical" href="[^"]+">~', $body), true);
 t('home has the feed block', str_contains($body, 'id="feed-posts"') && str_contains($body, 'id="feed-pager"'), true);
+[$s, $body, $type] = $get('/feed');
+t('feed 200', $s, 200);
+t('feed is rss', str_starts_with((string) $type, 'application/rss+xml'), true);
+$xml = @simplexml_load_string($body);
+t('feed is well-formed XML', $xml !== false, true);
+t('feed declares content and media', str_contains($body, 'xmlns:content="http://purl.org/rss/1.0/modules/content/"') && str_contains($body, 'xmlns:media="http://search.yahoo.com/mrss/"'), true);
+t('feed has its language', (bool) preg_match('~<language>[a-z]{2,3}(-[A-Za-z]+)?</language>~', $body), true);
+if ($xml !== false && isset($xml->channel->item[0])) {
+    $content = (string) $xml->channel->item[0]->children('http://purl.org/rss/1.0/modules/content/')->encoded;
+    t('items carry the full post', $content !== '', true);
+    t('no relative addresses in the post', (bool) preg_match('~\s(src|href)="/(?!/)~', $content), false);
+}
 [$s] = $get('/?page=999');
 t('page past the end is 404', $s, 404);
 echo "$ok passed, $bad failed\n";

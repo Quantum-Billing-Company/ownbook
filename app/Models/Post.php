@@ -90,6 +90,57 @@ class Post extends Model
         return \App\Support\Embed::detect($this->link_url);
     }
 
+    /**
+     * The whole post as HTML for feed readers (RSS content:encoded): pictures, the text,
+     * players as links, audio and files. Every address is absolute; no scripts or iframes.
+     */
+    public function feedHtml(): string
+    {
+        $out = '';
+        foreach ($this->images() as $img) {
+            $size = $img->width ? ' width="'.(int) $img->width.'" height="'.(int) $img->height.'"' : '';
+            $out .= '<p><img src="'.e(url($img->url())).'" alt="'.e($img->original_name ?? '').'"'.$size.'></p>';
+        }
+
+        if ($this->body) {
+            if ($this->isHtml()) {
+                // Players become plain links: feed readers don't run embedded players.
+                $html = preg_replace_callback('~<figure data-embed="([^"]*)">(.*?)</figure>~s', function ($m) {
+                    $url = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                    return preg_match('~^https?://~i', $url) ? '<p><a href="'.e($url).'">'.e($url).'</a></p>' : '';
+                }, (string) $this->body);
+            } else {
+                $html = (string) \App\Support\Markdown::render($this->body);
+            }
+            // Addresses on this site that start with / become full addresses.
+            $root = rtrim(url('/'), '/');
+            $html = preg_replace('~\s(src|href)="/(?!/)~i', ' $1="'.$root.'/', $html);
+            $out .= $html;
+        }
+
+        if ($this->link_url) {
+            $title = $this->link_preview['title'] ?? $this->link_url;
+            if (! empty($this->link_preview['image'])) {
+                $out .= '<p><a href="'.e($this->link_url).'"><img src="'.e(url(asset($this->link_preview['image']))).'" alt=""></a></p>';
+            }
+            $out .= '<p>🔗 <a href="'.e($this->link_url).'">'.e($title).'</a></p>';
+        }
+
+        foreach ($this->audios() as $audio) {
+            $out .= '<p>🎙 <a href="'.e(url($audio->url())).'">'.e($audio->original_name ?: 'Audio').'</a></p>';
+        }
+        foreach ($this->files() as $file) {
+            $out .= '<p>📎 <a href="'.e(url($file->url())).'">'.e($file->original_name).'</a> ('.e($file->humanSize()).')</p>';
+        }
+
+        if ($this->hashtags->isNotEmpty()) {
+            $out .= '<p>'.$this->hashtags->map(fn ($t) => '<a href="'.e($t->url()).'">#'.e($t->name).'</a>')->implode(' ').'</p>';
+        }
+
+        return $out;
+    }
+
     public function isHtml(): bool
     {
         return $this->body_format === 'html';

@@ -351,6 +351,17 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2026-12-28 (RSS)
+
+- **RSS** (`/feed`, `site/rss.blade.php`) now carries each whole post in
+  `content:encoded` (CDATA): its pictures, the full text (Markdown or article HTML),
+  players as links, the link card, audio, files and hashtags, all with full addresses
+  (`Post::feedHtml()`). Each item also has a short `description`, `dc:creator`,
+  categories and hashtags as `category`, and for pictures an `enclosure`,
+  `media:thumbnail` and one `media:content` per picture with size and type. The channel
+  has `language`, `atom:link rel="self"`, `lastBuildDate` and the site icon as `image`.
+  `tests/seo.php` checks it is well-formed.
+
 ### 2026-12-28 (drafts)
 
 - **Drafts**: the dashboard lists drafts and posts set to publish later
