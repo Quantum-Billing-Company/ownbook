@@ -12,8 +12,22 @@ function getSettings() {
     return chrome.storage.local.get({
         siteUrl: '', token: '', profileUrl: '', ownerName: '',
         publishNow: false, maxPosts: 20, autoMinutes: 0, onlyNew: true,
-        baselineDone: false, known: [], log: [], running: 0
+        baselineDone: false, known: [], seen: [], log: [], running: 0
     });
+}
+
+// "known" holds only posts the site confirmed (created, or already there).
+// "seen" holds posts that automatic copying found when it was turned on: they are
+// left out of automatic checks, but Copy from this tab still sends them.
+// Before 1.0.3 both went into "known", so a post marked when automatic copying was
+// turned on was skipped as "already sent" though it never reached the site. On the
+// first run after the update, move the old marks to "seen"; the site refuses
+// duplicates, so posts that really were sent are only confirmed again.
+async function migrate() {
+    var s = await chrome.storage.local.get({ storeVersion: 1, known: [], seen: [] });
+    if (s.storeVersion >= 2) return;
+    var seen = Array.from(new Set(s.seen.concat(s.known))).slice(-KNOWN_LIMIT);
+    await chrome.storage.local.set({ storeVersion: 2, known: [], seen: seen });
 }
 
 async function log(line) {
@@ -96,28 +110,41 @@ async function sendPost(settings, post) {
     return res;
 }
 
-async function remember(urls) {
-    var s = await chrome.storage.local.get({ known: [] });
-    var set = new Set(s.known);
+async function remember(urls, key) {
+    key = key || 'known';
+    var d = {}; d[key] = [];
+    var s = await chrome.storage.local.get(d);
+    var set = new Set(s[key]);
     urls.forEach(function (u) { set.add(u); });
-    await chrome.storage.local.set({ known: Array.from(set).slice(-KNOWN_LIMIT) });
+    var out = {}; out[key] = Array.from(set).slice(-KNOWN_LIMIT);
+    await chrome.storage.local.set(out);
 }
 
-async function collectFromTab(tabId, settings, extra) {
-    var known = {};
+async function collectFromTab(tabId, settings, extra, useSeen) {
+    var known = {}, seen = {};
     settings.known.forEach(function (u) { known[u] = true; });
+    if (useSeen) settings.seen.forEach(function (u) { if (!known[u]) seen[u] = true; });
     await chrome.scripting.executeScript({ target: { tabId: tabId }, files: ['content.js'] });
     var results = await chrome.scripting.executeScript({
         target: { tabId: tabId },
         func: function (opts) { return window.__llmSocialCollect(opts); },
-        args: [Object.assign({ ownerKey: ownerKeyOf(settings.profileUrl), ownerName: settings.ownerName, maxPosts: settings.maxPosts, known: known }, extra || {})]
+        args: [Object.assign({ ownerKey: ownerKeyOf(settings.profileUrl), ownerName: settings.ownerName, maxPosts: settings.maxPosts, known: known, seen: seen }, extra || {})]
     });
     return results && results[0] ? results[0].result : null;
 }
 
+var SKIP_WORDS = {
+    'already sent': 'already on your site',
+    'older': 'older than automatic copying (Copy from this tab sends these)',
+    'someone else': 'written by someone else',
+    'shared or with others': 'shares or posts with other people',
+    'ad': 'ads',
+    'empty': 'with nothing to copy'
+};
+
 function skippedText(skipped) {
-    var parts = Object.keys(skipped || {}).map(function (k) { return skipped[k] + ' ' + k; });
-    return parts.length ? ' Skipped: ' + parts.join(', ') + '.' : '';
+    var parts = Object.keys(skipped || {}).map(function (k) { return skipped[k] + ' ' + (SKIP_WORDS[k] || k); });
+    return parts.length ? ' Left out: ' + parts.join(', ') + '.' : '';
 }
 
 async function importFromTab(tabId, options) {
@@ -130,13 +157,16 @@ async function importFromTab(tabId, options) {
     await chrome.storage.local.set({ running: Date.now() });
 
     try {
-        var found = await collectFromTab(tabId, settings, options.collect);
+        await migrate();
+        settings = await getSettings();
+        // Only automatic checks leave out posts marked when automatic copying was turned on.
+        var found = await collectFromTab(tabId, settings, options.collect, !!options.auto);
         if (!found) throw new Error('Could not read this Facebook page.');
 
         if (options.baselineOnly) {
-            await remember(found.posts.map(function (p) { return p.source_url; }));
+            await remember(found.posts.map(function (p) { return p.source_url; }), 'seen');
             await chrome.storage.local.set({ baselineDone: true });
-            await log('Automatic copying is on. ' + found.posts.length + ' existing posts were marked as already seen; only newer posts will be copied.');
+            await log('Automatic copying is on. It will copy posts newer than the ' + found.posts.length + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
             return { sent: 0, found: found.posts.length };
         }
 
@@ -210,7 +240,10 @@ chrome.alarms.onAlarm.addListener(function (alarm) {
     if (alarm.name === ALARM) autoRun();
 });
 
-chrome.runtime.onInstalled.addListener(scheduleAlarm);
+chrome.runtime.onInstalled.addListener(async function () {
+    await migrate();
+    await scheduleAlarm();
+});
 chrome.runtime.onStartup.addListener(function () {
     chrome.storage.local.set({ running: 0 });
     scheduleAlarm();

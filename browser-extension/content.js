@@ -210,6 +210,7 @@
         var posts = [];
         var skipped = {};
         var known = opts.known || {};
+        var older = opts.seen || {};
         var quiet = 0;
 
         for (var r = 0; r < rounds && posts.length < max; r++) {
@@ -226,10 +227,11 @@
                 if (seen[res.post.source_url]) continue;
                 seen[res.post.source_url] = true;
                 if (known[res.post.source_url]) { skipped['already sent'] = (skipped['already sent'] || 0) + 1; continue; }
+                if (older[res.post.source_url]) { skipped['older'] = (skipped['older'] || 0) + 1; continue; }
                 posts.push(res.post);
             }
             quiet = posts.length === before ? quiet + 1 : 0;
-            if (opts.stopWhenKnown && quiet >= 3 && skipped['already sent']) break;
+            if (opts.stopWhenKnown && quiet >= 3 && (skipped['already sent'] || skipped['older'])) break;
             window.scrollBy(0, Math.round(window.innerHeight * 1.6));
             await sleep(1400 + Math.random() * 600);
         }
