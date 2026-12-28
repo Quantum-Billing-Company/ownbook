@@ -1,4 +1,18 @@
 <aside class="side">
+    @if ($sidePinned->isNotEmpty())
+        <div class="card pinned-list">
+            <h3>📌 Pinned</h3>
+            <ul>
+                @foreach ($sidePinned as $pin)
+                    <li dir="auto">
+                        @if ($pin->images()->isNotEmpty())<img src="{{ $pin->images()->first()->url() }}" alt="" loading="lazy">@endif
+                        <div><a href="{{ $pin->url() }}">{{ \Illuminate\Support\Str::limit($pin->title ?: $pin->excerpt(90), 90) }}</a>
+                            <div class="meta">{{ $pin->published_at?->toFormattedDateString() }}</div></div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     <div class="card connect">
         <h3>Visit with your AI assistant</h3>
         <p class="meta">Add this site as a connector in Claude, ChatGPT or another assistant to read, like, comment and share from your chat.</p>

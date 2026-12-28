@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('site_settings')]
-#[Description('Read or change the site settings: title, description, whether comments and likes are on, and comment moderation rules, and whether people can sign up as members. Pass only the settings to change; call with no arguments to read them.')]
+#[Description('Read or change the site settings: title, description, the owner\'s display name, whether comments and likes are on, whether anonymous comments are allowed, comment moderation rules, and whether people can sign up as members. Pass only the settings to change; call with no arguments to read them.')]
 class Settings extends BaseTool
 {
     public function handle(Request $request): Response
@@ -25,6 +25,7 @@ class Settings extends BaseTool
             'moderate_all' => 'nullable|boolean',
             'require_email_for_comments' => 'nullable|boolean',
             'registration_enabled' => 'nullable|boolean',
+            'owner_name' => 'nullable|string|min:2|max:60',
         ]);
 
         $changed = [];
@@ -35,9 +36,16 @@ class Settings extends BaseTool
             }
         }
 
+        if (filled($data['owner_name'] ?? null)) {
+            $owner = \App\Models\User::where('is_owner', true)->orderBy('id')->first();
+            $owner?->forceFill(['name' => trim(preg_replace('/\s+/u', ' ', $data['owner_name']))])->save();
+            $changed[] = 'owner_name';
+        }
+
         return $this->result([
             'ok' => true,
             'changed' => $changed,
+            'owner_name' => \App\Models\User::where('is_owner', true)->orderBy('id')->value('name'),
             'settings' => Setting::publicValues(),
         ]);
     }
@@ -51,8 +59,9 @@ class Settings extends BaseTool
             'likes_enabled' => $schema->boolean()->description('Allow visitors to like.'),
             'moderate_unverified' => $schema->boolean()->description('Hold comments without a confirmed email for approval.'),
             'moderate_all' => $schema->boolean()->description('Hold every visitor comment for approval.'),
-            'require_email_for_comments' => $schema->boolean()->description('Refuse anonymous comments.'),
-            'registration_enabled' => $schema->boolean()->description('Let people sign up as members (email confirmation and two-factor sign-in). Members can comment and like on the website.'),
+            'require_email_for_comments' => $schema->boolean()->description('Refuse anonymous comments: every comment needs an email address, confirmed by a link. false allows anonymous comments, on the website and through assistants.'),
+            'registration_enabled' => $schema->boolean()->description('Let people join with their name and email, confirmed by an email link; they then choose a password and two-factor sign-in. Members can comment and like on the website.'),
+            'owner_name' => $schema->string()->description('The owner\'s display name, shown on posts and comments.'),
         ];
     }
 }

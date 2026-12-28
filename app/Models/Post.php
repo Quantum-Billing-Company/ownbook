@@ -20,7 +20,7 @@ class Post extends Model
 
     protected $fillable = [
         'user_id', 'category_id', 'type', 'title', 'slug', 'body', 'body_format', 'link_url', 'link_preview',
-        'source_url', 'status', 'allow_comments', 'published_at', 'categorized_at',
+        'source_url', 'status', 'allow_comments', 'published_at', 'categorized_at', 'pinned_order',
     ];
 
     protected function casts(): array
@@ -30,6 +30,7 @@ class Post extends Model
             'allow_comments' => 'boolean',
             'published_at' => 'datetime',
             'categorized_at' => 'datetime',
+            'pinned_order' => 'integer',
         ];
     }
 
@@ -193,7 +194,11 @@ class Post extends Model
         $commentIds = $this->comments()->pluck('id');
         Like::where('likeable_type', (new Comment)->getMorphClass())->whereIn('likeable_id', $commentIds)->delete();
         $this->likes()->delete();
+        $wasPinned = $this->isPinned();
         $this->delete();
+        if ($wasPinned) {
+            static::renumberPins(static::pinned()->get());
+        }
     }
 
     /**
@@ -210,6 +215,44 @@ class Post extends Model
         $resolved = \App\Support\FacebookLink::resolve((string) $this->link_url);
         if ($resolved) {
             $this->forceFill(['link_url' => $resolved, 'link_preview' => null])->saveQuietly();
+        }
+    }
+
+    public function isPinned(): bool
+    {
+        return $this->pinned_order !== null;
+    }
+
+    /** Pinned posts in their sidebar order. */
+    public function scopePinned(Builder $query): Builder
+    {
+        return $query->whereNotNull('pinned_order')->orderBy('pinned_order')->orderBy('id');
+    }
+
+    /**
+     * Pin the post to the sidebar at a place in the list (1 is the top; null puts it at
+     * the end), or unpin it. The others move up or down so the places stay 1, 2, 3...
+     */
+    public function pinAt(?int $position): void
+    {
+        $others = static::pinned()->where('id', '!=', $this->id)->get()->values();
+        $position = $position === null ? $others->count() + 1 : max(1, min($position, $others->count() + 1));
+        $others->splice($position - 1, 0, [$this]);
+        static::renumberPins($others);
+    }
+
+    public function unpin(): void
+    {
+        $this->forceFill(['pinned_order' => null])->saveQuietly();
+        static::renumberPins(static::pinned()->get());
+    }
+
+    protected static function renumberPins($posts): void
+    {
+        foreach ($posts->values() as $i => $post) {
+            if ($post->pinned_order !== $i + 1) {
+                $post->forceFill(['pinned_order' => $i + 1])->saveQuietly();
+            }
         }
     }
 
@@ -248,6 +291,7 @@ class Post extends Model
             'embed' => ($e = $this->embed()) ? ['provider' => $e['provider'], 'kind' => $e['kind']] : null,
             'attachments' => $this->relationLoaded('attachments') || $this->exists ? $this->attachments->map->toSummary()->values()->all() : [],
             'source_url' => $this->source_url,
+            'pinned' => $this->pinned_order,
             'category' => $this->category?->name,
             'hashtags' => $this->hashtags->pluck('name')->map(fn ($n) => '#'.$n)->all(),
             'status' => $this->status,

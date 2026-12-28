@@ -11,6 +11,7 @@
             <div><strong>{{ $post->user?->name }}</strong>
                 @if ($post->category) · <a href="{{ $post->category->url() }}" class="chip">{{ $post->category->name }}</a> @endif
                 @if ($post->status !== 'published') <span class="badge verified">{{ $post->status }}</span> @endif
+                @if ($post->isPinned()) <span class="badge pinned">📌 Pinned</span> @endif
             </div>
             <div class="meta"><a href="{{ $post->url() }}" style="color:inherit">{{ $post->published_at?->diffForHumans() ?? 'Not published' }}</a>
                 @if ($post->source_url) · <a href="{{ $post->source_url }}" rel="nofollow noopener" target="_blank" style="color:inherit">from Facebook</a>@endif</div>
@@ -107,7 +108,11 @@
         <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ $post->comments_count }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}</a>
         <span>↗ {{ $post->shares_count }} {{ \Illuminate\Support\Str::plural('share', $post->shares_count) }}</span>
         @if (auth()->user()?->is_owner)
-            <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm('Delete this post with its comments, likes and files? This cannot be undone.')" style="margin-inline-start:auto">
+            <form class="delete-form" method="post" action="{{ route('post.pin', $post) }}" style="margin-inline-start:auto">
+                @csrf
+                <button type="submit" class="linkbtn" name="action" value="{{ $post->isPinned() ? 'unpin' : 'pin' }}">{{ $post->isPinned() ? 'Unpin' : 'Pin to sidebar' }}</button>
+            </form>
+            <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm('Delete this post with its comments, likes and files? This cannot be undone.')">
                 @csrf @method('DELETE')
                 <button type="submit" class="link-danger">Delete post</button>
             </form>

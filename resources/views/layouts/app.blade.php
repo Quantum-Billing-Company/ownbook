@@ -26,6 +26,21 @@
         .layout { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 1fr 300px; gap:20px; }
         .layout.single { grid-template-columns: 1fr; max-width:760px; }
         @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+        /* Wider on big screens */
+        @media (min-width: 1400px) { header.top .inner, .layout { max-width:1320px; } .layout { grid-template-columns: 1fr 340px; gap:24px; } .layout.single { max-width:860px; } }
+        @media (min-width: 1800px) { header.top .inner, .layout { max-width:1560px; } .layout { grid-template-columns: 1fr 380px; } .layout.single { max-width:960px; } }
+        .pinned-list ul { list-style:none; margin:0; padding:0; }
+        .pinned-list li { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-bottom:1px solid var(--line); }
+        .pinned-list li:last-child { border-bottom:0; }
+        .pinned-list img { width:48px; height:48px; object-fit:cover; border-radius:6px; flex-shrink:0; }
+        .badge.pinned { background:#fff4e5; color:var(--amber); }
+        .pin-row { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+        .pin-row a { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .pin-row form { display:flex; gap:6px; margin:0; }
+        .pin-n { color:var(--muted); width:1.2em; }
+        h4.set-group { margin:14px 0 2px; font-size:.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+        .guest-comment .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        @media (max-width: 600px) { .guest-comment .row2 { grid-template-columns:1fr; } }
         .card { background:var(--card); border-radius:10px; box-shadow:0 1px 2px rgba(0,0,0,.12); padding:16px; margin-bottom:16px; }
         .post-head { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
         .avatar { width:40px; height:40px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }

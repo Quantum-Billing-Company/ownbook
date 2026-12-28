@@ -22,7 +22,23 @@
                         <p><button class="btn" type="submit">Comment</button></p>
                     </form>
                 @else
-                    <p class="meta" style="margin-top:16px">To comment, ask your AI assistant: “Comment on post {{ $post->id }} at {{ url('/mcp') }}”@if ($siteSettings['registration_enabled']), or <a href="{{ route('register') }}">join</a> and <a href="{{ route('login') }}">sign in</a> to comment here.@else.@endif</p>
+                    @php($needEmail = $siteSettings['require_email_for_comments'])
+                    <form method="post" action="{{ route('post.guest-comment', $post) }}" style="margin-top:16px" class="guest-comment">
+                        @csrf
+                        <textarea name="body" rows="3" required maxlength="5000" placeholder="Write a comment…" dir="auto">{{ old('body') }}</textarea>
+                        <div class="row2">
+                            <div><label for="gc-name">Your name <span class="meta">{{ $needEmail ? '' : '(optional)' }}</span></label>
+                                <input type="text" id="gc-name" name="name" value="{{ old('name') }}" maxlength="60" autocomplete="name" dir="auto" placeholder="{{ $needEmail ? '' : 'Anonymous' }}"></div>
+                            <div><label for="gc-email">Email <span class="meta">{{ $needEmail ? '(we send a link to confirm it)' : '(optional, not shown)' }}</span></label>
+                                <input type="email" id="gc-email" name="email" value="{{ old('email') }}" maxlength="191" autocomplete="email" @required($needEmail)></div>
+                        </div>
+                        {{-- Spam trap: people never see or fill it. Its name matches nothing browsers autofill. --}}
+                        <div style="position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><input type="text" name="ob_trap_c4" value="" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore></div>
+                        <p><button class="btn" type="submit">Comment</button></p>
+                        <p class="meta">@if ($needEmail)Your comment appears once you open the link we email you.@elseif ($siteSettings['moderate_unverified'] || $siteSettings['moderate_all'])Comments without a confirmed email wait for the owner's approval.@endif
+                            @if ($siteSettings['registration_enabled']) Have an account? <a href="{{ route('login') }}">Sign in</a>, or <a href="{{ route('register') }}">join</a>.@endif
+                            Your AI assistant can comment too: “Comment on post {{ $post->id }} at {{ url('/mcp') }}”.</p>
+                    </form>
                 @endauth
             @else
                 <p class="meta" style="margin-top:16px">Comments are closed.</p>

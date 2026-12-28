@@ -6,6 +6,7 @@ use App\Http\Controllers\ComposerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\GuestCommentController;
 use App\Http\Controllers\MemberActionController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SiteController;
@@ -32,6 +33,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/two-factor/setup', [AuthController::class, 'showSetup'])->name('two-factor.setup');
     Route::post('/two-factor/setup', [AuthController::class, 'setup'])->middleware('throttle:login');
 
+    Route::post('/posts/{post}/guest-comments', [GuestCommentController::class, 'store'])->name('post.guest-comment')->middleware('throttle:10,10');
+
     Route::get('/register', [RegisterController::class, 'show'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register');
     Route::get('/register/finish/{user}', [RegisterController::class, 'showFinish'])->name('register.finish')->middleware('signed');
@@ -42,6 +45,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::post('/account/name', [AccountController::class, 'updateName'])->name('account.name')->middleware('throttle:20,1');
     Route::get('/account/recovery-codes', [AccountController::class, 'recovery'])->name('account.recovery');
     Route::post('/account/recovery-codes', [AccountController::class, 'newRecoveryCodes'])->name('account.recovery.new')->middleware('throttle:login');
     Route::post('/posts/{post}/comments', [MemberActionController::class, 'comment'])->name('post.comment')->middleware('throttle:20,10');
@@ -61,6 +65,7 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
 
     Route::post('/dashboard/posts', [ComposerController::class, 'store'])->name('composer.store');
     Route::delete('/dashboard/posts/{post}', [DashboardController::class, 'deletePost'])->name('post.delete');
+    Route::post('/dashboard/posts/{post}/pin', [DashboardController::class, 'pin'])->name('post.pin');
     Route::delete('/dashboard/attachments/{attachment}', [DashboardController::class, 'deleteAttachment'])->name('attachment.delete');
     Route::delete('/dashboard/pages/{page}', [DashboardController::class, 'deletePage'])->name('page.delete');
     Route::get('/dashboard/preview', [ComposerController::class, 'preview'])->name('composer.preview')->middleware('throttle:60,1');

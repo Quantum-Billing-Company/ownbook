@@ -103,6 +103,22 @@
             <table>@foreach ($stats as $label => $value)<tr><td>{{ $label }}</td><td><strong>{{ $value }}</strong></td></tr>@endforeach</table>
         </div>
         <div class="card">
+            <h3>Pinned posts</h3>
+            @forelse ($pinned as $p)
+                <div class="pin-row">
+                    <span class="pin-n">{{ $p->pinned_order }}</span>
+                    <a href="{{ $p->url() }}" dir="auto">{{ \Illuminate\Support\Str::limit($p->title ?: $p->excerpt(60), 50) }}</a>
+                    <form method="post" action="{{ route('post.pin', $p) }}">@csrf
+                        @unless ($loop->first)<button class="linkbtn" name="action" value="up" title="Move up">↑</button>@endunless
+                        @unless ($loop->last)<button class="linkbtn" name="action" value="down" title="Move down">↓</button>@endunless
+                        <button class="linkbtn" name="action" value="unpin" title="Unpin">Unpin</button>
+                    </form>
+                </div>
+            @empty
+                <p class="meta">None yet. Use Pin under a post to show it at the top of the sidebar.</p>
+            @endforelse
+        </div>
+        <div class="card">
             <h3>Settings</h3>
             <form method="post" action="{{ route('dashboard.settings') }}">
                 @csrf
@@ -110,19 +126,22 @@
                 <input type="text" name="site_title" value="{{ $settings['site_title'] }}" required>
                 <label>Description</label>
                 <textarea name="site_description" rows="3">{{ $settings['site_description'] }}</textarea>
+                <h4 class="set-group">Comments</h4>
                 <label class="check"><input type="checkbox" name="comments_enabled" value="1" @checked($settings['comments_enabled'])> Allow comments</label>
+                <label class="check"><input type="checkbox" name="allow_anonymous_comments" value="1" @checked(! $settings['require_email_for_comments'])> Allow anonymous comments (no account or email needed)</label>
+                <label class="check"><input type="checkbox" name="moderate_unverified" value="1" @checked($settings['moderate_unverified'])> Hold comments without a confirmed email for my approval</label>
+                <label class="check"><input type="checkbox" name="moderate_all" value="1" @checked($settings['moderate_all'])> Hold every comment for my approval</label>
+                <h4 class="set-group">People</h4>
+                <label class="check"><input type="checkbox" name="registration_enabled" value="1" @checked($settings['registration_enabled'])> Let people join with their name and email (they confirm by an email link)</label>
                 <label class="check"><input type="checkbox" name="likes_enabled" value="1" @checked($settings['likes_enabled'])> Allow likes</label>
-                <label class="check"><input type="checkbox" name="moderate_unverified" value="1" @checked($settings['moderate_unverified'])> Hold comments without a confirmed email</label>
-                <label class="check"><input type="checkbox" name="moderate_all" value="1" @checked($settings['moderate_all'])> Hold every comment for approval</label>
-                <label class="check"><input type="checkbox" name="require_email_for_comments" value="1" @checked($settings['require_email_for_comments'])> Require an email to comment</label>
-                <label class="check"><input type="checkbox" name="registration_enabled" value="1" @checked($settings['registration_enabled'])> Let people join as members</label>
                 <p><button class="btn" type="submit">Save</button></p>
             </form>
         </div>
         <div class="card">
             <h3>Your account</h3>
             <p class="meta">Two-factor sign-in: {{ auth()->user()->hasTwoFactor() ? 'on' : 'off' }} · {{ count(auth()->user()->two_factor_recovery_codes ?? []) }} recovery codes left</p>
-            <p><a class="btn small secondary" href="{{ route('account') }}">Account and recovery codes</a></p>
+            <p class="meta">Your name: <strong>{{ auth()->user()->name }}</strong></p>
+            <p><a class="btn small secondary" href="{{ route('account') }}">Change name, recovery codes</a></p>
         </div>
         <div class="card">
             <h3>Ownbook {{ config('app.version') }}</h3>

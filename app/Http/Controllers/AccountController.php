@@ -16,6 +16,24 @@ class AccountController extends Controller
         return view('account.show', ['user' => $request->user()]);
     }
 
+    public function updateName(Request $request, \App\Support\SocialService $social): RedirectResponse
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', (string) $request->validate(['name' => 'required|string|min:2|max:60'])['name']));
+        $user = $request->user();
+
+        if (mb_strlen($name) < 2) {
+            throw ValidationException::withMessages(['name' => 'Please give a name of at least 2 letters.']);
+        }
+        if (! $user->is_owner && $social->nameIsReserved($name, $user->visitor)) {
+            throw ValidationException::withMessages(['name' => "The name \"{$name}\" is already taken on this site. Please choose another."]);
+        }
+
+        $user->forceFill(['name' => $name])->save();
+        $user->visitor?->forceFill(['display_name' => $name])->save();
+
+        return back()->with('status', 'Your name is now '.$name.'.');
+    }
+
     public function recovery(Request $request): View|RedirectResponse
     {
         $codes = $request->session()->get('recovery_codes');

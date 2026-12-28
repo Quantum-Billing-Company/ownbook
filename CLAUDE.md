@@ -41,8 +41,14 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - Facebook share links (`/share/p/`, `fb.watch`...) must be resolved with
   `App\Support\FacebookLink` before they reach `Embed`; `Embed::detect` returns null for
   them on purpose. Add a case to `tests/facebook-links.php` when changing link handling.
-- The join form's spam trap is `ob_trap_x7`. Don't rename it to anything browsers
-  autofill (website, url, company, phone...) and don't show an error when it is filled.
+- Visitor comments from the website and from AI assistants both go through
+  `SocialService::addVisitorComment` (`web => true` for the site's own form). Keep one
+  path so moderation and email confirmation stay the same.
+- Pinned posts use `posts.pinned_order` (1 is the top). Change it only through
+  `Post::pinAt()` / `unpin()`, which keep the numbers 1, 2, 3...
+- The spam traps are `ob_trap_x7` (join form) and `ob_trap_c4` (comment form). Don't
+  rename them to anything browsers autofill (website, url, company, phone...) and don't
+  show an error when one is filled.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
   likes on the post and its comments.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the

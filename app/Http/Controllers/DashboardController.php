@@ -49,6 +49,7 @@ class DashboardController extends Controller
                 'Comments waiting' => Comment::where('status', Comment::PENDING)->count(),
             ],
             'apps' => $apps,
+            'pinned' => Post::pinned()->get(),
         ]);
     }
 
@@ -65,6 +66,8 @@ class DashboardController extends Controller
         foreach (Setting::EDITABLE_FLAGS as $flag) {
             Setting::put($flag, $request->boolean($flag));
         }
+        // Shown as "Allow anonymous comments", the opposite of the stored setting.
+        Setting::put('require_email_for_comments', ! $request->boolean('allow_anonymous_comments'));
 
         return back()->with('status', 'Settings saved.');
     }
@@ -93,6 +96,24 @@ class DashboardController extends Controller
         $post->deleteWithEverything();
 
         return redirect()->route('home')->with('status', 'Post deleted.');
+    }
+
+    public function pin(Request $request, Post $post): RedirectResponse
+    {
+        $action = $request->validate(['action' => 'required|in:pin,unpin,up,down'])['action'];
+
+        match ($action) {
+            'pin' => $post->pinAt(null),
+            'unpin' => $post->unpin(),
+            'up' => $post->pinAt(max(1, (int) $post->pinned_order - 1)),
+            'down' => $post->pinAt((int) $post->pinned_order + 1),
+        };
+
+        return back()->with('status', match ($action) {
+            'pin' => 'Pinned to the sidebar.',
+            'unpin' => 'Unpinned.',
+            default => 'Pinned posts reordered.',
+        });
     }
 
     public function deleteAttachment(Attachment $attachment, PostWriter $writer): RedirectResponse

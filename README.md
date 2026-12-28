@@ -188,6 +188,10 @@ You can see and remove connected apps in the dashboard.
   the dashboard's moderation list. Each one asks you to confirm first. Your AI can do
   the same with `delete_post`, `delete_page`, `update_post` (`remove_attachment_ids`)
   and `moderate_comment` (`delete`).
+- Pin posts to the top of the sidebar with **Pin to sidebar** under a post. Reorder or
+  unpin them in the dashboard's **Pinned posts** box, or ask your AI (`pin_post`).
+- Change your name on the Account page (it shows on your posts and comments), or ask
+  your AI (`site_settings` with `owner_name`). Members change theirs there too.
 
 ## Two-factor sign-in and members
 
@@ -195,7 +199,13 @@ Every account signs in with a password and a 6-digit code from an authenticator 
 The first sign-in shows a QR code to scan, then 8 recovery codes. Each one signs you in
 once if you lose your phone. New codes are on the Account page.
 
-People can join at `https://your-site/register` with their email. They choose a
+Visitors can comment under a post without an account. With **Allow anonymous
+comments** on (the dashboard's Settings), the name and email are optional; with it off,
+an email is needed and the comment appears once they open the link sent to it.
+**Hold comments without a confirmed email** keeps anonymous comments for your approval.
+
+People can join at `https://your-site/register` with their name and email (the setting
+**Let people join with their name and email**). They choose a
 password, set up two-factor sign-in, and can then comment and like on the website.
 Members can delete their own comments.
 Switch joining off in the dashboard settings, and block, unblock or remove members
@@ -330,6 +340,28 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (evening)
+
+- **Name**: the owner and members change their own name on the Account page
+  (`POST /account/name`); members can't take a reserved name. The owner's AI can set it
+  with `site_settings` `owner_name`.
+- **Anonymous comments**: signed-out visitors get a comment form under each post
+  (`GuestCommentController`, `POST /posts/{post}/guest-comments`, spam trap
+  `ob_trap_c4`, 10 per 10 minutes). It goes through `SocialService::addVisitorComment`
+  with `web => true`, so the same rules apply as for visitors' AI assistants. The
+  dashboard shows **Allow anonymous comments**, stored as the opposite of
+  `require_email_for_comments`.
+- **Joining**: the setting reads "Let people join with their name and email (they
+  confirm by an email link)"; the flow itself was already there and was checked end to
+  end.
+- **Pinned posts**: `posts.pinned_order` (migration `2026_12_28_000200`, tested on SQLite
+  and MariaDB), `Post::pinAt()`, `unpin()`, `scopePinned()`; a Pinned card at the top of
+  the sidebar; Pin/Unpin under posts and up, down and unpin in the dashboard
+  (`POST /dashboard/posts/{post}/pin`); MCP tool `pin_post`. `tests/pinned-posts.php`
+  checks the ordering.
+- **Wider on big screens**: the page is 1320px wide from 1400px screens and 1560px from
+  1800px screens (it was 1100px), with a wider sidebar. Phones are unchanged.
 
 ### 2026-12-28 (later)
 

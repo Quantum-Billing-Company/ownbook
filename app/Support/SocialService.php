@@ -87,6 +87,8 @@ class SocialService
         $email = isset($input['email']) && $input['email'] !== '' ? Str::lower(trim((string) $input['email'])) : null;
         $phone = isset($input['phone']) && $input['phone'] !== '' ? trim((string) $input['phone']) : null;
         $key = $input['visitor_key'] ?? null;
+        // Comments from the website's own form (signed out) get messages for the person, not an assistant.
+        $web = ! empty($input['web']);
 
         $visitor = null;
         $status = null;
@@ -108,13 +110,17 @@ class SocialService
                 : 'Your comment was received and is waiting for the site owner to approve it.';
         } else {
             if ($settings['require_email_for_comments'] && ! $email) {
-                return $this->fail('This site asks for an email address with every comment. Ask the user for their email and try again.');
+                return $this->fail($web
+                    ? 'This site asks for an email address with every comment. Please add yours; we send a link to confirm it.'
+                    : 'This site asks for an email address with every comment. Ask the user for their email and try again.');
             }
 
             $name = $name !== '' ? Str::limit($name, 60, '') : 'Anonymous';
 
             if ($name !== 'Anonymous' && $this->nameIsReserved($name, $email ? Visitor::where('email', $email)->first() : null)) {
-                return $this->fail("The name \"{$name}\" is reserved on this site. If it belongs to the user, pass their visitor_key; otherwise use a different name.");
+                return $this->fail($web
+                    ? "The name \"{$name}\" is reserved on this site. Please choose another name, or sign in if it is yours."
+                    : "The name \"{$name}\" is reserved on this site. If it belongs to the user, pass their visitor_key; otherwise use a different name.");
             }
 
             if ($email) {
@@ -151,14 +157,16 @@ class SocialService
             'body' => $body,
             'status' => $status,
             'ip_hash' => $ipHash,
-            'client_name' => ($input['member'] ?? null) ? 'website' : Client::name(),
+            'client_name' => (($input['member'] ?? null) || $web) ? 'website' : Client::name(),
         ]);
 
         if ($sendVerification) {
             $sent = $this->sendVerification($visitor, $comment, $name);
-            $message = $sent['ok']
+            $message = $sent['ok'] && $web
+                ? "We emailed a link to {$visitor->email}. Your comment appears once you open it, and the name \"{$name}\" is kept for you."
+                : ($sent['ok']
                 ? "We emailed a confirmation link to {$visitor->email}. The comment appears once the user clicks it. Clicking also reserves the name \"{$name}\" for them and shows a visitor key they can give you, so later comments publish straight away."
-                : 'The comment was saved, but the confirmation email could not be sent: '.$sent['message'].' The site owner can still approve it.';
+                : 'The comment was saved, but the confirmation email could not be sent: '.$sent['message'].' The site owner can still approve it.');
             if (! $sent['ok']) {
                 $comment->forceFill(['status' => Comment::PENDING])->save();
             }
