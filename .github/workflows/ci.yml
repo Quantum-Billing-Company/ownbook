@@ -113,3 +113,52 @@ jobs:
       - name: Check that AI apps can find the owner sign-in (OAuth)
         continue-on-error: true
         run: scripts/check-oauth.sh https://faceprintlab.com
+
+  # The project website (docs/) with direct downloads: the ready-to-install zip and the
+  # Chrome extension, built from the same main commit that goes live above. Visitors get
+  # https://quantum-billing-company.github.io/ownbook/download/ownbook.zip without going
+  # through the releases page. GitHub Pages must be set to "GitHub Actions".
+  website:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, zip, gd, curl, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      - name: Build the zips and the site
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)-${GITHUB_RUN_NUMBER}"
+          OWNBOOK_VERSION="$version" scripts/build-release.sh
+          mkdir -p _site
+          cp -r docs/. _site/
+          rm -rf _site/guide/src
+          mkdir -p _site/download
+          cp "dist/ownbook-$version.zip" _site/download/ownbook.zip
+          (cd _site/download && sha256sum ownbook.zip > ownbook.zip.sha256)
+          cp "dist/ownbook-extension-$version.zip" _site/download/ownbook-extension.zip
+          printf '{"version":"%s","commit":"%s","built":"%s"}\n' "$version" "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/download/latest.json
+          ls -la _site/download
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

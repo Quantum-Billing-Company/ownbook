@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ownbook guide: own your social media</title>
+  <title>Start here: the easy Ownbook guide</title>
   <meta name="description" content="The complete Ownbook guide in English and Arabic, as a web page and a PDF.">
   <link rel="stylesheet" href="../style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
@@ -14,29 +14,74 @@
     <a class="brand" href="../index.html"><span class="logo">O</span>Ownbook</a>
     <nav>
       <a href="../install.html">Install</a>
-      <a href="../updating.html">Updating</a>
-      <a href="../connect.html">Connect your AI</a>
       <a href="./" aria-current="page">Guide</a>
-      <a href="../shared-hosting.html">Shared hosting</a>
-      <a href="../hostgator.html">HostGator</a>
-      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+      <a href="../connect.html">Connect your AI</a>
+      <a href="../index.html#get">Apps</a>
+      <a class="nav-btn" href="../download/ownbook.zip">Download</a>
     </nav>
   </div>
 </header>
 <main class="page">
   <div class="wrap narrow">
-    <h1>Own your social media</h1>
-    <p class="lead">The complete guide to Ownbook: install your own site, copy your Facebook posts to it, let Claude post and sort your posts every day, and follow sites in the Ownbook Reader app.</p>
-    <h2>English</h2>
-    <p><a href="ownbook-guide-en.html">Read the guide</a> · <a href="ownbook-guide-en.pdf">Download the PDF</a></p>
-    <h2 dir="rtl" lang="ar">العربية</h2>
-    <p dir="rtl" lang="ar"><a href="ownbook-guide-ar.html">اقرأ الدليل</a> · <a href="ownbook-guide-ar.pdf">نزّل ملف PDF</a></p>
+    <h1>Start here</h1>
+    <p class="lead">Your own social site in four steps. No programming and no terminal. Plan for about fifteen minutes.</p>
+
+    <ol class="steps easy">
+      <li>
+        <h3>Get hosting and a database</h3>
+        <p>Any ordinary web hosting with PHP 8.5 and MySQL works, the same kind that runs WordPress. In your hosting panel (cPanel or similar), make an empty MySQL database and a user for it. Write down the database name, the user and the password.</p>
+        <p class="small">On HostGator? Follow <a href="../hostgator.html">the HostGator page</a>.</p>
+      </li>
+      <li>
+        <h3>Download Ownbook and upload it</h3>
+        <p><a class="btn btn-primary" href="../download/ownbook.zip">Download ownbook.zip</a></p>
+        <p>In your hosting's File Manager, upload the zip to your domain's folder and choose Extract. Point your domain at the <code>ownbook/public</code> folder, or move everything inside <code>ownbook</code> into the domain's folder.</p>
+      </li>
+      <li>
+        <h3>Open your domain and press Install</h3>
+        <p>The installer opens by itself. Type your site's name, the database details from step 1 and your own name, email and password, then press <b>Install</b>. At your first sign-in, scan the QR code with an authenticator app on your phone (Google Authenticator, for example).</p>
+      </li>
+      <li>
+        <h3>Connect your AI</h3>
+        <p>In Claude, open Settings, Connectors, add a custom connector with your site's address followed by <code>/mcp/owner</code>, and sign in once. Now just ask: "Post this photo on my site." <a href="../connect.html">More about connecting</a>.</p>
+      </li>
+    </ol>
+
+    <h2>Add the extras when you want them</h2>
+    <ul class="ticks">
+      <li><b>Bring your Facebook posts:</b> <a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">add the Chrome extension</a>, make a key in your dashboard and press Copy.</li>
+      <li><b>Let people follow you on their phone:</b> they install <a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">Ownbook Reader from Google Play</a> and scan the QR code on your site.</li>
+      <li><b>Updates:</b> download <code>ownbook.zip</code> again and give it to Dashboard, Updates. Your posts are never touched.</li>
+    </ul>
+
+    <h2>The full guide</h2>
+    <p>Every step with pictures, Facebook import, daily posting with Claude, the Reader app and answers to common problems.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="ownbook-guide-en.html">Read the full guide</a>
+      <a class="btn btn-ghost" href="ownbook-guide-en.pdf">Download the PDF</a>
+    </div>
+
+    <div dir="rtl" lang="ar" class="ar-block">
+      <h2>ابدأ من هنا</h2>
+      <p class="lead">موقعك الاجتماعي الخاص في أربع خطوات، دون برمجة. نحو ربع ساعة.</p>
+      <ol class="steps easy">
+        <li><h3>استضافة وقاعدة بيانات</h3><p>أي استضافة عادية فيها PHP 8.5 وMySQL. من لوحة الاستضافة أنشئ قاعدة بيانات فارغة ومستخدمًا لها، واكتب الاسم وكلمة المرور.</p></li>
+        <li><h3>نزّل أونبوك وارفعه</h3><p><a class="btn btn-primary" href="../download/ownbook.zip">تنزيل ownbook.zip</a></p><p>ارفع الملف بمدير الملفات إلى مجلد نطاقك ثم فك ضغطه.</p></li>
+        <li><h3>افتح نطاقك واضغط تثبيت</h3><p>يفتح المثبّت وحده: اكتب اسم الموقع وبيانات قاعدة البيانات وحسابك، ثم اضغط «تثبيت». عند أول دخول امسح رمز QR بتطبيق المصادقة في هاتفك.</p></li>
+        <li><h3>اربط مساعدك الذكي</h3><p>في Claude افتح الإعدادات ثم الموصلات، وأضف عنوان موقعك متبوعًا بـ <code>/mcp/owner</code> وسجّل الدخول مرة واحدة.</p></li>
+      </ol>
+      <p>إضافات: <a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">إضافة كروم لنسخ منشورات فيسبوك</a> · <a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">تطبيق قارئ أونبوك على Google Play</a></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="ownbook-guide-ar.html">اقرأ الدليل الكامل</a>
+        <a class="btn btn-ghost" href="ownbook-guide-ar.pdf">نزّل ملف PDF</a>
+      </div>
+    </div>
   </div>
 </main>
 <footer>
   <div class="wrap">
-    <span>Ownbook is open source under the MIT license.</span>
-    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+    <span>Ownbook is free and open source under the MIT license.</span>
+    <span><a href="../download/ownbook.zip">Download</a> · <a href="../updating.html">Updating</a> · <a href="../shared-hosting.html">Shared hosting</a> · <a href="../hostgator.html">HostGator</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
   </div>
 </footer>
 </body>

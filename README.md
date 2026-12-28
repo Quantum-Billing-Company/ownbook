@@ -55,9 +55,8 @@ No terminal, SSH, Composer, Node or cron job is needed on the host.
 ## Install
 
 1. In your hosting panel, create an empty MySQL database and a user for it.
-2. Download `ownbook-<version>.zip` from the
-   [releases page](https://github.com/Quantum-Billing-Company/ownbook/releases),
-   upload it to your hosting and extract it. You get a folder named `ownbook`.
+2. Download [ownbook.zip](https://quantum-billing-company.github.io/ownbook/download/ownbook.zip)
+   (a direct link to the latest build of `main`, ready to install), upload it to your hosting and extract it. You get a folder named `ownbook`.
    - Best: point your domain or subdomain at `ownbook/public`.
    - If you can't change where it points, move everything inside `ownbook` into the
      domain's folder (for example `public_html`), including the hidden `.htaccess`
@@ -275,8 +274,9 @@ To use another address, set `OWNBOOK_READER_PLAY_URL` in `.env`. Code:
 - Paste a Facebook post into the box on the dashboard: its text, line breaks, emoji
   and pictures are copied. (Facebook draws emoji as small pictures; Ownbook turns them
   back into emoji characters.)
-- The Chrome extension (`ownbook-extension-<version>.zip` on the releases page, or the
-  `browser-extension` folder here) copies the posts you wrote yourself from your
+- The Chrome extension ([Chrome Web Store](https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde),
+  [ownbook-extension.zip](https://quantum-billing-company.github.io/ownbook/download/ownbook-extension.zip),
+  or the `browser-extension` folder here) copies the posts you wrote yourself from your
   Facebook profile, and can check for new ones every so often while Chrome is open.
   1. In the dashboard, under Facebook browser extension, press Make a key and copy it.
   2. Open `chrome://extensions`, turn on Developer mode, press Load unpacked and
@@ -415,6 +415,20 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (website and direct downloads)
+
+- **Direct downloads.** The `website` job in CI builds the ready-to-install zip and the
+  Chrome extension from every push to `main` and publishes them with the website:
+  `download/ownbook.zip` (+ `.sha256`), `download/ownbook-extension.zip` and
+  `download/latest.json`. GitHub Pages now deploys from GitHub Actions, not from `/docs`.
+  Every "Download" link on the website, in the guide and here points there.
+- **Website.** "Everything in Ownbook" on the home page: the website, the Chrome
+  extension (Web Store), the Android app Ownbook Reader (Google Play) and the AI
+  connection. Shorter menu with a Download button; the other pages are in the footer.
+- **Easy guide.** `guide/` is now a four-step "Start here" page in English and Arabic,
+  with the full guide and PDFs below it. The full guide starts with a short version
+  box, and its PDFs are rebuilt.
 
 ### 2026-12-28 (guide)
 

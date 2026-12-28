@@ -126,6 +126,18 @@ nav.toc li { margin: 4px 0; break-inside: avoid; }
   </ol>
 </nav>
 
+<div class="box ok quick">
+<h3>باختصار</h3>
+<ol>
+  <li><b>استضافة وقاعدة بيانات.</b> أي استضافة فيها PHP 8.5 وMySQL. أنشئ قاعدة بيانات فارغة من لوحتها.</li>
+  <li><b>نزّل وارفع.</b> <a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">نزّل ownbook.zip</a>، وارفعه بمدير الملفات ثم فك ضغطه.</li>
+  <li><b>ثبّت.</b> افتح نطاقك، واملأ النموذج، واضغط «تثبيت».</li>
+  <li><b>اربط Claude.</b> أضف <code>https://your-site.com/mcp/owner</code> موصلًا مخصصًا وسجّل الدخول.</li>
+</ol>
+<p>هذا كل شيء. الفصول التالية تشرح كل خطوة بالصور، وكل ما يمكنك فعله بعد ذلك.</p>
+</div>
+
+
 <h2 id="why"><span class="num">1</span>لماذا تمتلك منصتك</h2>
 <p>على المنصات الكبيرة، تعيش منشوراتك على حاسوب شخص آخر. المنصة هي التي تقرر من يرى منشوراتك، وكم شخصًا يراها، وهل تبقى أصلًا. تغيير في قواعدها، أو بلاغ خاطئ، أو تعديل صامت في طريقة عرض المنشورات، قد يقطع وصولك بين ليلة وضحاها، دون أن تجد من يسمع اعتراضك.</p>
 <p>أونبوك يقلب هذه المعادلة. تدير موقعك الاجتماعي الخاص، على استضافة تدفع ثمنها، وعلى عنوان تملكه. شكله وطريقة استخدامه مثل الملف الشخصي على الشبكات الاجتماعية: منشورات وصور وفيديو ومقالات وتعليقات وتفاعلات. الفرق هو من يملك القرار:</p>
@@ -148,7 +160,7 @@ nav.toc li { margin: 4px 0; break-inside: avoid; }
 </div>
 <table>
   <tr><th>الجزء</th><th>من أين تحصل عليه</th><th>التكلفة</th></tr>
-  <tr><td>أونبوك (الموقع)</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/releases">صفحة الإصدارات على GitHub</a></td><td>مجاني. تدفع فقط ثمن الاستضافة والنطاق.</td></tr>
+  <tr><td>أونبوك (الموقع)</td><td><a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">تنزيل ownbook.zip</a> (رابط مباشر، دائمًا أحدث إصدار)</td><td>مجاني. تدفع فقط ثمن الاستضافة والنطاق.</td></tr>
   <tr><td>إضافة كروم «Copy my Facebook posts to my site»</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">سوق Chrome الإلكتروني</a></td><td>مجانية</td></tr>
   <tr><td>Claude</td><td><a href="https://claude.ai">claude.ai</a> أو تطبيقات Claude</td><td>الموصّلات المخصصة والمهام المجدولة حسب اشتراكك في Claude</td></tr>
   <tr><td>قارئ أونبوك (أندرويد)</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">Google Play</a></td><td>مجاني</td></tr>
@@ -169,7 +181,7 @@ nav.toc li { margin: 4px 0; break-inside: avoid; }
 <h3>الخطوات</h3>
 <ol class="steps">
   <li><b>أنشئ قاعدة بيانات.</b> من لوحة تحكم الاستضافة (cPanel أو Plesk أو DirectAdmin أو غيرها)، أنشئ قاعدة بيانات MySQL فارغة ومستخدمًا له كل الصلاحيات عليها. احتفظ باسم القاعدة واسم المستخدم وكلمة المرور.</li>
-  <li><b>نزّل أونبوك.</b> حمّل أحدث ملف <code>ownbook-&lt;version&gt;.zip</code> من <a href="https://github.com/Quantum-Billing-Company/ownbook/releases">صفحة الإصدارات</a>.</li>
+  <li><b>نزّل أونبوك.</b> <a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">نزّل <code>ownbook.zip</code></a>. الرابط يعطيك دائمًا أحدث إصدار جاهز للتثبيت.</li>
   <li><b>ارفعه وفك ضغطه.</b> استخدم مدير الملفات أو FTP. ستحصل على مجلد اسمه <code>ownbook</code>.
     <ul>
       <li>الأفضل: اجعل نطاقك أو نطاقك الفرعي يشير إلى <code>ownbook/public</code>.</li>
@@ -377,7 +389,7 @@ nav.toc li { margin: 4px 0; break-inside: avoid; }
 <h2 id="links"><span class="num">11</span>مرجع سريع</h2>
 <table>
   <tr><th>ماذا</th><th>العنوان</th></tr>
-  <tr><td>تنزيل أونبوك</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/releases">github.com/Quantum-Billing-Company/ownbook/releases</a></td></tr>
+  <tr><td>تنزيل أونبوك</td><td><a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">quantum-billing-company.github.io/ownbook/download/ownbook.zip</a></td></tr>
   <tr><td>موقع المشروع</td><td><a href="https://quantum-billing-company.github.io/ownbook/">quantum-billing-company.github.io/ownbook</a></td></tr>
   <tr><td>إضافة كروم</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a></td></tr>
   <tr><td>قارئ أونبوك</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">play.google.com/store/apps/details?id=com.quantumbilling.ownbook</a></td></tr>
