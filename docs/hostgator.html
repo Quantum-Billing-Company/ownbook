@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish Ownbook on HostGator shared hosting</title>
+  <meta name="description" content="Step by step: install Ownbook on HostGator shared hosting with cPanel, and deploy every push to GitHub automatically through the cPanel API.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b74e4'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">O</span>Ownbook</a>
+    <nav>
+      <a href="install.html">Install</a>
+      <a href="updating.html">Updating</a>
+      <a href="connect.html">Connect your AI</a>
+      <a href="shared-hosting.html">Shared hosting</a>
+      <a href="hostgator.html" aria-current="page">HostGator</a>
+      <a href="https://github.com/Quantum-Billing-Company/ownbook">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap narrow">
+    <h1>Publish Ownbook on HostGator</h1>
+    <p class="lead">HostGator's shared plans give you cPanel, PHP, MySQL and a file manager, but usually no terminal. That is all Ownbook needs. This guide covers the first install and, if you work from GitHub, deploying every push automatically.</p>
+    <p>Read the general <a href="install.html">install guide</a> too. This page adds what is specific to HostGator and cPanel.</p>
+
+    <h2>Before you start</h2>
+    <table>
+      <tr><th>cPanel</th><td>Your cPanel user name and password. The user name is also the first part of your database names, such as <code>USER_ownbook</code>.</td></tr>
+      <tr><th>Home folder</th><td>Shown in cPanel under <b>General Information › Home Directory</b>, for example <code>/home2/USER</code>. The main domain's folder is <code>public_html</code> inside it.</td></tr>
+      <tr><th>Domain</th><td>Pointed at HostGator and opening in a browser. Ownbook must sit at the root of a domain or subdomain, not in a sub-folder.</td></tr>
+      <tr><th>Phone</th><td>An authenticator app for the first sign-in.</td></tr>
+    </table>
+
+    <h2>First install</h2>
+    <ol class="steps">
+      <li>
+        <h3>Switch the domain to PHP 8.5</h3>
+        <p>In cPanel open <b>MultiPHP Manager</b>, tick your domain, choose <b>PHP 8.5 (ea-php85)</b> and press Apply. cPanel writes a short block into <code>public_html/.htaccess</code> that starts with <code># php -- BEGIN cPanel-generated handler</code>. Keep that block when you replace the file later, or the site falls back to an older PHP.</p>
+        <p>The default limits on HostGator (512 MB memory, 60 seconds per request, 64 MB uploads) are enough. You can change them in <b>MultiPHP INI Editor</b>.</p>
+      </li>
+      <li>
+        <h3>Turn on HTTPS</h3>
+        <p>AI apps only connect to https sites. HostGator gives a free certificate through AutoSSL. In cPanel open <b>SSL/TLS Status</b>, select the domain and press <b>Run AutoSSL</b>, then wait until <code>https://your-domain</code> opens without a warning.</p>
+      </li>
+      <li>
+        <h3>Create the database</h3>
+        <p>In <b>MySQL Databases</b>, create a database (for example <code>ownbook</code>, which becomes <code>USER_ownbook</code>), create a user with a long password, and add the user to the database with <b>All Privileges</b>. The database host is <code>localhost</code>.</p>
+      </li>
+      <li>
+        <h3>Choose where the site lives</h3>
+        <ul>
+          <li><b>Addon domain or subdomain (best):</b> when you create it in <b>Domains</b>, set its document root to <code>ownbook/public</code>. Then upload the zip to your home folder and extract it there.</li>
+          <li><b>Main domain:</b> cPanel does not let you change the main domain's folder, so Ownbook goes straight into <code>public_html</code>. The root <code>.htaccess</code> sends every request into <code>public/</code>, and <code>releases/</code> and <code>shared/</code> refuse all web access.</li>
+        </ul>
+        <div class="note">Move any old site out of <code>public_html</code> first, or into a folder of its own such as <code>public_html/old-site</code>. To keep that folder reachable, add <code>RewriteRule ^old-site(/|$) - [L]</code> to the root <code>.htaccess</code>, just before the line that sends everything to <code>public/</code>.</div>
+      </li>
+      <li>
+        <h3>Upload and extract the zip</h3>
+        <p>Download <code>ownbook-&lt;version&gt;.zip</code> from the <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">releases page</a>. In <b>File Manager</b>, open <b>Settings</b> and tick <b>Show Hidden Files</b> so you can see the <code>.htaccess</code> files. Upload the zip to your home folder, right-click it and choose <b>Extract</b>. You get a folder named <code>ownbook</code>.</p>
+        <p>For the main domain, move <code>public</code>, <code>releases</code> and <code>shared</code> from <code>ownbook</code> into <code>public_html</code>. Then open <code>public_html/.htaccess</code> and paste the contents of <code>ownbook/.htaccess</code> under cPanel's PHP block. Delete the zip and the empty <code>ownbook</code> folder afterwards.</p>
+      </li>
+      <li>
+        <h3>Run the installer at once</h3>
+        <p>Open your domain. The installer opens by itself. Until it has run, anyone who finds the address could run it, so finish it right away. Fill in the site name, the database from step 3, your owner account and email. Choose <b>sendmail</b>, and send from an address on your own domain, such as <code>no-reply@your-domain</code>.</p>
+        <p>Then sign in at <code>https://your-domain/login</code> and set up two-factor sign-in.</p>
+      </li>
+    </ol>
+
+    <h2>Check it</h2>
+    <table>
+      <tr><th><code>/</code></th><td>Your site</td></tr>
+      <tr><th><code>/up</code></th><td>Answers 200 when the site is healthy</td></tr>
+      <tr><th><code>/install/</code></th><td>Answers 403 "Already installed"</td></tr>
+      <tr><th><code>/shared/</code>, <code>/releases/</code>, <code>/.htaccess</code></th><td>Must all answer 403. If any of them opens, the root <code>.htaccess</code> is missing or wrong.</td></tr>
+    </table>
+
+    <h2>Updates by hand</h2>
+    <p>Give the new zip to <b>Dashboard › Updates</b>, as described in <a href="updating.html">Updating</a>. Zips bigger than the 64 MB upload limit can be put in <code>shared/updates/</code> with File Manager instead.</p>
+
+    <h2>Deploy every push from GitHub</h2>
+    <p>If your copy of Ownbook lives in a GitHub repository, the <code>deploy</code> job in <code>.github/workflows/ci.yml</code> can publish every push to <code>main</code> that passes CI. It uses only the cPanel API, so it works without SSH.</p>
+    <ol class="steps">
+      <li>
+        <h3>Install the site once</h3>
+        <p>Follow the first install above. The deploy job only updates a site that is already installed. It never leaves an open installer on the web.</p>
+      </li>
+      <li>
+        <h3>Create a cPanel API token</h3>
+        <p>In cPanel open <b>Security › Manage API Tokens</b>, press <b>Create</b> and give it a name such as <code>github-deploy</code>. Copy the token: cPanel shows it only once. You can revoke it there at any time.</p>
+        <div class="note warn">Use a token, not your cPanel password. HostGator accounts can refuse password logins to the cPanel API, and a token can be revoked without changing your password.</div>
+      </li>
+      <li>
+        <h3>Add three repository secrets</h3>
+        <p>In GitHub, open <b>Settings › Secrets and variables › Actions</b> and add:</p>
+        <table>
+          <tr><th><code>CPANEL_USER</code></th><td>Your cPanel user name</td></tr>
+          <tr><th><code>CPANEL_TOKEN</code></th><td>The token from the step before</td></tr>
+          <tr><th><code>DEPLOY_SITE_DIR</code></th><td>The site folder on the server: <code>/home2/USER/public_html</code> for the main domain, or the folder that holds <code>public</code>, <code>releases</code> and <code>shared</code></td></tr>
+        </table>
+      </li>
+      <li>
+        <h3>Set your domain in the workflow</h3>
+        <p>In the <code>deploy</code> job of <code>.github/workflows/ci.yml</code>, set <code>CPANEL_HOST</code> to your domain (the cPanel API is reached on port 2083) and <code>SITE_URL</code> to your site's https address.</p>
+      </li>
+      <li>
+        <h3>Push</h3>
+        <p>Each push to <code>main</code> runs the checks, then the deploy. To deploy again without a change, open <b>Actions › CI › Run workflow</b>.</p>
+      </li>
+    </ol>
+
+    <h3>What a deploy does</h3>
+    <ol>
+      <li>Builds a zip with its own version: the <code>VERSION</code> file plus the run number, such as <code>0.1.0-12</code>. The zip is also kept as a workflow artifact for 14 days.</li>
+      <li>Reads <code>public/.ownbook-release.php</code> to find the running version, and stops if that version is already running.</li>
+      <li>Uploads the zip to <code>shared/updates/</code> and unpacks its release into <code>releases/</code>, next to the running one.</li>
+      <li>Writes a one-time ticket to <code>shared/update/ticket.json</code> and posts its token to <code>/ownbook-update</code>, exactly as the dashboard does.</li>
+      <li>The new release checks every file against its checksums, runs the database changes, switches the site and checks <code>/up</code>. If the site does not answer, it goes back to the previous version by itself.</li>
+      <li>The previous release is kept for that; older ones and the zip are removed.</li>
+    </ol>
+    <p>The script is <code>scripts/deploy-cpanel.sh</code>. Its output in the job log shows each step and the update page's message. Each update is also logged on the server in <code>shared/storage/logs/update.log</code>.</p>
+
+    <h2>HostGator notes</h2>
+    <table>
+      <tr><th>Blocked requests</th><td>HostGator's ModSecurity firewall answers <b>406 Not Acceptable</b> to some automated clients, for example scripts that identify as <code>python-requests</code>. Browsers and <code>curl</code> work. If an AI app or tool gets 406, ask HostGator support which rule blocked it.</td></tr>
+      <tr><th>No SSH</th><td>Many shared accounts have no SSH or terminal. Ownbook and the deploy job don't need one.</td></tr>
+      <tr><th>Disk space</th><td>Each release takes about 55 MB on the server, and two are kept. Uploaded pictures and audio count too. Watch <b>Disk Usage</b> in cPanel. Files deleted in File Manager go to <code>.trash</code> and still count until you empty it.</td></tr>
+      <tr><th>Database connections</th><td>Shared plans limit simultaneous database connections. Ownbook caches in files rather than the database for this reason.</td></tr>
+      <tr><th>Email</th><td><code>sendmail</code> works. To keep mail out of spam folders, open <b>Email Deliverability</b> in cPanel and repair SPF and DKIM for your domain.</td></tr>
+      <tr><th>Extra files</th><td>cPanel leaves files such as <code>.htaccess.phpupgrader.*</code> and <code>.htaccess.lock-*</code> in <code>public_html</code>. They are harmless.</td></tr>
+    </table>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Ownbook is open source under the MIT license.</span>
+    <span><a href="https://github.com/Quantum-Billing-Company/ownbook">Source code</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/releases/latest">Download</a> · <a href="https://github.com/Quantum-Billing-Company/ownbook/issues">Questions and ideas</a></span>
+  </div>
+</footer>
+</body>
+</html>

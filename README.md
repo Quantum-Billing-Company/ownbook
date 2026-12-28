@@ -257,6 +257,10 @@ It needs the repository secrets `CPANEL_USER`, `CPANEL_TOKEN` (a cPanel API toke
 and `DEPLOY_SITE_DIR` (the site folder on the server). It only updates a site that
 is already installed; the first install is done once with the web installer.
 
+Step-by-step instructions for HostGator and other cPanel hosts, including the
+first install and these automatic deploys, are on the website:
+[Publish Ownbook on HostGator](https://quantum-billing-company.github.io/ownbook/hostgator.html).
+
 ## Development
 
 A plain checkout runs like any Laravel app, with its own `.env` and `storage/`, and
