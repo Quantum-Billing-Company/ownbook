@@ -159,6 +159,18 @@
         .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-weight:600; cursor:pointer; font-size:.95rem; }
         .btn.secondary { background:var(--line); color:var(--text); }
         .btn.small { padding:4px 10px; font-size:.8rem; }
+        .play-badge { display:inline-flex; align-items:center; gap:8px; background:#000; color:#fff; border:1px solid #a6a6a6; border-radius:8px; padding:5px 14px 5px 10px; line-height:1.1; font-size:1.15rem; font-weight:600; }
+        .play-badge:hover { text-decoration:none; background:#1a1a1a; }
+        .play-badge small { display:block; font-size:.62rem; font-weight:400; text-transform:uppercase; letter-spacing:.02em; }
+        .app-card { text-align:center; }
+        .app-card-qr svg, .app-qr svg { display:block; margin:0 auto; background:#fff; border-radius:8px; max-width:100%; height:auto; }
+        .app-card .meta { margin:6px 0 10px; }
+        .app-qr-row { display:flex; flex-wrap:wrap; gap:24px; align-items:center; margin:16px 0; }
+        .app-qr { margin:0; text-align:center; }
+        .app-actions { display:flex; flex-direction:column; align-items:flex-start; gap:12px; flex:1; min-width:220px; }
+        .get-ownbook h2 { font-size:1.1rem; margin:20px 0 6px; }
+        .get-ownbook .steps li { margin-bottom:6px; }
+        .get-buttons { display:flex; flex-wrap:wrap; gap:8px; }
         .link-danger { background:none; border:none; padding:0; color:#b3261e; cursor:pointer; font:inherit; }
         .link-danger:hover { text-decoration:underline; }
         .delete-form { margin:0; }
@@ -215,7 +227,7 @@
 @yield('body')
 
 <footer>
-    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
+    {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · <a href="{{ route('reader-app') }}">{{ __('Get the app') }}</a> · <a href="{{ route('get-ownbook') }}">{{ __('Get your own free site') }}</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
     <details class="lang-menu">
         <summary>🌐 {{ \App\Support\Locales::ALL[$obLocale][1] ?? 'English' }}</summary>
         <ul>

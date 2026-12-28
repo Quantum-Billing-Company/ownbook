@@ -57,6 +57,9 @@ return [
     // The Ownbook version this code was built as (the VERSION file), "dev" for a checkout.
     'version' => App\Support\ReleaseLayout::version(base_path()),
 
+    // Google Play page of the Ownbook Reader app (badge on /app and in the sidebar).
+    'reader_play_url' => env('OWNBOOK_READER_PLAY_URL', 'https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -31,6 +31,7 @@ Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-com
 - [Daily use](#daily-use)
 - [Two-factor sign-in and members](#two-factor-sign-in-and-members)
 - [Uploads](#uploads)
+- [Reader app and QR code](#reader-app-and-qr-code)
 - [Facebook](#facebook)
 - [Email](#email)
 - [Languages](#languages)
@@ -238,6 +239,29 @@ may be lower; the dashboard shows the host's limit. Video is shown with the prov
 player (YouTube, Vimeo and others) and is not uploaded, because shared hosting can't
 convert video.
 
+## Reader app and QR code
+
+**Ownbook Reader** is a free Android app (package `com.quantumbilling.ownbook`, by
+Quantum Billing; code in Quantum-Billing-Company/ownbook-app) that reads Ownbook sites,
+and any RSS feed, in one place and offline. Its suggested sites come from
+Quantum-Billing-Company/ownbook-feed (`feeds.json`).
+
+Every Ownbook site helps visitors find it:
+
+- **`/app`**: "Read this site in the app", with a QR code, the Google Play badge, an
+  "Open in the app" button (`ownbook://add?feed=<this site's feed>`) and the feed address.
+- **Sidebar card** with the same QR code and badge, and **footer links** "Get the app" and
+  "Get your own free site".
+- **`/get-ownbook`**: "Want a site like this? It's free.", a short guide to getting
+  Ownbook (what you need, four steps, download and install links).
+
+The QR code holds the `/app` address. A phone camera opens that page; the app's scanner
+opens it too and finds the feed from the page's `<link rel="alternate">`.
+
+The badge links to `https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook`.
+To use another address, set `OWNBOOK_READER_PLAY_URL` in `.env`. Code:
+`App\Support\ReaderApp`, views `site/reader-app`, `site/get-ownbook`, `site/_play_badge`.
+
 ## Facebook
 
 - Paste a Facebook post into the box on the dashboard: its text, line breaks, emoji
@@ -383,6 +407,16 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-28 (reader app)
+
+- **`/app` page, sidebar card and footer link** for the new Ownbook Reader Android app:
+  QR code (holds the `/app` address), Google Play badge built from the package name
+  `com.quantumbilling.ownbook` (`OWNBOOK_READER_PLAY_URL` overrides it), and an
+  "Open in the app" button (`ownbook://add?feed=...`). See
+  [Reader app and QR code](#reader-app-and-qr-code).
+- **`/get-ownbook` page**: "Want a site like this? It's free." with a short guide.
+- Both pages are in the sitemap and translated into all 12 languages.
 
 ### 2026-12-28 (reactions)
 

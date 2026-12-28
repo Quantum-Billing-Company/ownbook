@@ -93,7 +93,8 @@ class SiteController extends Controller
     /** sitemap.xml: the home page, every published post and page, topics and hashtags. */
     public function sitemap(): Response
     {
-        $urls = [['loc' => route('home'), 'lastmod' => Post::published()->max('updated_at')]];
+        $urls = [['loc' => route('home'), 'lastmod' => Post::published()->max('updated_at')],
+            ['loc' => route('reader-app'), 'lastmod' => null], ['loc' => route('get-ownbook'), 'lastmod' => null]];
         Post::published()->select(['id', 'slug', 'updated_at'])->latest('published_at')->limit(45000)->get()
             ->each(function (Post $p) use (&$urls) { $urls[] = ['loc' => $p->url(), 'lastmod' => $p->updated_at]; });
         Page::where('is_published', true)->get(['slug', 'updated_at'])
@@ -111,6 +112,18 @@ class SiteController extends Controller
         $xml .= '</urlset>'."\n";
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /** "Read this site in the app": QR code, Google Play badge and the link that opens the app. */
+    public function readerApp(): View
+    {
+        return view('site.reader-app');
+    }
+
+    /** "Want a site like this? It's free.": a short guide to getting Ownbook. */
+    public function getOwnbook(): View
+    {
+        return view('site.get-ownbook');
     }
 
     /** robots.txt that points search engines at the sitemap and keeps them out of private pages. */
