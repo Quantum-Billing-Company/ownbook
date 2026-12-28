@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $siteSettings['site_title'] }}</title>
     <meta name="description" content="{{ $metaDescription ?? $siteSettings['site_description'] }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $siteSettings['site_title'] }}" href="{{ route('feed') }}">
@@ -80,6 +83,10 @@
         .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-weight:600; cursor:pointer; font-size:.95rem; }
         .btn.secondary { background:var(--line); color:var(--text); }
         .btn.small { padding:4px 10px; font-size:.8rem; }
+        .link-danger { background:none; border:none; padding:0; color:#b3261e; cursor:pointer; font:inherit; }
+        .link-danger:hover { text-decoration:underline; }
+        .delete-form { margin:0; }
+        .remove-files { margin:8px 0; } .remove-files form { margin:4px 0; display:flex; gap:8px; align-items:center; }
         label { display:block; font-weight:600; margin:10px 0 4px; }
         input[type=text], input[type=email], input[type=password], textarea { width:100%; padding:9px; border:1px solid #ccd0d5; border-radius:6px; font:inherit; }
         .check { font-weight:400; display:flex; gap:8px; align-items:center; }

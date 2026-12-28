@@ -113,14 +113,37 @@
         }
     }
 
+    // innerText leaves out pictures, and Facebook draws emoji as small pictures with the
+    // emoji as alt text. Read a copy where those pictures are swapped for their alt text.
+    function readableText(el) {
+        if (!el.querySelector('img[alt]')) return el.innerText.trim();
+        var copy = el.cloneNode(true);
+        copy.querySelectorAll('img[alt]').forEach(function (img) {
+            var alt = (img.getAttribute('alt') || '').trim();
+            var w = parseInt(img.getAttribute('width') || '0', 10);
+            var h = parseInt(img.getAttribute('height') || '0', 10);
+            var src = img.getAttribute('src') || '';
+            if (alt && alt.length <= 16 && /[^\x00-\x7F]/.test(alt) && (/emoji/i.test(src) || (w && w <= 48) || (h && h <= 48))) {
+                img.replaceWith(document.createTextNode(alt));
+            }
+        });
+        var box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + (el.clientWidth || 600) + 'px;white-space:normal';
+        box.appendChild(copy);
+        document.body.appendChild(box);
+        var text = copy.innerText.trim();
+        box.remove();
+        return text;
+    }
+
     function postText(post) {
         var msg = post.querySelector('[data-ad-preview="message"], [data-ad-comet-preview="message"], [data-ad-rendering-role="story_message"]');
-        if (msg && !insideInner(post, msg)) return msg.innerText.trim();
+        if (msg && !insideInner(post, msg)) return readableText(msg);
         // Fallback: the longest block of user text outside the header and comments.
         var best = '';
         post.querySelectorAll('div[dir="auto"]').forEach(function (d) {
             if (insideInner(post, d) || d.closest('h2, h3, h4, a, [role="button"]')) return;
-            var t = d.innerText.trim();
+            var t = readableText(d);
             if (t.length > best.length) best = t;
         });
         return best;

@@ -89,6 +89,8 @@ class RichText
      */
     public static function clean(string $html, bool $copyImages = true): string
     {
+        $html = self::emojiImagesToText($html);
+
         if ($copyImages) {
             $html = self::localiseImages($html);
         }
@@ -107,6 +109,38 @@ class RichText
         $clean = preg_replace('~<(p|div)>(\s|&nbsp;|<br\s*/?>)*</\1>~', '', $clean);
 
         return trim($clean);
+    }
+
+    /**
+     * Facebook and some editors draw emoji as small pictures with the emoji as alt text.
+     * Those become the emoji characters again, so they are not copied as pictures.
+     */
+    public static function emojiImagesToText(string $html): string
+    {
+        if (! str_contains($html, '<img')) {
+            return $html;
+        }
+
+        return preg_replace_callback('~<img\b[^>]*>~i', function ($m) {
+            $tag = $m[0];
+            $attr = function (string $name) use ($tag): string {
+                return preg_match('~\s'.$name.'\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s>]+))~i', $tag, $a)
+                    ? html_entity_decode($a[2] !== '' ? $a[2] : ($a[3] ?? '') . ($a[4] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                    : '';
+            };
+            $alt = trim($attr('alt'));
+            if ($alt === '' || mb_strlen($alt) > 16 || ! preg_match('/[^\x00-\x7F]/', $alt)) {
+                return $tag;
+            }
+            $src = $attr('src');
+            $w = (int) $attr('width');
+            $h = (int) $attr('height');
+            $emoji = preg_match('~/(emoji|rsrc\.php)\b|static\.xx\.fbcdn\.net|/images/emoji|emoji\.php~i', $src)
+                || ($w > 0 && $w <= 48) || ($h > 0 && $h <= 48)
+                || preg_match('~\bemoji\b~i', $attr('class'));
+
+            return $emoji ? e($alt) : $tag;
+        }, $html);
     }
 
     protected static function localiseImages(string $html): string

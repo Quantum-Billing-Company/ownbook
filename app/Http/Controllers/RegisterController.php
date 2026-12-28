@@ -26,8 +26,15 @@ class RegisterController extends Controller
         $data = $request->validate([
             'name' => 'required|string|min:2|max:60',
             'email' => 'required|email:rfc|max:191',
-            'website' => 'nullable|max:0', // left empty by people, filled by spam bots
         ]);
+
+        // Spam trap: people never see this field, so only bots fill it. They get the
+        // usual answer and no email, and nobody is shown an error about a hidden field.
+        if (filled($request->input('ob_trap_x7'))) {
+            $email = strtolower(trim($data['email']));
+
+            return redirect()->route('register')->with('status', "If {$email} can be used, a link to finish signing up is on its way. It works for 2 days.");
+        }
 
         $result = $members->register($data['name'], $data['email']);
 

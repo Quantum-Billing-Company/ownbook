@@ -37,7 +37,7 @@ class ModerateComment extends BaseTool
                 $comment->update(['status' => Comment::SPAM]);
                 break;
             case 'delete':
-                $comment->delete();
+                $comment->deleteWithReplies();
 
                 return $this->result(['ok' => true, 'message' => 'Comment deleted.']);
             case 'block_author':

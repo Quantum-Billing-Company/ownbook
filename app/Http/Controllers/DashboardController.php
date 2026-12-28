@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attachment;
 use App\Models\Comment;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\PostWriter;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,7 +71,13 @@ class DashboardController extends Controller
 
     public function moderate(Request $request, Comment $comment): RedirectResponse
     {
-        $action = $request->validate(['action' => 'required|in:approve,reject,spam'])['action'];
+        $action = $request->validate(['action' => 'required|in:approve,reject,spam,delete'])['action'];
+
+        if ($action === 'delete') {
+            $comment->deleteWithReplies();
+
+            return back()->with('status', 'Comment deleted.');
+        }
 
         $comment->update(['status' => match ($action) {
             'approve' => Comment::APPROVED,
@@ -77,6 +86,28 @@ class DashboardController extends Controller
         }]);
 
         return back()->with('status', 'Comment updated.');
+    }
+
+    public function deletePost(Post $post): RedirectResponse
+    {
+        $post->deleteWithEverything();
+
+        return redirect()->route('home')->with('status', 'Post deleted.');
+    }
+
+    public function deleteAttachment(Attachment $attachment, PostWriter $writer): RedirectResponse
+    {
+        $post = $attachment->post;
+        $writer->update($post, [], [$attachment->id]);
+
+        return redirect($post->url())->with('status', 'Removed from the post.');
+    }
+
+    public function deletePage(Page $page): RedirectResponse
+    {
+        $page->delete();
+
+        return redirect()->route('home')->with('status', 'Page deleted.');
     }
 
     public function revokeApp(Request $request, string $client): RedirectResponse

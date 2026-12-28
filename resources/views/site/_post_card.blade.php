@@ -26,7 +26,7 @@
             @if ($full || mb_strlen($post->plainText()) < 900)
                 {{ $post->bodyHtml() }}
             @else
-                <p>{{ $post->excerpt(500) }} <a href="{{ $post->url() }}">Read more</a></p>
+                <p>{!! nl2br(e($post->excerptWithLines(500))) !!} <a href="{{ $post->url() }}">Read more</a></p>
             @endif
         </div>
     @endif
@@ -75,6 +75,18 @@
         </ul>
     @endif
 
+    @if ($full && auth()->user()?->is_owner && $post->attachments->isNotEmpty())
+        <details class="remove-files"><summary class="meta">Remove a picture or file</summary>
+            @foreach ($post->attachments as $att)
+                <form method="post" action="{{ route('attachment.delete', $att) }}" onsubmit="return confirm('Remove this from the post? The file is deleted.')">
+                    @csrf @method('DELETE')
+                    <span class="meta">{{ $att->kind === 'image' ? 'Picture' : ($att->kind === 'audio' ? 'Audio' : 'File') }} {{ $loop->iteration }}: {{ $att->original_name ?: basename($att->path) }}</span>
+                    <button type="submit" class="link-danger">Remove</button>
+                </form>
+            @endforeach
+        </details>
+    @endif
+
     @if ($post->hashtags->isNotEmpty())
         <div class="tags">
             @foreach ($post->hashtags as $tag)<a href="{{ $tag->url() }}">#{{ $tag->name }}</a>@endforeach
@@ -94,5 +106,11 @@
         @endauth
         <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ $post->comments_count }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}</a>
         <span>↗ {{ $post->shares_count }} {{ \Illuminate\Support\Str::plural('share', $post->shares_count) }}</span>
+        @if (auth()->user()?->is_owner)
+            <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm('Delete this post with its comments, likes and files? This cannot be undone.')" style="margin-inline-start:auto">
+                @csrf @method('DELETE')
+                <button type="submit" class="link-danger">Delete post</button>
+            </form>
+        @endif
     </div>
 </article>

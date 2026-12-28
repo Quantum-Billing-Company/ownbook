@@ -159,6 +159,21 @@ class Post extends Model
         return route('post.show', $this->slug);
     }
 
+    /**
+     * A short version of the text that keeps its line breaks, for the feed's "Read more".
+     */
+    public function excerptWithLines(int $limit = 500): string
+    {
+        $source = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', (string) $this->body);
+        $html = $this->isHtml() ? $source : Str::markdown($source, ['html_input' => 'strip', 'renderer' => ['soft_break' => '<br>']]);
+        $html = preg_replace('~\n~', ' ', $html);
+        $html = preg_replace(['~<br[^>]*>~i', '~</(p|div|h[2-4]|blockquote|ul|ol)>~i', '~</li>~i'], ["\n", "\n\n", "\n"], $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace(['/[^\S\n]+/u', '/ ?\n ?/u', '/\n{3,}/u'], [' ', "\n", "\n\n"], $text);
+
+        return Str::limit(trim($text), $limit);
+    }
+
     public function excerpt(int $limit = 280): string
     {
         $source = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', (string) $this->body);
@@ -167,6 +182,18 @@ class Post extends Model
             : strip_tags(Str::markdown($source, ['html_input' => 'strip']));
 
         return Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'))), $limit);
+    }
+
+    /**
+     * Delete the post with its comments, likes (on the post and its comments) and
+     * uploaded files. The web dashboard and the owner's AI tools both use this.
+     */
+    public function deleteWithEverything(): void
+    {
+        $commentIds = $this->comments()->pluck('id');
+        Like::where('likeable_type', (new Comment)->getMorphClass())->whereIn('likeable_id', $commentIds)->delete();
+        $this->likes()->delete();
+        $this->delete();
     }
 
     public function recountComments(): void

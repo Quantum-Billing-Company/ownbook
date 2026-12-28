@@ -58,6 +58,16 @@ class MemberActionController extends Controller
             : back()->withInput()->withErrors(['body' => $result['message']]);
     }
 
+    public function deleteComment(Request $request, Comment $comment): RedirectResponse
+    {
+        abort_unless($comment->canBeDeletedBy($request->user()), 403);
+
+        $post = $comment->post;
+        $comment->deleteWithReplies();
+
+        return redirect($post->url().'#comments')->with('status', 'Comment deleted.');
+    }
+
     public function like(Request $request, Post $post, SocialService $social): RedirectResponse
     {
         abort_unless($post->isPublished(), 404);

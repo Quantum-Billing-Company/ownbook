@@ -224,6 +224,16 @@
     }, 700);
   });
 
+  // An emoji drawn as a small picture, with the emoji itself as its alt text.
+  function isEmojiImage(img) {
+    var alt = (img.getAttribute('alt') || '').trim();
+    if (!alt || alt.length > 16 || /^[\x00-\x7F]*$/.test(alt)) return false;
+    var src = img.getAttribute('src') || '';
+    var w = parseInt(img.getAttribute('width') || '0', 10);
+    var h = parseInt(img.getAttribute('height') || '0', 10);
+    return /\/(emoji|rsrc\.php)\b|static\.xx\.fbcdn\.net|\/images\/emoji|emoji\.php/.test(src) || (w && w <= 48) || (h && h <= 48) || /\bemoji\b/i.test(img.className || '');
+  }
+
   // Facebook posts copied from facebook.com arrive as HTML with fbcdn pictures.
   function readPastedHtml(html) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -246,6 +256,11 @@
       if (!permalink && /facebook\.com\/.*(\/posts\/|permalink\.php|story\.php|\/videos\/|\/reel\/|story_fbid=)/.test(href)) {
         permalink = href.split('#')[0];
       }
+    });
+
+    // Facebook shows emoji as small pictures; keep them as the emoji characters.
+    doc.querySelectorAll('img').forEach(function (img) {
+      if (isEmojiImage(img)) img.replaceWith(img.getAttribute('alt'));
     });
 
     // Readable text with line breaks between blocks.
@@ -446,6 +461,21 @@
     if (files.length && !cd.getData('text/html')) {
       e.preventDefault();
       files.forEach(uploadInline);
+      return;
+    }
+    var pasted = cd.getData('text/html');
+    if (pasted && /<img/i.test(pasted)) {
+      // Turn emoji pictures (as Facebook draws them) back into emoji characters.
+      var doc = new DOMParser().parseFromString(pasted, 'text/html');
+      var changed = false;
+      doc.querySelectorAll('img').forEach(function (img) {
+        if (isEmojiImage(img)) { img.replaceWith(img.getAttribute('alt')); changed = true; }
+      });
+      if (changed) {
+        e.preventDefault();
+        doc.querySelectorAll('script,style,noscript').forEach(function (n) { n.remove(); });
+        document.execCommand('insertHTML', false, doc.body.innerHTML);
+      }
     }
     // Other pasted HTML is kept; the server removes anything unsafe and copies outside pictures.
   });

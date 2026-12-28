@@ -130,6 +130,7 @@ function requirements(string $root, ?string $shared, string $web): array
 function render(string $title, string $body): void
 {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
+    echo '<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">';
     echo '<title>'.h($title).'</title><style>
         body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;color:#1c1e21;line-height:1.5}
         main{max-width:720px;margin:30px auto;padding:0 16px}

@@ -70,6 +70,29 @@ class Comment extends Model
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    /**
+     * Delete the comment, its replies and their likes.
+     */
+    public function deleteWithReplies(): void
+    {
+        $ids = $this->replies()->pluck('id')->push($this->id);
+        Like::where('likeable_type', $this->getMorphClass())->whereIn('likeable_id', $ids)->delete();
+        $this->replies()->get()->each->delete();
+        $this->delete();
+    }
+
+    /**
+     * The owner can delete any comment; a member can delete their own.
+     */
+    public function canBeDeletedBy(?User $user): bool
+    {
+        if (! $user || $user->is_blocked) {
+            return false;
+        }
+
+        return $user->is_owner || ($user->visitor_id && $this->visitor_id === $user->visitor_id);
+    }
+
     public function isByOwner(): bool
     {
         return $this->user_id !== null;

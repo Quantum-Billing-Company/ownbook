@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/recovery-codes', [AccountController::class, 'newRecoveryCodes'])->name('account.recovery.new')->middleware('throttle:login');
     Route::post('/posts/{post}/comments', [MemberActionController::class, 'comment'])->name('post.comment')->middleware('throttle:20,10');
     Route::post('/posts/{post}/like', [MemberActionController::class, 'like'])->name('post.like')->middleware('throttle:60,1');
+    Route::delete('/comments/{comment}', [MemberActionController::class, 'deleteComment'])->name('comment.delete')->middleware('throttle:30,1');
 });
 
 // The site owner only.
@@ -59,6 +60,9 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::delete('/dashboard/import-token', [DashboardController::class, 'revokeImportToken']);
 
     Route::post('/dashboard/posts', [ComposerController::class, 'store'])->name('composer.store');
+    Route::delete('/dashboard/posts/{post}', [DashboardController::class, 'deletePost'])->name('post.delete');
+    Route::delete('/dashboard/attachments/{attachment}', [DashboardController::class, 'deleteAttachment'])->name('attachment.delete');
+    Route::delete('/dashboard/pages/{page}', [DashboardController::class, 'deletePage'])->name('page.delete');
     Route::get('/dashboard/preview', [ComposerController::class, 'preview'])->name('composer.preview')->middleware('throttle:60,1');
     Route::post('/dashboard/uploads', [ComposerController::class, 'inlineImage'])->name('composer.upload')->middleware('throttle:120,1');
 

@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('delete_post')]
-#[Description('Permanently delete a post with its comments and likes. Confirm with the owner first.')]
+#[Description('Permanently delete a post with its comments, likes and uploaded files. Confirm with the owner first.')]
 #[IsDestructive]
 class DeletePost extends BaseTool
 {
@@ -25,8 +25,7 @@ class DeletePost extends BaseTool
             return $this->failure('Post not found.');
         }
 
-        $post->likes()->delete();
-        $post->delete();
+        $post->deleteWithEverything();
 
         return $this->result(['ok' => true, 'message' => 'Post deleted.']);
     }

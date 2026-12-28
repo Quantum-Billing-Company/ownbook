@@ -70,12 +70,13 @@
                         @if ($c->visitor?->email) · {{ $c->visitor->email }} @endif
                         @if ($c->visitor?->phone) · {{ $c->visitor->phone }} @endif
                         @if ($c->client_name) · via {{ $c->client_name }} @endif</span></div>
-                    <div>{{ $c->body }}</div>
+                    <div style="white-space:pre-line">{{ $c->body }}</div>
                     <form method="post" action="{{ route('dashboard.moderate', $c) }}" style="display:flex;gap:6px;margin-top:6px">
                         @csrf
                         <button class="btn small" name="action" value="approve">Approve</button>
                         <button class="btn small secondary" name="action" value="reject">Reject</button>
                         <button class="btn small secondary" name="action" value="spam">Spam</button>
+                        <button class="btn small secondary" name="action" value="delete" onclick="return confirm('Delete this comment?')">Delete</button>
                     </form>
                 </div>
             @empty

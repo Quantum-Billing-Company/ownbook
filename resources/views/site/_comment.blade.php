@@ -8,7 +8,11 @@
             </div>
             <div>{!! nl2br(e($comment->body)) !!}</div>
         </div>
-        <div class="meta" style="padding-inline-start:12px">{{ $comment->created_at->diffForHumans() }}@if ($comment->likes_count) · 👍 {{ $comment->likes_count }}@endif</div>
+        <div class="meta" style="padding-inline-start:12px">{{ $comment->created_at->diffForHumans() }}@if ($comment->likes_count) · 👍 {{ $comment->likes_count }}@endif
+            @if ($comment->canBeDeletedBy(auth()->user()))
+                · <form class="delete-form" method="post" action="{{ route('comment.delete', $comment) }}" onsubmit="return confirm('Delete this comment{{ $comment->parent_id ? '' : ' and its replies' }}?')" style="display:inline">@csrf @method('DELETE')<button type="submit" class="link-danger">Delete</button></form>
+            @endif
+        </div>
         @if (($canComment ?? false) && ! $comment->parent_id)
             <details style="padding-inline-start:12px"><summary class="meta" style="cursor:pointer">Reply</summary>
                 <form method="post" action="{{ route('post.comment', $comment->post_id) }}">
