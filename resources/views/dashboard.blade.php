@@ -111,8 +111,8 @@
         </div>
 
         <div class="card">
-            <h2 style="margin-top:0">{{ __('Facebook browser extension') }}</h2>
-            <p>{{ __('The extension reads your own Facebook profile in Chrome and copies the posts you wrote, with their text and pictures, to this site. It can also check every so often for new posts while Chrome is open.') }}</p>
+            <h2 style="margin-top:0">{{ __('Ownbook Post Copier (browser extension)') }}</h2>
+            <p>{{ __('The extension reads your own profile on Facebook, X, Instagram or Threads in Chrome and copies the posts you wrote, with their text, pictures and dates, to this site. It can also check every so often for new posts while Chrome is open.') }}</p>
             @if (session('import_token'))
                 <div class="alert ok">{{ __('Copy this key into the extension now. It is shown only once.') }}</div>
                 <code class="block" dir="ltr">{{ session('import_token') }}</code>

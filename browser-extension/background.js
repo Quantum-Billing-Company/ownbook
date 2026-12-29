@@ -1,8 +1,11 @@
 /*
- * Sends the posts that content.js found to the site's import address,
- * one post per request, and runs the automatic check on a timer.
+ * Sends the posts that the page readers found (content.js for Facebook, sites/*.js for
+ * X, Instagram and Threads) to the site's import address, one post per request, and
+ * runs the automatic checks on a timer.
  */
 'use strict';
+
+if (typeof OWNBOOK_SITES === 'undefined') importScripts('sites/list.js');
 
 var ALARM = 'llm-social-auto';
 var KNOWN_LIMIT = 3000;
@@ -10,7 +13,7 @@ var LOG_LIMIT = 60;
 
 function getSettings() {
     return chrome.storage.local.get({
-        siteUrl: '', token: '', profileUrl: '', ownerName: '',
+        siteUrl: '', token: '', profileUrl: '', xProfileUrl: '', instagramProfileUrl: '', threadsProfileUrl: '', ownerName: '',
         publishNow: false, maxPosts: 20, autoMinutes: 0, onlyNew: true,
         baselineDone: false, known: [], seen: [], log: [], running: 0
     });
@@ -41,17 +44,20 @@ function siteBase(url) {
     return String(url || '').trim().replace(/\/+$/, '');
 }
 
-function ownerKeyOf(profileUrl) {
-    try {
-        var u = new URL(profileUrl);
-        if (/^\/profile\.php$/i.test(u.pathname)) return u.searchParams.get('id') ? 'id:' + u.searchParams.get('id') : null;
-        var m = u.pathname.match(/^\/people\/[^/]+\/(\d+)/i);
-        if (m) return 'id:' + m[1];
-        m = u.pathname.match(/^\/([A-Za-z0-9.\-]{3,})\/?$/);
-        return m ? 'u:' + m[1].toLowerCase() : null;
-    } catch (e) {
-        return null;
-    }
+// The owner's profile key on a site, from the profile address in the settings.
+function ownerKeyFor(settings, site) {
+    return ownbookOwnerKey(site, settings[OWNBOOK_SITES[site].field]);
+}
+
+// Facebook's automatic-copying start point keeps its old name; the others have their own.
+function baselineKey(site) {
+    return site === 'facebook' ? 'baselineDone' : 'baselineDone_' + site;
+}
+
+async function siteAllowed(site) {
+    var origins = OWNBOOK_SITES[site].origins;
+    if (!origins.length || !chrome.permissions || !chrome.permissions.contains) return true;
+    return chrome.permissions.contains({ origins: origins });
 }
 
 async function api(settings, path, body) {
@@ -103,6 +109,8 @@ async function sendPost(settings, post) {
     var body = { source_url: post.source_url, text: post.text, images: images, is_video: post.is_video, publish: !!settings.publishNow };
     // A shared post: the site shows the original post from its address.
     if (post.link_url) body.link_url = post.link_url;
+    // X, Instagram and Threads show each post's date; the site keeps it as the post's date.
+    if (post.created_at) body.created_at = post.created_at;
     var res = await api(settings, '/api/import', body);
     // Hosts with a small upload limit: try again with fewer pictures.
     while (res.status === 413 && body.images.length > 1) {
@@ -124,15 +132,15 @@ async function remember(urls, key) {
 
 // One piece of a run: content.js scrolls a few times and returns the posts it found
 // since the last piece. The same run id carries on where the last piece stopped.
-async function collectPiece(tabId, settings, opts, useSeen) {
+async function collectPiece(tabId, settings, site, opts, useSeen) {
     var known = {}, seen = {};
     settings.known.forEach(function (u) { known[u] = true; });
     if (useSeen) settings.seen.forEach(function (u) { if (!known[u]) seen[u] = true; });
-    await chrome.scripting.executeScript({ target: { tabId: tabId }, files: ['content.js'] });
+    await chrome.scripting.executeScript({ target: { tabId: tabId }, files: OWNBOOK_SITES[site].files });
     var results = await chrome.scripting.executeScript({
         target: { tabId: tabId },
-        func: function (o) { return window.__llmSocialCollect(o); },
-        args: [Object.assign({ ownerKey: ownerKeyOf(settings.profileUrl), ownerName: settings.ownerName, known: known, seen: seen }, opts)]
+        func: function (o) { return o.site === 'facebook' ? window.__llmSocialCollect(o) : window.__obCollect(o); },
+        args: [Object.assign({ site: site, ownerKey: ownerKeyFor(settings, site), ownerName: settings.ownerName, known: known, seen: seen }, opts)]
     });
     return results && results[0] ? results[0].result : null;
 }
@@ -143,7 +151,7 @@ var SKIP_WORDS = {
     'someone else': 'written by someone else',
     'ad': 'ads',
     'empty': 'with nothing to copy',
-    'no link': 'whose address Facebook didn\'t show'
+    'no link': 'whose address the page didn\'t show'
 };
 
 function skippedText(skipped) {
@@ -162,17 +170,21 @@ var MANUAL_PIECES = 80; // 10 scrolls each, about 20 minutes in all
 
 async function importFromTab(tabId, options) {
     options = options || {};
+    var site = options.site || 'facebook';
+    var siteName = OWNBOOK_SITES[site].name;
     var settings = await getSettings();
-    if (!settings.siteUrl || !settings.token || !ownerKeyOf(settings.profileUrl)) {
-        throw new Error('Set the site address, the key and your Facebook profile address first.');
+    if (!settings.siteUrl || !settings.token || !ownerKeyFor(settings, site)) {
+        throw new Error('Set the site address, the key and your ' + siteName + ' profile address first.');
     }
     if (settings.running && Date.now() - settings.running < 10 * 60 * 1000) throw new Error('Copying is already running.');
     await chrome.storage.local.set({ running: Date.now(), stopRequested: false });
 
     var run = 'run-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     var manual = !options.auto;
+    // Instagram opens each post to read it, so its pieces stop after fewer posts.
+    var pieceMax = site === 'instagram' ? 12 : 40;
     var piece = manual
-        ? { run: run, rounds: 10, maxPosts: MANUAL_LIMIT }
+        ? { run: run, rounds: 10, maxPosts: MANUAL_LIMIT, pieceMax: pieceMax }
         : Object.assign({ run: run, maxPosts: settings.maxPosts }, options.collect || {});
     var pieces = manual ? MANUAL_PIECES : 1;
     var where = settings.publishNow ? 'published' : 'saved as drafts';
@@ -184,8 +196,8 @@ async function importFromTab(tabId, options) {
         settings = await getSettings();
         for (var n = 0; n < pieces; n++) {
             // Only automatic checks leave out posts marked when automatic copying was turned on.
-            var got = await collectPiece(tabId, settings, piece, !manual);
-            if (!got) throw new Error('Could not read this Facebook page.');
+            var got = await collectPiece(tabId, settings, site, piece, !manual);
+            if (!got) throw new Error('Could not read this ' + siteName + ' page.');
             last = got;
             found += got.posts.length;
             if (options.baselineOnly) {
@@ -206,19 +218,20 @@ async function importFromTab(tabId, options) {
             }
             if (got.done || stopped) break;
             if ((await chrome.storage.local.get({ stopRequested: false })).stopRequested) { stopped = true; break; }
-            if (manual) await progress('Copying: found ' + found + ' of your posts so far, sent ' + sent + '. Still scrolling your profile…');
+            if (manual) await progress(siteName + ': found ' + found + ' of your posts so far, sent ' + sent + '. Still scrolling your profile…');
         }
 
         if (options.baselineOnly) {
             await remember(baseline, 'seen');
-            await chrome.storage.local.set({ baselineDone: true });
-            await log('Automatic copying is on. It will copy posts newer than the ' + found + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
+            var mark = {}; mark[baselineKey(site)] = true;
+            await chrome.storage.local.set(mark);
+            await log(siteName + ': automatic copying is on. It will copy posts newer than the ' + found + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
             return { sent: 0, found: found };
         }
 
         var end = stopped ? ' Stopped before the end of your profile.'
             : (manual && last && !last.done ? ' Stopped after ' + found + ' posts; press Copy from this tab again to go on.' : '');
-        await log((options.auto ? 'Automatic check: ' : '') + 'Found ' + found + ' of your posts. Sent ' + sent + ' (' + where + ')' +
+        await log(siteName + ': ' + (options.auto ? 'automatic check: ' : '') + 'found ' + found + ' of your posts. Sent ' + sent + ' (' + where + ')' +
             (shares ? ', ' + shares + ' of them shares' : '') +
             (already ? ', ' + already + ' were already on the site' : '') +
             (failed ? ', ' + failed + ' failed (' + lastError + ')' : '') + '.' + skippedText(last && last.skipped) + end);
@@ -243,23 +256,37 @@ function waitForLoad(tabId, timeoutMs) {
     });
 }
 
+// Checks each site that has a profile address, one after another, each in a background tab.
 async function autoRun() {
     var settings = await getSettings();
-    if (!settings.autoMinutes || !settings.siteUrl || !settings.token || !ownerKeyOf(settings.profileUrl)) return;
+    if (!settings.autoMinutes || !settings.siteUrl || !settings.token) return;
+    for (var site in OWNBOOK_SITES) {
+        if (!ownerKeyFor(settings, site)) continue;
+        await autoRunSite(site);
+    }
+}
+
+async function autoRunSite(site) {
+    var settings = await getSettings();
+    var info = OWNBOOK_SITES[site];
+    if (!(await siteAllowed(site))) {
+        await log(info.name + ': automatic check skipped. Open the extension, go to ' + info.name + ' and press Save to allow it.');
+        return;
+    }
     var tab;
     try {
-        tab = await chrome.tabs.create({ url: settings.profileUrl, active: false });
+        tab = await chrome.tabs.create({ url: settings[info.field], active: false });
         await waitForLoad(tab.id, 30000);
         await new Promise(function (r) { setTimeout(r, 4000); });
         var current = await chrome.tabs.get(tab.id);
-        if (/\/login|checkpoint/i.test(current.url || '')) {
-            await log('Automatic check: Facebook asked to sign in, so nothing was copied. Sign in to Facebook in Chrome.');
+        if (info.login.test(current.url || '')) {
+            await log(info.name + ': automatic check: ' + info.name + ' asked to sign in, so nothing was copied. Sign in to ' + info.name + ' in Chrome.');
             return;
         }
-        var baseline = settings.onlyNew && !settings.baselineDone;
-        await importFromTab(tab.id, { auto: true, baselineOnly: baseline, collect: { scrolls: baseline ? 10 : 6, stopWhenKnown: true } });
+        var baseline = settings.onlyNew && !settings[baselineKey(site)];
+        await importFromTab(tab.id, { site: site, auto: true, baselineOnly: baseline, collect: { scrolls: baseline ? 10 : 6, stopWhenKnown: true, pieceMax: site === 'instagram' ? 12 : 40 } });
     } catch (e) {
-        await log('Automatic check failed: ' + (e && e.message || e));
+        await log(info.name + ': automatic check failed: ' + (e && e.message || e));
     } finally {
         if (tab) { try { await chrome.tabs.remove(tab.id); } catch (e) { /* already closed */ } }
     }
@@ -283,11 +310,19 @@ chrome.storage.onChanged.addListener(function (changes, area) {
     if (changes.autoMinutes && changes.autoMinutes.oldValue !== changes.autoMinutes.newValue) {
         scheduleAlarm();
         // Turning automatic copying on starts from the posts that are there now.
-        if (!changes.autoMinutes.oldValue && changes.autoMinutes.newValue > 0) chrome.storage.local.set({ baselineDone: false });
+        if (!changes.autoMinutes.oldValue && changes.autoMinutes.newValue > 0) {
+            var all = {};
+            Object.keys(OWNBOOK_SITES).forEach(function (site) { all[baselineKey(site)] = false; });
+            chrome.storage.local.set(all);
+        }
     }
-    if (changes.profileUrl && changes.profileUrl.oldValue !== changes.profileUrl.newValue) {
-        chrome.storage.local.set({ baselineDone: false });
-    }
+    Object.keys(OWNBOOK_SITES).forEach(function (site) {
+        var f = OWNBOOK_SITES[site].field;
+        if (changes[f] && changes[f].oldValue !== changes[f].newValue) {
+            var one = {}; one[baselineKey(site)] = false;
+            chrome.storage.local.set(one);
+        }
+    });
 });
 
 chrome.runtime.onInstalled.addListener(async function () {
@@ -313,7 +348,11 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
                     reply({ ok: false, text: 'The site answered ' + res.status + '. Check the address.' });
                 }
             } else if (msg.type === 'importTab') {
-                var r = await importFromTab(msg.tabId);
+                var site = msg.site;
+                if (!site && chrome.tabs.get) {
+                    try { site = ownbookSiteOf((await chrome.tabs.get(msg.tabId)).url); } catch (e) { /* unknown tab */ }
+                }
+                var r = await importFromTab(msg.tabId, { site: site || 'facebook' });
                 reply({ ok: true, text: (r.stopped ? 'Stopped. ' : '') + 'Sent ' + r.sent + ' of ' + r.found + ' posts found.' });
             } else if (msg.type === 'stop') {
                 await chrome.storage.local.set({ stopRequested: true });
@@ -323,7 +362,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
                 reply({ ok: true });
             } else if (msg.type === 'autoNow') {
                 autoRun();
-                reply({ ok: true, text: 'Checking your profile in a background tab.' });
+                reply({ ok: true, text: 'Checking your profiles in a background tab.' });
             } else {
                 reply({ ok: false, text: 'Unknown request.' });
             }

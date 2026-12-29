@@ -27,7 +27,7 @@
                 <a class="btn secondary" href="https://quantum-billing-company.github.io/ownbook/install.html" target="_blank" rel="noopener">{{ __('Read the install guide') }}</a>
                 <a class="btn secondary" href="https://quantum-billing-company.github.io/ownbook/" target="_blank" rel="noopener">{{ __('Project website') }}</a>
             </p>
-            <p class="meta">{{ __('Moving from Facebook? The Ownbook browser extension copies your old posts to your new site.') }}</p>
+            <p class="meta">{{ __('Moving from Facebook, X, Instagram or Threads? The Ownbook Post Copier extension copies your old posts to your new site.') }}</p>
         </article>
     </main>
     @include('site._sidebar')

@@ -2,70 +2,121 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Copy my Facebook posts</title>
+<title>Ownbook Post Copier</title>
 <style>
-  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; width: 340px; margin: 0; padding: 12px; color: #1c1e21; }
-  h1 { font-size: 15px; margin: 0 0 8px; }
-  label { display: block; font-weight: 600; margin: 8px 0 2px; }
-  input[type=text], input[type=url], input[type=password], input[type=number], select { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #ccd0d5; border-radius: 6px; font: inherit; }
-  .check { font-weight: 400; display: flex; gap: 6px; align-items: center; }
-  .row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  button { padding: 6px 10px; border: 0; border-radius: 6px; background: #1877f2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  button.secondary { background: #e4e6eb; color: #1c1e21; }
-  button:disabled { opacity: .6; cursor: default; }
-  .msg { margin-top: 8px; min-height: 1.4em; }
-  .msg.err { color: #c0392b; }
-  .hint { color: #65676b; font-size: 12px; margin: 4px 0 0; }
-  #log { margin-top: 8px; max-height: 150px; overflow: auto; background: #f0f2f5; border-radius: 6px; padding: 6px; font-size: 12px; white-space: pre-wrap; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; width: 420px; margin: 0; color: #212529; background: #fff; }
+  header { padding: 12px 16px 0; }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { color: #6c757d; font-size: 13px; margin: 2px 0 10px; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid #dee2e6; padding: 0 12px; }
+  .tabs button { flex: 1; padding: 8px 4px; background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; color: #0d6efd; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: -1px; white-space: nowrap; }
+  .tabs button:hover { background: #f1f5ff; }
+  .tabs button.active { color: #212529; background: #fff; border-color: #dee2e6 #dee2e6 #fff; }
+  .tabs .ok { color: #198754; margin-inline-start: 3px; }
+  .panel { display: none; padding: 12px 16px 4px; }
+  .panel.active { display: block; }
+  label.form-label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 5px; }
+  .panel > label.form-label:first-child { margin-top: 2px; }
+  .form-control, .form-select { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 15px; line-height: 1.5; color: #212529; background: #fff; border: 1px solid #ced4da; border-radius: 6px; transition: border-color .15s, box-shadow .15s; }
+  .form-control:focus, .form-select:focus { border-color: #86b7fe; outline: 0; box-shadow: 0 0 0 4px rgba(13, 110, 253, .25); }
+  .form-control::placeholder { color: #9aa0a6; }
+  .form-check { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 14px; }
+  .form-check input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: #0d6efd; }
+  .hint { color: #6c757d; font-size: 13px; margin: 5px 0 0; }
+  .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border: 1px solid #0d6efd; border-radius: 6px; background: #0d6efd; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0b5ed7; }
+  .btn.secondary { background: #fff; color: #212529; border-color: #ced4da; }
+  .btn.secondary:hover { background: #f8f9fa; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  footer { padding: 4px 16px 14px; border-top: 1px solid #dee2e6; margin-top: 12px; }
+  .msg { margin-top: 10px; min-height: 1.5em; font-size: 14px; }
+  .msg.err { color: #b02a37; }
+  #log { margin-top: 8px; max-height: 160px; overflow: auto; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 8px; font-size: 13px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
-<h1>Copy my Facebook posts to my site</h1>
+<header>
+  <h1>Ownbook Post Copier</h1>
+  <p class="sub">Copies the posts you wrote to your own Ownbook site.</p>
+</header>
 
-<label for="siteUrl">Your site's address</label>
-<input type="url" id="siteUrl" placeholder="https://example.com">
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="site" id="tab-site">Your site</button>
+  <button role="tab" data-tab="facebook" id="tab-facebook">Facebook</button>
+  <button role="tab" data-tab="x" id="tab-x">X</button>
+  <button role="tab" data-tab="instagram" id="tab-instagram">Instagram</button>
+  <button role="tab" data-tab="threads" id="tab-threads">Threads</button>
+</nav>
 
-<label for="token">Key from your site's dashboard</label>
-<input type="password" id="token" placeholder="imp_…" autocomplete="off">
+<section class="panel" id="panel-site" role="tabpanel">
+  <label class="form-label" for="siteUrl">Your site's address</label>
+  <input class="form-control" type="url" id="siteUrl" placeholder="https://example.com">
 
-<label for="profileUrl">Your Facebook profile address</label>
-<input type="url" id="profileUrl" placeholder="https://www.facebook.com/your.name">
-<p class="hint">Only posts written by this profile are copied.</p>
+  <label class="form-label" for="token">Key from your site's dashboard</label>
+  <input class="form-control" type="password" id="token" placeholder="imp_…" autocomplete="off">
 
-<label for="ownerName">Your name as Facebook shows it (optional)</label>
-<input type="text" id="ownerName" dir="auto">
+  <label class="form-check"><input type="checkbox" id="publishNow"> Publish copied posts right away (otherwise they wait as drafts)</label>
 
-<label class="check"><input type="checkbox" id="publishNow"> Publish copied posts right away (otherwise they wait as drafts)</label>
+  <label class="form-label" for="autoMinutes">Copy new posts automatically</label>
+  <select class="form-select" id="autoMinutes">
+    <option value="0">Off</option>
+    <option value="30">Every 30 minutes</option>
+    <option value="60">Every hour</option>
+    <option value="180">Every 3 hours</option>
+    <option value="720">Twice a day</option>
+  </select>
+  <label class="form-check"><input type="checkbox" id="onlyNew" checked> Copy only posts newer than when automatic copying is turned on (Copy from this tab copies older posts)</label>
 
-<label for="maxPosts">Most posts per automatic check</label>
-<input type="number" id="maxPosts" min="1" max="200" value="20">
+  <label class="form-label" for="maxPosts">Most posts per automatic check</label>
+  <input class="form-control" type="number" id="maxPosts" min="1" max="200" value="20">
+  <p class="hint">Automatic copying works while Chrome is open and you are signed in. It opens each profile you entered in a background tab for a moment.</p>
 
-<label for="autoMinutes">Copy new posts automatically</label>
-<select id="autoMinutes">
-  <option value="0">Off</option>
-  <option value="30">Every 30 minutes</option>
-  <option value="60">Every hour</option>
-  <option value="180">Every 3 hours</option>
-  <option value="720">Twice a day</option>
-</select>
-<label class="check"><input type="checkbox" id="onlyNew" checked> Automatic copying copies only posts newer than when you turn it on (Copy from this tab copies older posts)</label>
-<p class="hint">Automatic copying works while Chrome is open and you are signed in to Facebook. It opens your profile in a background tab for a moment.</p>
+  <div class="row">
+    <button class="btn secondary" id="test">Test connection</button>
+    <button class="btn secondary" id="autoNow">Check for new posts now</button>
+  </div>
+</section>
 
-<p class="hint">What you type is kept as you type, even if this window closes.</p>
-<div class="row">
-  <button id="save">Save</button>
-  <button id="test" class="secondary">Test connection</button>
-</div>
-<div class="row">
-  <button id="importTab">Copy from this tab</button>
-  <button id="autoNow" class="secondary">Check for new posts now</button>
-</div>
-<p class="hint">Copy from this tab scrolls to the end of your profile and sends posts as it finds them. Keep the tab open; you can close this window.</p>
-<div class="row">
-  <button id="stop" class="secondary">Stop copying</button>
-</div>
-<div id="msg" class="msg"></div>
-<div id="log"></div>
+<section class="panel" id="panel-facebook" role="tabpanel">
+  <label class="form-label" for="profileUrl">Your Facebook profile address</label>
+  <input class="form-control" type="url" id="profileUrl" placeholder="https://www.facebook.com/your.name">
+  <label class="form-label" for="ownerName">Your name as Facebook shows it (optional)</label>
+  <input class="form-control" type="text" id="ownerName" dir="auto">
+  <p class="hint">Only posts written by this profile are copied. Shares are copied with a link to the original post.</p>
+</section>
+
+<section class="panel" id="panel-x" role="tabpanel">
+  <label class="form-label" for="xProfileUrl">Your X profile address</label>
+  <input class="form-control" type="url" id="xProfileUrl" placeholder="https://x.com/your_name">
+  <p class="hint">Copies your posts, with pictures and the date. Reposts are copied with a link to the original. Long posts that X cuts short keep a link to the full post.</p>
+</section>
+
+<section class="panel" id="panel-instagram" role="tabpanel">
+  <label class="form-label" for="instagramProfileUrl">Your Instagram profile address</label>
+  <input class="form-control" type="url" id="instagramProfileUrl" placeholder="https://www.instagram.com/your.name">
+  <p class="hint">Opens each post to copy its caption, date and every picture. Videos and reels show Instagram's own player on your site.</p>
+</section>
+
+<section class="panel" id="panel-threads" role="tabpanel">
+  <label class="form-label" for="threadsProfileUrl">Your Threads profile address</label>
+  <input class="form-control" type="url" id="threadsProfileUrl" placeholder="https://www.threads.com/@your.name">
+  <p class="hint">Copies your posts with pictures and the date. Reposts are copied with a link to the original.</p>
+</section>
+
+<footer>
+  <p class="hint">What you type is kept as you type, even if this window closes.</p>
+  <div class="row">
+    <button class="btn" id="save">Save</button>
+    <button class="btn" id="importTab">Copy from this tab</button>
+    <button class="btn secondary" id="stop">Stop copying</button>
+  </div>
+  <p class="hint">Open your profile on Facebook, X, Instagram or Threads, then press Copy from this tab. It scrolls to the end of your profile and sends posts as it finds them. Keep the tab open; you can close this window.</p>
+  <div id="msg" class="msg"></div>
+  <div id="log"></div>
+</footer>
+<script src="sites/list.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

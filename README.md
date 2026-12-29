@@ -314,18 +314,21 @@ hours) to show whether the site is listed. Code: `App\Support\Directory`,
   back into emoji characters.)
 - The Chrome extension ([Chrome Web Store](https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde),
   [ownbook-extension.zip](https://quantum-billing-company.github.io/ownbook/download/ownbook-extension.zip),
-  or the `browser-extension` folder here) copies the posts you wrote yourself from your
-  Facebook profile, and can check for new ones every so often while Chrome is open.
-  1. In the dashboard, under Facebook browser extension, press Make a key and copy it.
+  or the `browser-extension` folder here), called Ownbook Post Copier since 1.1.0,
+  copies the posts you wrote yourself on Facebook, X, Instagram and Threads, and can
+  check for new ones every so often while Chrome is open.
+  1. In the dashboard, under Ownbook Post Copier, press Make a key and copy it.
   2. Open `chrome://extensions`, turn on Developer mode, press Load unpacked and
      choose the unzipped extension folder.
-  3. Open the extension, enter your site address, the key and your Facebook profile
-     address, and press Test connection.
-  4. Open your Facebook profile and press Copy from this tab, or choose how often to
-     copy new posts automatically.
-- Facebook videos are shown with Facebook's own player, not copied.
-- Facebook changes its page layout often; if the extension finds no posts, it may need
-  an update.
+  3. Open the extension. Under Your site, enter your site address and the key, and
+     press Test connection. On the Facebook, X, Instagram or Threads tab, enter your
+     profile address and press Save.
+  4. Open that profile and press Copy from this tab, or choose how often to copy new
+     posts automatically.
+- Facebook and Instagram videos are shown with their own player, not copied. Posts from
+  X, Instagram and Threads keep their date.
+- These sites change their page layout often; if the extension finds no posts, it may
+  need an update.
 
 ## Email
 
@@ -503,6 +506,13 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (Ownbook Post Copier)
+
+- The Chrome extension is now **Ownbook Post Copier** (1.1.0). It copies from X,
+  Instagram and Threads as well as Facebook, with each post's date; reposts and quotes
+  link to the original. Its window has one tab per site. The dashboard card and the
+  website use the new name.
 
 ### 2026-12-29 (Mastodon and the fediverse)
 
