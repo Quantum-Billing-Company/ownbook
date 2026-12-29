@@ -77,7 +77,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Runs can finish out of order. When main already has a newer commit, its own run
+      # deploys it; this older one must not go live after it.
+      - name: Stop if main has a newer commit
+        id: tip
+        run: |
+          git fetch --quiet --depth=1 origin main
+          if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main has moved on to $(git rev-parse --short FETCH_HEAD); that run deploys it."
+          fi
+
       - uses: shivammathur/setup-php@v2
+        if: steps.tip.outputs.latest == 'true'
         with:
           php-version: '8.5'
           extensions: mbstring, zip, gd, curl, fileinfo
@@ -85,18 +99,21 @@ jobs:
           tools: composer:v2
 
       - name: Build the release zip
+        if: steps.tip.outputs.latest == 'true'
         run: |
           version="$(tr -d '[:space:]' < VERSION)-${GITHUB_RUN_NUMBER}"
           echo "DEPLOY_VERSION=$version" >> "$GITHUB_ENV"
           OWNBOOK_VERSION="$version" scripts/build-release.sh
 
       - uses: actions/upload-artifact@v4
+        if: steps.tip.outputs.latest == 'true'
         with:
           name: ownbook-${{ env.DEPLOY_VERSION }}
           path: dist/ownbook-${{ env.DEPLOY_VERSION }}.zip*
           retention-days: 14
 
       - name: Deploy to faceprintlab.com
+        if: steps.tip.outputs.latest == 'true'
         env:
           CPANEL_HOST: faceprintlab.com
           SITE_URL: https://faceprintlab.com
@@ -111,10 +128,12 @@ jobs:
           scripts/deploy-cpanel.sh "dist/ownbook-$DEPLOY_VERSION.zip" "$DEPLOY_VERSION"
 
       - name: Check that AI apps can find the owner sign-in (OAuth)
+        if: steps.tip.outputs.latest == 'true'
         continue-on-error: true
         run: scripts/check-oauth.sh https://faceprintlab.com
 
       - name: Look at how the host handles /.well-known/ (read-only)
+        if: steps.tip.outputs.latest == 'true'
         continue-on-error: true
         env:
           CPANEL_HOST: faceprintlab.com
@@ -145,7 +164,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Runs can finish out of order. When main already has a newer commit, its own run
+      # deploys it; this older one must not go live after it.
+      - name: Stop if main has a newer commit
+        id: tip
+        run: |
+          git fetch --quiet --depth=1 origin main
+          if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main has moved on to $(git rev-parse --short FETCH_HEAD); that run deploys it."
+          fi
+
       - uses: shivammathur/setup-php@v2
+        if: steps.tip.outputs.latest == 'true'
         with:
           php-version: '8.5'
           extensions: mbstring, zip, gd, curl, fileinfo
@@ -153,6 +186,7 @@ jobs:
           tools: composer:v2
 
       - name: Build the zips and the site
+        if: steps.tip.outputs.latest == 'true'
         run: |
           version="$(tr -d '[:space:]' < VERSION)-${GITHUB_RUN_NUMBER}"
           OWNBOOK_VERSION="$version" scripts/build-release.sh
@@ -167,8 +201,11 @@ jobs:
           ls -la _site/download
 
       - uses: actions/configure-pages@v5
+        if: steps.tip.outputs.latest == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.tip.outputs.latest == 'true'
         with:
           path: _site
       - id: pages
+        if: steps.tip.outputs.latest == 'true'
         uses: actions/deploy-pages@v4

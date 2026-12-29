@@ -83,6 +83,15 @@ if [ "$active" = "$version" ]; then
     echo "Version $version is already running. Nothing to do."
     exit 0
 fi
+# Never go back to an older build of the same version: CI runs can finish out of order
+# (a slow run that started earlier must not replace a newer one that is already live).
+# FORCE_DEPLOY=1 allows it on purpose, for a rollback.
+if [ "${FORCE_DEPLOY:-}" != 1 ] && [ "${active%-*}" = "${version%-*}" ] \
+    && [[ "${active##*-}" =~ ^[0-9]+$ ]] && [[ "${version##*-}" =~ ^[0-9]+$ ]] \
+    && [ "${active##*-}" -gt "${version##*-}" ]; then
+    echo "::notice::The site already runs the newer build $active, so $version was not deployed."
+    exit 0
+fi
 
 unzip -l "$zip" "ownbook/releases/$version/VERSION" >/dev/null 2>&1 || fail "$zip does not hold releases/$version"
 manifest="$(unzip -p "$zip" "ownbook/releases/$version/SHA256SUMS" | sha256sum | cut -d' ' -f1)"

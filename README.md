@@ -453,6 +453,14 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2026-12-29 (deploys in order)
+
+- An older CI run could finish after a newer one and put an older build back on the
+  live site (0.1.0-39 replaced 0.1.0-41 and -42). Now the `deploy` and `website` jobs
+  stop when main already has a newer commit, and `scripts/deploy-cpanel.sh` refuses to
+  replace a newer build of the same version with an older one (`FORCE_DEPLOY=1` for a
+  deliberate rollback).
+
 ### 2026-12-29 (Reader list)
 
 - New sites can ask to join the Ownbook Reader app's list of sites: a box in the installer
