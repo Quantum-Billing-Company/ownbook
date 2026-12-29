@@ -59,4 +59,19 @@ for path in "/.well-known/webfinger?resource=acct:check@$host" /.well-known/node
     /ownbook-no-such-page /up; do
     probe "$path"
 done
+
+# Does the host serve a plain file from the document root's .well-known folder?
+# Writes a small test file, asks for it, and removes it again.
+if [ -n "$root" ]; then
+    uapi Fileman save_file_content --data-urlencode dir="$root/.well-known" --data-urlencode file=ownbook-test \
+        --data-urlencode content='{"ownbook":"test"}' | jq -c '{status, errors}'
+    probe /.well-known/ownbook-test
+    probe "/.well-known/ownbook-test?resource=acct:x@$host"
+    curl -sS --max-time 30 -H "$auth" -G "$api/json-api/cpanel" \
+        --data-urlencode cpanel_jsonapi_user="$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+        --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop \
+        --data-urlencode op=unlink --data-urlencode sourcefiles="$root/.well-known/ownbook-test" \
+        --data-urlencode doubledecode=0 | jq -c '.cpanelresult.data // .cpanelresult.error'
+    probe /.well-known/ownbook-test
+fi
 exit 0
