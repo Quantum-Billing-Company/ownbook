@@ -216,6 +216,13 @@ You can see and remove connected apps in the dashboard.
   reaction per person, and picking it again removes it. Each post shows its top three
   reactions and the total. Click that total to see who reacted with what. Visitors'
   assistants react with the `like` tool (`reaction`: `love`, `haha`...).
+- See how posts are doing in the dashboard's **Post stats** box: views, reactions and
+  comments for the last 7 days, 30 days, 12 months or all time, views per day, and the
+  most viewed, most reacted and most commented posts. Under each post you (and only you)
+  see its views. Ask your AI too: "Which posts did people like this week?" (`post_stats`).
+  Views are counted on your own server: one view per person per post each day; search
+  engines, link previews, feed readers and your own visits don't count. No cookies, no
+  trackers, nothing sent anywhere.
 - Pick the site's font (Zain, Cairo, Noto Kufi Arabic or the device's own), base text
   size and line height in the dashboard under **Settings**, **Look**. There you can also hide the
   "Want a site like this?" box in the sidebar.
@@ -419,6 +426,27 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (post stats)
+
+- **Simple stats**: views and reactions per post, counted on the site itself
+  (`App\Support\PostStats`). A view is a visit to a post's page, once per person per
+  post per day. Not counted: the owner, drafts, browsers that only prefetch, and
+  anything whose browser name doesn't start with `Mozilla/` or names a bot, preview
+  fetcher, feed reader or script (`PostStats::isBot`).
+- Privacy: no cookie, no IP address stored. To count a person once a day, `post_viewers`
+  keeps a hash of day, post, IP and browser name mixed with the app key; rows older than
+  yesterday are deleted (once a day, on the next view). Totals live in
+  `posts.views_count` and `post_view_days` (post, day, views).
+- Dashboard: **Post stats** box (period 7 days / 30 days / 12 months / all time, totals,
+  views per day chart, posts sorted by views, reactions, comments or newest), works
+  without JavaScript. "Views, last 30 days" in the Site box. Under each post the owner
+  sees "👁 N views".
+- Owner MCP: new `post_stats` tool (period, sort, limit, views per day); `get_post`
+  returns `stats` and `list_posts` returns `views` for the owner only; `site_overview`
+  has views for 7 days, 30 days and all time. Visitors' tools show no view counts.
+- Migration `2026_12_29_000100_add_post_views` (SQLite and MySQL/MariaDB);
+  `tests/post-stats.php`.
 
 ### 2026-12-29 (Zain, line height)
 

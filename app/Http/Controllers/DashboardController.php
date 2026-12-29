@@ -34,7 +34,20 @@ class DashboardController extends Controller
             ->filter(fn ($a) => $a['client'] !== null)
             ->values();
 
+        $statsDays = \App\Support\PostStats::normalizePeriod($request->query('stats_days', 30));
+        $statsSort = in_array($request->query('stats_sort'), \App\Support\PostStats::SORTS, true) ? $request->query('stats_sort') : 'views';
+        $statsLimit = $request->boolean('stats_all') ? 100 : 10;
+
         return view('dashboard', [
+            'postStats' => [
+                'days' => $statsDays,
+                'sort' => $statsSort,
+                'limit' => $statsLimit,
+                'totals' => \App\Support\PostStats::totals($statsDays),
+                'daily' => \App\Support\PostStats::daily($statsDays),
+                'rows' => \App\Support\PostStats::posts($statsDays, $statsSort, $statsLimit),
+                'published' => Post::published()->count(),
+            ],
             'settings' => Setting::publicValues(),
             'hasImportToken' => Setting::get('import_token_hash') !== '',
             'importTokenHint' => Setting::get('import_token_hint'),
@@ -47,6 +60,7 @@ class DashboardController extends Controller
                 'Drafts' => Post::where('status', 'draft')->count(),
                 'Uncategorized' => Post::uncategorized()->count(),
                 'Comments waiting' => Comment::where('status', Comment::PENDING)->count(),
+                'Views, last 30 days' => \App\Support\PostStats::totals(30)['views'],
             ],
             'apps' => $apps,
             'apiKeys' => \App\Models\ApiKey::where('user_id', $request->user()->id)->latest('id')->get(),

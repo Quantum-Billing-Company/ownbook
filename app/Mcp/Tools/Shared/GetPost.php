@@ -45,6 +45,7 @@ class GetPost extends BaseTool
 
         if ($owner) {
             $result['comments_waiting'] = $post->comments()->whereIn('status', [Comment::PENDING, Comment::UNVERIFIED])->count();
+            $result['stats'] = \App\Support\PostStats::forPost($post);
         }
 
         return $this->result($result);

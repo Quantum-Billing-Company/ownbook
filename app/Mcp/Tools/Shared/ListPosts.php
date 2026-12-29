@@ -77,7 +77,7 @@ class ListPosts extends BaseTool
             'per_page' => $perPage,
             'total' => $total,
             'has_more' => $page * $perPage < $total,
-            'posts' => $posts->map(fn (Post $p) => $p->toSummary())->all(),
+            'posts' => $posts->map(fn (Post $p) => $p->toSummary() + ($owner ? ['views' => (int) $p->views_count] : []))->all(),
         ]);
     }
 

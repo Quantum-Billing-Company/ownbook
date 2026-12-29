@@ -121,6 +121,9 @@
         @endif
         <a href="{{ $post->url() }}#comments" style="color:inherit">💬 {{ trans_choice(':count comment|:count comments', $post->comments_count) }}</a>
         <span>↗ {{ trans_choice(':count share|:count shares', $post->shares_count) }}</span>
+        @if (auth()->user()?->is_owner && $post->isPublished())
+            <a href="{{ route('dashboard') }}#stats" style="color:inherit" title="{{ __('Only you can see this. People who opened this post, once a day each.') }}">👁 {{ trans_choice(':count view|:count views', (int) $post->views_count) }}</a>
+        @endif
         @if (auth()->user()?->is_owner)
             <form class="delete-form" method="post" action="{{ route('post.publish', $post) }}" style="margin-inline-start:auto">
                 @csrf

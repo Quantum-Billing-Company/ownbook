@@ -39,7 +39,12 @@ class Post extends Model
     protected static function booted(): void
     {
         // Remove the stored files too (the database removes the rows on its own).
-        static::deleting(fn (Post $post) => $post->attachments()->get()->each->delete());
+        static::deleting(function (Post $post) {
+            $post->attachments()->get()->each->delete();
+            // The database removes these too where it can; hosts with foreign keys off need it here.
+            \Illuminate\Support\Facades\DB::table('post_view_days')->where('post_id', $post->id)->delete();
+            \Illuminate\Support\Facades\DB::table('post_viewers')->where('post_id', $post->id)->delete();
+        });
     }
 
     public function user(): BelongsTo

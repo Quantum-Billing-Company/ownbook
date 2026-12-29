@@ -64,6 +64,10 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   (`reaction` column) with totals in `posts.likes_count` and `posts.reaction_counts`.
   Change them only through `SocialService::react()`, which recounts both; website and
   MCP use it alike.
+- Post views are counted only by `App\Support\PostStats::recordView` (called from
+  `SiteController::post`): once per person per post per day, never the owner or bots,
+  no cookie, no IP stored (`post_viewers` holds a day-salted hash, pruned daily). Views
+  are for the owner only; don't show them to visitors or in public MCP tools.
 - `/mcp/owner` accepts OAuth (Passport) tokens and owner API keys (`obk_...`,
   `App\Models\ApiKey`, checked by `OwnerApiKey` middleware before `auth:api`). Never
   store or log a key in plain text; it is shown once. Both `.htaccess` files pass the

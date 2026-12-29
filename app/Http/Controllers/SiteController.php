@@ -61,12 +61,13 @@ class SiteController extends Controller
         ]);
     }
 
-    public function post(string $slug): View
+    public function post(Request $request, string $slug): View
     {
         $post = Post::with(['category', 'hashtags', 'user', 'attachments'])->where('slug', $slug)->firstOrFail();
         abort_unless($post->isPublished() || auth()->user()?->is_owner, 404);
 
         $post->resolveFacebookLinkOnce();
+        \App\Support\PostStats::recordView($post, $request);
 
         $comments = $post->comments()
             ->whereNull('parent_id')

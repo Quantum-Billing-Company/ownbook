@@ -1,7 +1,21 @@
 @extends('layouts.app', ['title' => __('Dashboard')])
 
 @push('head')
-<style>{!! \App\Support\Fonts::faceCss() !!} .font-preview { margin:8px 0 4px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; } .font-preview > div { padding:4px 0; border-bottom:1px solid var(--line); } .font-preview > div:last-child { border-bottom:none; } .font-preview [dir=rtl] { text-align:right; } .font-preview [dir=ltr] { text-align:left; }</style>
+<style>{!! \App\Support\Fonts::faceCss() !!} .font-preview { margin:8px 0 4px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; } .font-preview > div { padding:4px 0; border-bottom:1px solid var(--line); } .font-preview > div:last-child { border-bottom:none; } .font-preview [dir=rtl] { text-align:right; } .font-preview [dir=ltr] { text-align:left; }
+.stats-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+.stats-totals > div { border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; }
+.stats-totals strong { display:block; font-size:1.6rem; line-height:1.2; }
+.stats-totals span { color:var(--muted); font-size:.85rem; }
+.stats-chart { display:flex; align-items:flex-end; gap:2px; block-size:90px; margin-top:12px; padding:0 2px; border-bottom:1px solid var(--line); }
+.stats-chart > span { flex:1; block-size:100%; display:flex; align-items:flex-end; min-inline-size:2px; }
+.stats-chart > span:hover i { opacity:.7; }
+.stats-chart i { display:block; inline-size:100%; background:var(--blue); border-radius:3px 3px 0 0; }
+.stats-chart-axis { display:flex; justify-content:space-between; margin:2px 0 10px; font-size:.75rem; }
+.stats-table-wrap { overflow-x:auto; }
+.stats-table th, .stats-table td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:end; vertical-align:top; white-space:nowrap; }
+.stats-table th { color:var(--muted); font-size:.8rem; font-weight:600; }
+.stats-table th:first-child, .stats-table td:first-child { text-align:start; white-space:normal; inline-size:100%; }
+.stats-table .meta { font-size:.75rem; }</style>
 @endpush
 
 @section('body')
@@ -11,6 +25,8 @@
         @if ($errors->any())<div class="alert err">{{ __($errors->first()) }}</div>@endif
 
         @include('site._composer', ['categories' => $categories, 'uploadLimit' => $uploadLimit])
+
+        @include('dashboard._stats')
 
         <div class="card" id="connect">
             <h2 style="margin-top:0">{{ __('Connect your AI assistant') }}</h2>
