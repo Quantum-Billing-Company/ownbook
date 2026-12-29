@@ -72,4 +72,34 @@ dig +short A "$host" 2>/dev/null | sed 's/^/A  /'
 echo "--- all headers of /.well-known/webfinger"
 curl -sS -o /dev/null -D - --max-time 30 "$url/.well-known/webfinger" | tr -d '\r' | grep -iv '^set-cookie' || true
 probe /ap/webfinger?resource=acct:check@$host
+
+# One-time test (Dec 29): does a .htaccess in the document root's .well-known folder
+# get read? It sends everything except the SSL checks to Ownbook. Removed again unless
+# WebFinger then reaches the site.
+if [ -n "$root" ] && [ "${WELL_KNOWN_HTACCESS_TEST:-}" = 1 ]; then
+    rules='# Ownbook: send /.well-known/ addresses (WebFinger, NodeInfo, OAuth) to the site.
+# The SSL certificate checks stay as they are.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(acme-challenge|pki-validation|cpanel-dcv)/ - [L]
+    RewriteRule ^ /public/index.php [L]
+</IfModule>'
+    echo "--- writing <root>/.well-known/.htaccess"
+    uapi Fileman save_file_content --data-urlencode dir="$root/.well-known" --data-urlencode file=.htaccess \
+        --data-urlencode content="$rules" | jq -c '{status, errors}'
+    probe "/.well-known/webfinger?resource=acct:check@$host"
+    probe /.well-known/nodeinfo
+    probe /.well-known/acme-challenge/
+    if curl -sS --max-time 30 "$url/.well-known/nodeinfo" | grep -q '"links"'; then
+        echo "RESULT: the .htaccess works; it stays."
+    else
+        echo "RESULT: the host does not read it; removing it again."
+        curl -sS --max-time 30 -H "$auth" -G "$api/json-api/cpanel" \
+            --data-urlencode cpanel_jsonapi_user="$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+            --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop \
+            --data-urlencode op=unlink --data-urlencode sourcefiles="$root/.well-known/.htaccess" \
+            --data-urlencode doubledecode=0 | jq -c '.cpanelresult.data // .cpanelresult.error'
+        probe /.well-known/acme-challenge/
+    fi
+fi
 exit 0

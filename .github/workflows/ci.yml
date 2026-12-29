@@ -141,6 +141,7 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
           SITE_DIR: ${{ secrets.DEPLOY_SITE_DIR }}
+          WELL_KNOWN_HTACCESS_TEST: 1
         run: scripts/check-well-known.sh
 
   # The project website (docs/) with direct downloads: the ready-to-install zip and the
