@@ -46,9 +46,17 @@ fi
 parent="$(dirname "$root")"
 show "$parent" .htaccess
 
-for path in /.well-known/webfinger?resource=acct:check@$host /.well-known/nodeinfo /.well-known/host-meta /.well-known/ownbook-check; do
-    code="$(curl -sS -o /tmp/wk.body -D /tmp/wk.hdr -w '%{http_code}' --max-time 30 "$url$path" || echo 000)"
-    echo "--- GET $path: HTTP $code $(grep -i '^content-type:' /tmp/wk.hdr | tr -d '\r')"
-    head -c 200 /tmp/wk.body; echo
+probe() { # probe <path>
+    code="$(curl -sS -o /tmp/wk.body -D /tmp/wk.hdr -w '%{http_code}' --max-time 30 "$url$1" || echo 000)"
+    echo "--- GET $1: HTTP $code"
+    grep -i '^content-type:\|^server:\|^x-powered-by:\|^location:\|^x-litespeed\|^set-cookie: [a-z_]*session' /tmp/wk.hdr | tr -d '\r' | sed 's/=.*/=.../'
+    head -c 160 /tmp/wk.body | tr '\n' ' '; echo
+}
+for path in "/.well-known/webfinger?resource=acct:check@$host" /.well-known/nodeinfo /.well-known/host-meta \
+    /.well-known/oauth-protected-resource /.well-known/acme-challenge/ /.well-known/ /.well-known \
+    /public/.well-known/oauth-protected-resource /index.php/.well-known/oauth-protected-resource \
+    /.Well-Known/oauth-protected-resource /%2Ewell-known/oauth-protected-resource \
+    /ownbook-no-such-page /up; do
+    probe "$path"
 done
 exit 0
