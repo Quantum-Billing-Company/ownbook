@@ -114,6 +114,16 @@ jobs:
         continue-on-error: true
         run: scripts/check-oauth.sh https://faceprintlab.com
 
+      - name: Look at how the host handles /.well-known/ (read-only)
+        continue-on-error: true
+        env:
+          CPANEL_HOST: faceprintlab.com
+          SITE_URL: https://faceprintlab.com
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          SITE_DIR: ${{ secrets.DEPLOY_SITE_DIR }}
+        run: scripts/check-well-known.sh
+
   # The project website (docs/) with direct downloads: the ready-to-install zip and the
   # Chrome extension, built from the same main commit that goes live above. Visitors get
   # https://quantum-billing-company.github.io/ownbook/download/ownbook.zip without going
