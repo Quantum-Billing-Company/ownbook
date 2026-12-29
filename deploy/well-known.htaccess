@@ -1,0 +1,7 @@
+# Ownbook: send /.well-known/ addresses (WebFinger, NodeInfo, OAuth) to the site.
+# The SSL certificate checks stay as they are.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(acme-challenge|pki-validation|cpanel-dcv)/ - [L]
+    RewriteRule ^ /public/index.php [L]
+</IfModule>

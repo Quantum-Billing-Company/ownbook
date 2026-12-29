@@ -6,10 +6,9 @@
 # on the way, and asks the site for a few /.well-known/ addresses. It changes
 # nothing on the server.
 #
-# Found on faceprintlab.com (Dec 29): the host answers every address whose path
-# goes through a .well-known folder from its own place (even a plain file put in
-# the document root's .well-known folder is not served), so neither .htaccess
-# rules nor files on the site can reach those addresses. Only the host can.
+# Found on faceprintlab.com (Dec 29): the host skips the site's own .htaccess rules for
+# any path inside a .well-known folder and answers with its own 404 page. A .htaccess
+# inside the document root's .well-known folder is read, though (see below).
 #
 #   scripts/check-well-known.sh
 #
@@ -73,33 +72,25 @@ echo "--- all headers of /.well-known/webfinger"
 curl -sS -o /dev/null -D - --max-time 30 "$url/.well-known/webfinger" | tr -d '\r' | grep -iv '^set-cookie' || true
 probe /ap/webfinger?resource=acct:check@$host
 
-# One-time test (Dec 29): does a .htaccess in the document root's .well-known folder
-# get read? It sends everything except the SSL checks to Ownbook. Removed again unless
-# WebFinger then reaches the site.
-if [ -n "$root" ] && [ "${WELL_KNOWN_HTACCESS_TEST:-}" = 1 ]; then
-    rules='# Ownbook: send /.well-known/ addresses (WebFinger, NodeInfo, OAuth) to the site.
-# The SSL certificate checks stay as they are.
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^(acme-challenge|pki-validation|cpanel-dcv)/ - [L]
-    RewriteRule ^ /public/index.php [L]
-</IfModule>'
-    echo "--- writing <root>/.well-known/.htaccess"
-    uapi Fileman save_file_content --data-urlencode dir="$root/.well-known" --data-urlencode file=.htaccess \
-        --data-urlencode content="$rules" | jq -c '{status, errors}'
-    probe "/.well-known/webfinger?resource=acct:check@$host"
-    probe /.well-known/nodeinfo
-    probe /.well-known/acme-challenge/
-    if curl -sS --max-time 30 "$url/.well-known/nodeinfo" | grep -q '"links"'; then
-        echo "RESULT: the .htaccess works; it stays."
+# faceprintlab.com (Dec 29): the host reads a .htaccess in the document root's
+# .well-known folder, but not the site's own rules, for /.well-known/ addresses. This one
+# sends them to Ownbook and leaves the SSL checks alone. With WELL_KNOWN_HTACCESS=ensure
+# it is written when missing; a different existing file is never replaced.
+if [ -n "$root" ] && [ "${WELL_KNOWN_HTACCESS:-}" = ensure ]; then
+    rules="$(cat "$(dirname "$0")/../deploy/well-known.htaccess")"
+    current="$(uapi Fileman get_file_content -G --data-urlencode dir="$root/.well-known" --data-urlencode file=.htaccess | jq -r '.data.content // empty')"
+    if [ -z "$current" ]; then
+        echo "--- writing <root>/.well-known/.htaccess"
+        uapi Fileman save_file_content --data-urlencode dir="$root/.well-known" --data-urlencode file=.htaccess \
+            --data-urlencode content="$rules" | jq -c '{status, errors}'
+    elif [ "$current" != "$rules" ]; then
+        echo "--- <root>/.well-known/.htaccess exists with other rules; left as it is"
     else
-        echo "RESULT: the host does not read it; removing it again."
-        curl -sS --max-time 30 -H "$auth" -G "$api/json-api/cpanel" \
-            --data-urlencode cpanel_jsonapi_user="$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
-            --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop \
-            --data-urlencode op=unlink --data-urlencode sourcefiles="$root/.well-known/.htaccess" \
-            --data-urlencode doubledecode=0 | jq -c '.cpanelresult.data // .cpanelresult.error'
-        probe /.well-known/acme-challenge/
+        echo "--- <root>/.well-known/.htaccess is in place"
     fi
 fi
+probe "/.well-known/webfinger?resource=$url/ap/actor"
+probe /.well-known/nodeinfo
+probe /.well-known/oauth-protected-resource/mcp/owner
+probe /.well-known/acme-challenge/
 exit 0

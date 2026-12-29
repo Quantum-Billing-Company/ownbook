@@ -104,8 +104,9 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   edits and deletes through the Post/Attachment events in `ActivityPubServiceProvider`.
   Deliveries go out after the response (`app()->terminating`), there is no queue worker.
   `tests/activitypub.php` covers it with a fake server (`Transport` is swapped in the
-  container). faceprintlab.com's host answers every `/.well-known/` path itself, so
-  WebFinger (and OAuth discovery) cannot reach the site there until the host changes it.
+  container). faceprintlab.com's host (HostGator) skips the site's rules for `/.well-known/`
+  paths; `deploy/well-known.htaccess`, kept in the document root's `.well-known/` folder
+  by the deploy, sends them to Ownbook. Don't remove it.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

@@ -390,19 +390,25 @@ feeds. It is on by default; turn it off, or change your user name, in the dashbo
   your backups; with a new key, followers' servers fetch the new one by themselves.
 
 **Some hosts keep `/.well-known/` for themselves.** Fediverse apps find
-`@name@your-site` through `https://your-site/.well-known/webfinger`. Some shared hosts
-answer every address that starts with `/.well-known/` with their own page, before the
-site sees it, and no `.htaccess` rule or file on the site can change that. The dashboard's
-**Check that Mastodon can find this site** button tells you. If it fails, ask your host:
+`@name@your-site` through `https://your-site/.well-known/webfinger`, and AI apps find the
+owner sign-in through `/.well-known/oauth-...`. Some shared hosts (HostGator, for one)
+skip the site's own `.htaccess` rules for any address inside a `.well-known` folder and
+answer with their own "page not found". The dashboard's **Check that Mastodon can find
+this site** button tells you. The fix is one more `.htaccess` file, inside the
+`.well-known` folder of the folder your domain points at (show hidden files in your
+host's file manager; the folder usually exists already, for SSL):
 
-> Please let requests to `/.well-known/webfinger`, `/.well-known/nodeinfo` and
-> `/.well-known/host-meta` (and `/.well-known/oauth-protected-resource` and
-> `/.well-known/oauth-authorization-server`, for AI apps) reach my site's `.htaccess`
-> rules, like any other address. Keep `/.well-known/acme-challenge/` for SSL as it is.
+- your domain points at the `ownbook` folder (the one with `public/` inside): copy
+  [`deploy/well-known.htaccess`](deploy/well-known.htaccess) there as
+  `.well-known/.htaccess`;
+- your domain points at `ownbook/public`: use the same file, but change
+  `/public/index.php` to `/index.php`.
 
-If the domain uses Cloudflare, a redirect rule also works: send
-`/.well-known/webfinger` (keeping the query string) to `/ap/webfinger`, and
-`/.well-known/nodeinfo` to `/ap/nodeinfo`. Mastodon follows redirects there.
+It leaves `/.well-known/acme-challenge/` (SSL certificates) as it is. If your host still
+answers with its own page, ask it to let those addresses reach your site. If the domain
+uses Cloudflare, a redirect rule also works: send `/.well-known/webfinger` (keeping the
+query string) to `/ap/webfinger`, and `/.well-known/nodeinfo` to `/ap/nodeinfo`. Mastodon
+follows redirects there.
 
 Addresses the site answers: `/.well-known/webfinger` (also `/ap/webfinger`),
 `/.well-known/nodeinfo`, `/nodeinfo/2.1`, `/.well-known/host-meta`, the profile
@@ -525,8 +531,9 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 - `site_settings` (owner AI tool) takes `fediverse_enabled` and `fediverse_username`;
   `site_info` shows the fediverse address.
 - New tables `ap_followers`, `ap_deliveries` and the column `posts.federated_at`.
-- CI: `scripts/check-well-known.sh` looks (read-only) at how the live host answers
-  `/.well-known/` addresses after each deploy.
+- `deploy/well-known.htaccess`: for hosts that keep `/.well-known/` for themselves (see
+  above). The faceprintlab.com deploy puts it in place when it is missing, and
+  `scripts/check-well-known.sh` checks the `/.well-known/` addresses after each deploy.
 
 ### 2026-12-29 (deploys in order)
 
