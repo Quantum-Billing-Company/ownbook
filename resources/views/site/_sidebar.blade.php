@@ -16,6 +16,7 @@
             @endif
         </div>
     @endif
+    @include('site._fediverse_follow')
     @if ($sidePinned->isNotEmpty())
         <div class="card pinned-list">
             <h3>📌 {{ __('Pinned') }}</h3>

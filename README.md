@@ -35,6 +35,7 @@ Website: [quantum-billing-company.github.io/ownbook](https://quantum-billing-com
 - [Facebook](#facebook)
 - [Email](#email)
 - [Languages](#languages)
+- [Mastodon and the fediverse](#mastodon-and-the-fediverse)
 - [Build a release from source](#build-a-release-from-source)
 - [Development](#development)
 - [Changes](#changes)
@@ -156,7 +157,8 @@ restores the code, not the database.
 ### Nothing runs in the background
 
 Email is sent during the request (the `sync` queue), so no cron job or worker is
-needed. Sorting posts into categories runs from your AI assistant on a schedule you set
+needed. Posts for fediverse followers go out right after a page has been sent to its
+visitor (see [Mastodon and the fediverse](#mastodon-and-the-fediverse)). Sorting posts into categories runs from your AI assistant on a schedule you set
 there.
 
 ## Connect your AI assistant
@@ -358,6 +360,55 @@ been checked by native speakers yet. Corrections are welcome: each language is o
 Indonesian 1, Russian 3, Arabic 6, the others 2), separated by `|`.
 `php tests/translations.php` checks that every file is complete.
 
+## Mastodon and the fediverse
+
+People on Mastodon, Threads and other fediverse apps (anything that speaks ActivityPub,
+including other Ownbook sites) can follow your site and see your new posts in their own
+feeds. It is on by default; turn it off, or change your user name, in the dashboard under
+**Mastodon and the fediverse**. The AI tool `site_settings` changes the same settings.
+
+- **Your address** is `@name@your-site`, for example `@sara@example.com`. People
+  search for it in their app and press Follow. The sidebar shows it, with a box where a
+  visitor types their own server (for example `mastodon.social`) to follow from there.
+- **What followers get**: posts that become visible from now on, including scheduled
+  ones when their time comes. Edits and deletions reach them too. Posts that were already
+  on the site, and posts dated more than two days back (such as old Facebook posts copied
+  by the extension), are never sent, so followers are not flooded with old posts.
+  Long articles go as their title, the first lines and a link to the site.
+- **Who follows you** is listed in the dashboard, where you can remove someone. The list
+  is not shown to anyone else; the site only tells other servers how many there are.
+- **Replies, likes and boosts** from the fediverse are not shown on the site yet.
+- **No cron needed**: deliveries wait in the `ap_deliveries` table and go out after a
+  page has been answered (PHP-FPM and LiteSpeed answer the visitor first). A failed
+  delivery is tried again over about two days. A site with no visits sends nothing until
+  the next visit; a follow arriving counts as a visit.
+- The site's signing key is made on first use and kept in
+  `storage/app/activitypub/` (`shared/storage/...` on a release install). Keep it in
+  your backups; with a new key, followers' servers fetch the new one by themselves.
+
+**Some hosts keep `/.well-known/` for themselves.** Fediverse apps find
+`@name@your-site` through `https://your-site/.well-known/webfinger`. Some shared hosts
+answer every address that starts with `/.well-known/` with their own page, before the
+site sees it, and no `.htaccess` rule or file on the site can change that. The dashboard's
+**Check that Mastodon can find this site** button tells you. If it fails, ask your host:
+
+> Please let requests to `/.well-known/webfinger`, `/.well-known/nodeinfo` and
+> `/.well-known/host-meta` (and `/.well-known/oauth-protected-resource` and
+> `/.well-known/oauth-authorization-server`, for AI apps) reach my site's `.htaccess`
+> rules, like any other address. Keep `/.well-known/acme-challenge/` for SSL as it is.
+
+If the domain uses Cloudflare, a redirect rule also works: send
+`/.well-known/webfinger` (keeping the query string) to `/ap/webfinger`, and
+`/.well-known/nodeinfo` to `/ap/nodeinfo`. Mastodon follows redirects there.
+
+Addresses the site answers: `/.well-known/webfinger` (also `/ap/webfinger`),
+`/.well-known/nodeinfo`, `/nodeinfo/2.1`, `/.well-known/host-meta`, the profile
+`/ap/actor` (also the home page when asked for `application/activity+json`), its inbox
+`/ap/actor/inbox` and the shared inbox `/ap/inbox` (HTTP signatures required), the
+outbox, followers and following collections, and each post at `/ap/posts/{id}` (also its
+page address). `php tests/activitypub.php` checks follows, signatures and deliveries
+against a pretend server.
+
 ## Build a release from source
 
 You need git, PHP 8.5, Composer, `zip` and `sha256sum`.
@@ -452,6 +503,20 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (Mastodon and the fediverse)
+
+- Mastodon, Threads and other fediverse apps can follow the site (ActivityPub). New posts,
+  edits and deletions reach followers; older posts and old imports are never sent. See
+  [Mastodon and the fediverse](#mastodon-and-the-fediverse).
+- Dashboard: **Mastodon and the fediverse** card (on/off, user name, followers, remove a
+  follower, a check that Mastodon can find the site). Sidebar: a **Follow on Mastodon**
+  card with the address and a "follow from your server" box. All 12 languages.
+- `site_settings` (owner AI tool) takes `fediverse_enabled` and `fediverse_username`;
+  `site_info` shows the fediverse address.
+- New tables `ap_followers`, `ap_deliveries` and the column `posts.federated_at`.
+- CI: `scripts/check-well-known.sh` looks (read-only) at how the live host answers
+  `/.well-known/` addresses after each deploy.
 
 ### 2026-12-29 (deploys in order)
 

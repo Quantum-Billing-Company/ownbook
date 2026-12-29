@@ -169,7 +169,7 @@
         .side h3 { margin:0 0 8px; font-size:1rem; }
         .side ul { list-style:none; margin:0; padding:0; }
         .side li { padding:4px 0; }
-        .connect code, code.block { display:block; background:var(--bg); padding:8px; border-radius:6px; word-break:break-all; font-size:.85rem; margin:6px 0; }
+        .connect code, .fedi-card code, code.block { display:block; background:var(--bg); padding:8px; border-radius:6px; word-break:break-all; font-size:.85rem; margin:6px 0; }
         .btn { display:inline-block; background:var(--blue); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-weight:600; cursor:pointer; font-size:.95rem; }
         .btn.secondary { background:var(--line); color:var(--text); }
         .btn.small { padding:4px 10px; font-size:.8rem; }
@@ -220,6 +220,9 @@
         .side-links a, .side-links summary { color:var(--text); }
         .side-links .mcp-url { font-size:.8rem; color:var(--muted); word-break:break-all; }
         .get-site { text-align:center; }
+        .fedi-form { margin-top:10px; }
+        .fedi-row { display:flex; gap:6px; }
+        .fedi-row input { flex:1; min-width:0; margin:0; }
         .source-link { margin:10px 0 0; font-size:.9rem; }
         .source-link a { color:var(--muted); }
         .source-link a:hover { color:var(--blue); }

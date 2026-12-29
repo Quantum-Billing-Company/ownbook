@@ -6,6 +6,11 @@
 # on the way, and asks the site for a few /.well-known/ addresses. It changes
 # nothing on the server.
 #
+# Found on faceprintlab.com (Dec 29): the host answers every address whose path
+# goes through a .well-known folder from its own place (even a plain file put in
+# the document root's .well-known folder is not served), so neither .htaccess
+# rules nor files on the site can reach those addresses. Only the host can.
+#
 #   scripts/check-well-known.sh
 #
 # Uses the same variables as deploy-cpanel.sh: CPANEL_HOST, CPANEL_USER,
@@ -60,18 +65,11 @@ for path in "/.well-known/webfinger?resource=acct:check@$host" /.well-known/node
     probe "$path"
 done
 
-# Does the host serve a plain file from the document root's .well-known folder?
-# Writes a small test file, asks for it, and removes it again.
-if [ -n "$root" ]; then
-    uapi Fileman save_file_content --data-urlencode dir="$root/.well-known" --data-urlencode file=ownbook-test \
-        --data-urlencode content='{"ownbook":"test"}' | jq -c '{status, errors}'
-    probe /.well-known/ownbook-test
-    probe "/.well-known/ownbook-test?resource=acct:x@$host"
-    curl -sS --max-time 30 -H "$auth" -G "$api/json-api/cpanel" \
-        --data-urlencode cpanel_jsonapi_user="$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
-        --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop \
-        --data-urlencode op=unlink --data-urlencode sourcefiles="$root/.well-known/ownbook-test" \
-        --data-urlencode doubledecode=0 | jq -c '.cpanelresult.data // .cpanelresult.error'
-    probe /.well-known/ownbook-test
-fi
+# Who answers the domain (a CDN such as Cloudflare can redirect /.well-known/ addresses).
+echo "--- DNS"
+dig +short NS "$host" 2>/dev/null | sed 's/^/NS /'
+dig +short A "$host" 2>/dev/null | sed 's/^/A  /'
+echo "--- all headers of /.well-known/webfinger"
+curl -sS -o /dev/null -D - --max-time 30 "$url/.well-known/webfinger" | tr -d '\r' | grep -iv '^set-cookie' || true
+probe /ap/webfinger?resource=acct:check@$host
 exit 0

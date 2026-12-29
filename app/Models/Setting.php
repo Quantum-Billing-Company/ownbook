@@ -43,6 +43,11 @@ class Setting extends Model
         'directory_status' => ['string', ''],
         'directory_error' => ['string', ''],
         'directory_asked_at' => ['string', ''],
+        // ActivityPub: Mastodon, Threads and other fediverse apps can follow the site.
+        'activitypub_enabled' => ['bool', true],
+        'activitypub_username' => ['string', ''],
+        'activitypub_since' => ['string', ''],
+        'activitypub_profile_hash' => ['string', ''],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
@@ -65,7 +70,7 @@ class Setting extends Model
     public static function publicValues(): array
     {
         $values = static::all_values();
-        unset($values['import_token_hash'], $values['directory_proof']);
+        unset($values['import_token_hash'], $values['directory_proof'], $values['activitypub_profile_hash']);
 
         return $values;
     }

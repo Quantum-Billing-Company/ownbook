@@ -32,6 +32,7 @@ class SiteInfo extends BaseTool
             'owner' => $owner?->name,
             'url' => url('/'),
             'feed_url' => route('feed'),
+            'fediverse_handle' => \App\Support\ActivityPub\Federation::enabled() ? \App\Support\ActivityPub\Federation::handle() : null,
             'posts' => Post::published()->count(),
             'last_post_at' => Post::published()->max('published_at'),
             'categories' => Category::withCount(['posts' => fn ($q) => $q->published()])

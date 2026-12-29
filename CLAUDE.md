@@ -95,6 +95,16 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   ownbook-feed opens a pull request that the owner merges. Never put a GitHub token in the
   software or in a site's settings. If the request or list format changes, change
   `scripts/join_requests.py` in ownbook-feed too.
+- ActivityPub (Mastodon, Threads) lives in `app/Support/ActivityPub` and
+  `routes/activitypub.php` (no session or CSRF; inbox requests need an HTTP signature).
+  Ids other servers keep must never change: the actor is `/ap/actor`, a post is
+  `/ap/posts/{id}`. New posts reach followers through `Outbox::sweep()` (only posts that
+  become visible after the feature was on and dated within 48 hours, never old imports);
+  edits and deletes through the Post/Attachment events in `ActivityPubServiceProvider`.
+  Deliveries go out after the response (`app()->terminating`), there is no queue worker.
+  `tests/activitypub.php` covers it with a fake server (`Transport` is swapped in the
+  container). faceprintlab.com's host answers every `/.well-known/` path itself, so
+  WebFinger (and OAuth discovery) cannot reach the site there until the host changes it.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

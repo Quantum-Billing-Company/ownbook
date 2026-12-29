@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('site_settings')]
-#[Description('Read or change the site settings: title, description, the owner\'s display name, whether comments and likes are on, whether anonymous comments are allowed, comment moderation rules, and whether people can sign up as members. Pass only the settings to change; call with no arguments to read them.')]
+#[Description('Read or change the site settings: title, description, the owner\'s display name, whether comments and likes are on, whether anonymous comments are allowed, comment moderation rules, whether people can sign up as members, and whether Mastodon and other fediverse apps can follow the site. Pass only the settings to change; call with no arguments to read them.')]
 class Settings extends BaseTool
 {
     public function handle(Request $request): Response
@@ -33,6 +33,8 @@ class Settings extends BaseTool
             'site_font' => 'nullable|in:'.implode(',', array_keys(\App\Support\Fonts::ALL)),
             'font_size' => 'nullable|integer|in:'.implode(',', \App\Support\Fonts::SIZES),
             'line_height' => 'nullable|in:'.implode(',', \App\Support\Fonts::LINE_HEIGHTS),
+            'fediverse_enabled' => 'nullable|boolean',
+            'fediverse_username' => ['nullable', 'string', 'regex:/^[a-z0-9_]{1,30}$/'],
         ]);
 
         $changed = [];
@@ -50,6 +52,15 @@ class Settings extends BaseTool
             }
         }
 
+        if ($request->get('fediverse_enabled') !== null) {
+            Setting::put('activitypub_enabled', $data['fediverse_enabled']);
+            $changed[] = 'fediverse_enabled';
+        }
+        if (filled($data['fediverse_username'] ?? null)) {
+            Setting::put('activitypub_username', $data['fediverse_username']);
+            $changed[] = 'fediverse_username';
+        }
+
         if (filled($data['owner_name'] ?? null)) {
             $owner = \App\Models\User::where('is_owner', true)->orderBy('id')->first();
             $owner?->forceFill(['name' => trim(preg_replace('/\s+/u', ' ', $data['owner_name']))])->save();
@@ -61,6 +72,8 @@ class Settings extends BaseTool
             'changed' => $changed,
             'owner_name' => \App\Models\User::where('is_owner', true)->orderBy('id')->value('name'),
             'settings' => Setting::publicValues(),
+            'fediverse_handle' => \App\Support\ActivityPub\Federation::enabled() ? \App\Support\ActivityPub\Federation::handle() : null,
+            'fediverse_followers' => \App\Models\Follower::count(),
         ]);
     }
 
@@ -83,6 +96,8 @@ class Settings extends BaseTool
             'site_font' => $schema->string()->enum(array_keys(\App\Support\Fonts::ALL))->description('The site\'s font: zain (default), cairo, noto-kufi-arabic, or system (the device\'s own font).'),
             'font_size' => $schema->integer()->enum(\App\Support\Fonts::SIZES)->description('Base text size in pixels (default 16).'),
             'line_height' => $schema->string()->enum(\App\Support\Fonts::LINE_HEIGHTS)->description('Space between lines of text: 1, 1.5 (default), 2, 2.5, 3 or 4.'),
+            'fediverse_enabled' => $schema->boolean()->description('Let people on Mastodon, Threads and other fediverse apps follow the site and get new posts (ActivityPub). On by default.'),
+            'fediverse_username' => $schema->string()->description('The name in the site\'s fediverse address @name@site: small letters a-z, numbers and _ (1 to 30).'),
         ];
     }
 }

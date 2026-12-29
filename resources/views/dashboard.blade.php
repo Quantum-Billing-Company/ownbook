@@ -162,6 +162,8 @@
             @endif
         </div>
 
+        @include('dashboard._fediverse')
+
         <div class="card" id="drafts">
             <h2 style="margin-top:0">{{ __('Drafts and scheduled posts') }} @if ($drafts->isNotEmpty())<span class="count">{{ $drafts->count() }}</span>@endif</h2>
             @forelse ($drafts as $d)
