@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Own your social media: the complete Ownbook guide</title>
-<meta name="description" content="Set up your own social site that no platform can switch off or hide: Ownbook on your hosting, your Facebook posts copied over, Claude sorting your posts every day, and the Ownbook Reader app.">
+<meta name="description" content="Set up your own social site that no platform can switch off or hide: Ownbook on your hosting, your posts from Facebook, X, Instagram and Threads copied over, Claude sorting your posts every day, and the Ownbook Reader app.">
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -16,7 +16,7 @@
   <p class="sub">The complete guide to Ownbook: your own social site that no platform can switch off, hide or shrink.</p>
   <div class="pillars">
     <div><b>Your site</b>Ownbook on hosting you pay for, at your own address.</div>
-    <div><b>Your old posts</b>A Chrome extension copies your Facebook posts over.</div>
+    <div><b>Your old posts</b>A Chrome extension copies your posts from Facebook, X, Instagram and Threads.</div>
     <div><b>Your assistant</b>Claude posts for you and sorts new posts every day.</div>
     <div><b>Your readers</b>The free Ownbook Reader app follows any Ownbook site.</div>
   </div>
@@ -30,7 +30,7 @@
     <li><a href="#overview">The four pieces</a></li>
     <li><a href="#install">Install your Ownbook site</a></li>
     <li><a href="#daily">Your site day to day</a></li>
-    <li><a href="#facebook">Bring your Facebook posts</a></li>
+    <li><a href="#facebook">Bring your posts from other sites</a></li>
     <li><a href="#claude">Connect Claude as the owner</a></li>
     <li><a href="#sorting">Let Claude sort your posts every day</a></li>
     <li><a href="#reader">The Ownbook Reader app</a></li>
@@ -68,14 +68,14 @@
 <p>The full setup has four parts. You can start with the first one alone and add the others when you're ready.</p>
 <div class="flow">
   <div><b>1. Your site</b>Ownbook installed on your hosting</div>
-  <div><b>2. The extension</b>Copies your Facebook posts to your site</div>
+  <div><b>2. The extension</b>Copies your posts from Facebook, X, Instagram and Threads</div>
   <div><b>3. Claude</b>Posts for you and sorts posts daily</div>
   <div><b>4. Reader app</b>Readers follow your site on Android</div>
 </div>
 <table>
   <tr><th>Piece</th><th>Where to get it</th><th>Cost</th></tr>
   <tr><td>Ownbook (the site)</td><td><a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">Download ownbook.zip</a> (direct link, always the latest)</td><td>Free. You pay only for your hosting and domain.</td></tr>
-  <tr><td>Chrome extension "Copy my Facebook posts to my site"</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">Chrome Web Store</a></td><td>Free</td></tr>
+  <tr><td>Chrome extension "Ownbook Post Copier"</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">Chrome Web Store</a></td><td>Free</td></tr>
   <tr><td>Claude</td><td><a href="https://claude.ai">claude.ai</a> or the Claude apps</td><td>Custom connectors and scheduled tasks depend on your Claude plan</td></tr>
   <tr><td>Ownbook Reader (Android)</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">Google Play</a></td><td>Free</td></tr>
 </table>
@@ -119,48 +119,76 @@
   <li><b>Your profile card</b>: picture, name, About text and social links, set in the dashboard.</li>
   <li><b>Comments and members:</b> visitors can comment without an account. You choose whether comments wait for your approval, and whether people can join as members.</li>
   <li><b>Reactions</b> like the ones people already know: Like, Love, Care, Haha, Wow, Sad and Angry.</li>
-  <li><b>12 languages</b>, including Arabic right to left. Choose yours in <b>Dashboard, Settings, Language</b>. Visitors can pick another language at the bottom of every page.</li>
+  <li><b>12 languages</b>, including Arabic right to left. Choose yours in <b>Dashboard, Settings, Language</b>. Visitors can pick another language from the menu at the top of every page.</li>
 </ul>
-<figure><img src="img/en/dashboard.jpg" alt="The dashboard"><figcaption>The dashboard: posting, your profile, connecting your AI, the Facebook extension key, settings, members and updates.</figcaption></figure>
+<figure><img src="img/en/dashboard.jpg" alt="The dashboard"><figcaption>The dashboard: posting, your profile, connecting your AI, the extension key, stats, settings, members and updates.</figcaption></figure>
 
-<h2 id="facebook"><span class="num">5</span>Bring your Facebook posts</h2>
-<p>Years of posts shouldn't stay locked inside one platform. The Chrome extension <b>Copy my Facebook posts to my site</b> reads your own Facebook profile in your browser and copies the posts you wrote, with their text, line breaks, emoji and pictures, to your Ownbook site. Shared posts are copied with a link to the original. Facebook videos are shown with Facebook's own player.</p>
+<h3>Make it look yours</h3>
+<div class="side">
+<div>
+<p>Open <b>Dashboard, Settings, Look</b>. Each choice shows a preview, and your visitors see the change right away.</p>
+<ul>
+  <li><b>Font:</b> Zain (the default), Cairo, Noto Kufi Arabic, or the font of each visitor's own device. All three work well for Arabic and English.</li>
+  <li><b>Text size:</b> from 14 to 20 px. Everything on the site grows or shrinks with it.</li>
+  <li><b>Line height:</b> from 1 to 4. 1.5 is normal; more space makes long posts easier to read.</li>
+  <li><b>Show a link to the original post:</b> posts copied from Facebook, X, Instagram or Threads show "See the original post on Facebook" under the post and "from Facebook" next to the date. Untick it to hide those links.</li>
+  <li><b>Show "Want a site like this?" in the sidebar:</b> a small box that tells visitors they can get their own free site. Untick it to hide it.</li>
+</ul>
+<p>You can also ask Claude: "Make the text on my site bigger" or "Switch my site's font to Cairo".</p>
+</div>
+<figure><img src="img/en/dash-look.jpg" alt="The Look settings in the dashboard"><figcaption>Dashboard, Settings, Look.</figcaption></figure>
+</div>
+
+<h3>See how your posts are doing</h3>
+<p>The <b>Post stats</b> box in the dashboard shows how many people read each post, with the reactions and comments next to it. Pick 7 days, 30 days, 12 months or all time, and sort by most viewed, most reactions, most comments or newest. Under each of your posts you also see its view count, for example "👁 120 views". Only you see the numbers.</p>
+<figure><img src="img/en/dash-stats.jpg" alt="The Post stats box"><figcaption>Post stats: totals, views per day and your posts in order.</figcaption></figure>
+<p>The views are counted on your own site, with no outside service: one view per person per post each day. Your own visits, search engines, link previews and feed readers are not counted. No cookies are set and no IP addresses are kept. Claude can read the same numbers, so you can ask "Which of my posts did best this month?"</p>
+
+<h2 id="facebook"><span class="num">5</span>Bring your posts from other sites</h2>
+<p>Years of posts shouldn't stay locked inside one platform. The Chrome extension <b>Ownbook Post Copier</b> reads your own profile on <b>Facebook, X, Instagram or Threads</b> in your browser and copies the posts you wrote, with their text, line breaks, emoji, pictures and dates, to your Ownbook site.</p>
+<ul>
+  <li><b>Shares, reposts and quotes</b> are copied with a link to the original post.</li>
+  <li><b>Videos:</b> Facebook and Instagram videos play with their own player on your site. On X and Threads the post keeps the video's still picture and a note that the video is there.</li>
+  <li><b>Instagram:</b> the extension opens each post for a moment to read its caption and every picture of a carousel.</li>
+  <li><b>X:</b> long posts that X cuts short keep a link to the full post.</li>
+</ul>
+<div class="box note"><p>Before version 1.1.0 the extension was called "Copy my Facebook posts to my site" and copied from Facebook only. If you already have it, Chrome updates it by itself; your settings stay.</p></div>
 
 <h3>Install the extension</h3>
 <ol class="steps">
   <li>Open the extension's page in the Chrome Web Store: <a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a>, and press <b>Add to Chrome</b>. It also works in Edge, Brave and other Chrome-based browsers.</li>
-  <li>Pin it: press the puzzle icon next to the address bar, then the pin next to <b>Copy my Facebook posts to my site</b>.</li>
+  <li>Pin it: press the puzzle icon next to the address bar, then the pin next to <b>Ownbook Post Copier</b>.</li>
 </ol>
 
 <h3>Make a key on your site</h3>
-<p>In your site's dashboard, find <b>Facebook browser extension</b> and press <b>Make a key</b>. Copy the key right away, because it is shown only once. The box also shows the site address to use.</p>
-<figure><img src="img/en/extension-box.jpg" alt="The Facebook browser extension box in the dashboard"><figcaption>The key lets the extension add posts to your site and nothing else. Press <b>Turn off the key</b> any time to stop it.</figcaption></figure>
+<p>In your site's dashboard, find <b>Ownbook Post Copier (browser extension)</b> and press <b>Make a key</b>. Copy the key right away, because it is shown only once. The box also shows the site address to use.</p>
+<figure><img src="img/en/extension-box.jpg" alt="The Ownbook Post Copier box in the dashboard"><figcaption>The key lets the extension add posts to your site and nothing else. Press <b>Turn off the key</b> any time to stop it.</figcaption></figure>
 
 <h3>Set up the extension</h3>
-<div class="side">
-<div>
+<p>The extension's window has one tab for your site and one for each place it copies from. A check mark appears on each tab you have filled in. What you type is kept as you type, even if the window closes.</p>
+<div class="row">
+  <figure><img src="img/common/extension-site.jpg" alt="The Your site tab"><figcaption>The <b>Your site</b> tab.</figcaption></figure>
+  <figure><img src="img/common/extension-facebook.jpg" alt="The Facebook tab"><figcaption>The <b>Facebook</b> tab. X, Instagram and Threads look the same.</figcaption></figure>
+</div>
 <ol class="steps">
-  <li>Press the extension's icon. Fill in <b>Your site's address</b>, the <b>Key from your site's dashboard</b> and <b>Your Facebook profile address</b> (open your profile on Facebook and copy the address from the address bar). What you type is kept as you type.</li>
+  <li>Press the extension's icon. On the <b>Your site</b> tab, fill in <b>Your site's address</b> and the <b>Key from your site's dashboard</b>, and press <b>Test connection</b>. It should answer that it reached your site.</li>
   <li>Decide on <b>Publish copied posts right away</b>. Leave it off if you'd like to look over the copied posts first: they then wait as drafts in your dashboard, under <b>Drafts and scheduled posts</b>.</li>
-  <li>Press <b>Save</b>. Chrome asks to let the extension reach your site: press <b>Allow</b>.</li>
-  <li>Press <b>Test connection</b>. It should answer that it reached your site.</li>
+  <li>Open the tab of each site you use and type your profile address. On Facebook, copy it from the address bar of your profile. On X, Instagram and Threads, your name or @name is enough.</li>
+  <li>Press <b>Save</b>. The first time, Chrome asks to let the extension reach your site and the sites you entered: press <b>Allow</b>.</li>
 </ol>
-</div>
-<figure><img src="img/common/extension-popup.jpg" alt="The extension's window"><figcaption>The extension's window.</figcaption></figure>
-</div>
 
 <h3>Copy your old posts</h3>
 <ol class="steps">
-  <li>Open your Facebook profile in a Chrome tab, signed in as yourself.</li>
+  <li>Open your own profile on Facebook, X, Instagram or Threads in a Chrome tab, signed in as yourself.</li>
   <li>Press the extension's icon and press <b>Copy from this tab</b>.</li>
   <li>The extension scrolls all the way down your profile and sends posts to your site as it finds them. A progress line shows how many it has found and sent. Keep the tab open; you can close the extension's window. Press <b>Stop copying</b> if you want to stop.</li>
 </ol>
-<p>You can run it again any time. Posts already on your site are skipped, so nothing is copied twice.</p>
+<p>Do the same for each site you use. You can run it again any time: posts already on your site are skipped, so nothing is copied twice.</p>
 
 <h3>Keep copying new posts automatically</h3>
-<p>Choose an interval under <b>Copy new posts automatically</b> (every 30 minutes, every hour, every 3 hours or twice a day). From then on, while Chrome is open and you're signed in to Facebook, the extension opens your profile in a background tab for a moment and copies any new posts. Automatic copying picks up only posts newer than the moment you turned it on; use <b>Copy from this tab</b> for older ones.</p>
-<div class="box warn"><p>The extension only reads your own profile, only when you ask it to or on the schedule you chose, and sends posts only to your own site. Facebook changes its page layout often. If the extension finds no posts, update it from the Chrome Web Store or tell the project on GitHub.</p></div>
-<p><b>One post at a time:</b> you can also copy a single post by hand. Select it on Facebook, copy it and paste it into the posting box on your site; its text, emoji and pictures come along.</p>
+<p>On the <b>Your site</b> tab, choose an interval under <b>Copy new posts automatically</b> (every 30 minutes, every hour, every 3 hours or twice a day). From then on, while Chrome is open and you're signed in, the extension opens each profile you entered in a background tab for a moment and copies any new posts. Automatic copying picks up only posts newer than the moment you turned it on; use <b>Copy from this tab</b> for older ones. <b>Check for new posts now</b> runs a check straight away.</p>
+<div class="box warn"><p>The extension only reads your own profiles, only when you ask it to or on the schedule you chose, and sends posts only to your own site. These sites change their page layout often. If the extension finds no posts, update it from the Chrome Web Store or tell the project.</p></div>
+<p><b>One post at a time:</b> you can also copy a single post by hand. Select it on the other site, copy it and paste it into the posting box on your site; its text, emoji and pictures come along.</p>
 
 <h2 id="claude"><span class="num">6</span>Connect Claude as the owner</h2>
 <p>Ownbook speaks MCP, the standard AI apps use to work with other software. Once Claude is connected as your site's owner, you can simply ask: "Post on my site that I'm back from holiday, with this photo", "Answer the new comments" or "Pin my latest article".</p>
@@ -195,7 +223,7 @@
 <div class="box warn"><p><b>Keep your key private.</b> Anyone with it has full control of your site. If a key leaks, press <b>Revoke</b> next to it in the dashboard and make a new one. You can see and remove apps that signed in under <b>Connected apps</b>.</p></div>
 
 <h2 id="sorting"><span class="num">7</span>Let Claude sort your posts every day</h2>
-<p>New posts, whether you write them on the site, post them from Claude or copy them from Facebook, arrive without a category. Ownbook runs no background jobs on your hosting, so the sorting is done by your assistant, on a schedule you set in Claude. Your posts end up in clear categories with hashtags, and the topics and hashtag pages on your site fill in by themselves.</p>
+<p>New posts, whether you write them on the site, post them from Claude or copy them with the extension, arrive without a category. Ownbook runs no background jobs on your hosting, so the sorting is done by your assistant, on a schedule you set in Claude. Your posts end up in clear categories with hashtags, and the topics and hashtag pages on your site fill in by themselves.</p>
 
 <h3>Set up the scheduled task</h3>
 <ol class="steps">
@@ -216,8 +244,8 @@
 <div class="box ok"><p><b>Tip:</b> run the prompt once by hand in a normal chat first. If you don't like a category name, tell Claude ("Use Travel instead of Trips") and add that line to the task's instructions.</p></div>
 <p>Other ideas for daily or weekly tasks:</p>
 <ul>
-  <li>"Every Friday, pin my three most-liked posts of the week to the sidebar and unpin last week's."</li>
   <li>"Every evening, list the visitor comments I haven't answered and draft a short reply for each, but don't post them."</li>
+  <li>"Every Monday, tell me which posts got the most views last week and which topics people read most."</li>
 </ul>
 
 <h2 id="reader"><span class="num">8</span>The Ownbook Reader app</h2>
@@ -259,8 +287,9 @@
 </ol>
 <p>Your site's own pages stay inside the app; links to other sites open in your browser. Choose <b>Not my site</b> in the same menu to undo it.</p>
 
-<h3>Get your site into the suggested list</h3>
-<p>The suggested sites come from a public list on GitHub, <a href="https://github.com/Quantum-Billing-Company/ownbook-feed">Quantum-Billing-Company/ownbook-feed</a> (<code>feeds.json</code>). To suggest your site, open an issue or a pull request there with your site's address.</p>
+<h3>Get your site into the app's list</h3>
+<p>New users of the app see a list of suggested Ownbook sites. You can ask for your site to be in it: tick <b>Ask to list my site in the Ownbook Reader app</b> in the installer, or press <b>Ask to join the list</b> in the dashboard's <b>Ownbook Reader list</b> box. Your site's address, title and description are sent to the Ownbook directory, and each site is checked by hand before it is listed. The same box shows whether your site is listed, and <b>Ask to leave the list</b> takes it off.</p>
+<figure class="narrow"><img src="img/en/dash-reader-list.jpg" alt="The Ownbook Reader list box"><figcaption>The <b>Ownbook Reader list</b> box in the dashboard.</figcaption></figure>
 
 <h2 id="share"><span class="num">9</span>Help people follow you</h2>
 <p>Owning your site also means owning how people find you. Every Ownbook site has these built in:</p>
@@ -273,6 +302,31 @@
 </ul>
 <figure><img src="img/en/app-page.jpg" alt="The /app page with QR code and Google Play badge"><figcaption>Your <code>/app</code> page. Print the QR code on a card or put it at the end of your videos.</figcaption></figure>
 
+<h3 class="page-start">Let people follow you from Mastodon and Threads</h3>
+<p>People on Mastodon, Threads and other fediverse apps can follow your site and see your new posts in their own feeds, without leaving their app. Your site gets an address like <code>@yourname@your-site.com</code>. They search for it in their app and press Follow. The sidebar shows it, with a box where a visitor types their own server (for example <code>mastodon.social</code>) to follow from there.</p>
+<div class="side">
+<div>
+<ul>
+  <li>It is on by default. Turn it off, or change your user name, in the dashboard's <b>Mastodon and the fediverse</b> box. You can also ask Claude to do it.</li>
+  <li><b>What followers get:</b> new posts from now on, including scheduled ones when their time comes, and their edits and deletions. Older posts and old posts copied by the extension are never sent, so followers aren't flooded.</li>
+  <li><b>Who follows you</b> is listed in the same box, where you can remove someone. Nobody else sees the list.</li>
+  <li>Replies, likes and boosts from Mastodon don't show on your site yet.</li>
+</ul>
+</div>
+<figure><img src="img/en/side-mastodon.jpg" alt="The Follow on Mastodon card in the sidebar"><figcaption>The <b>Follow on Mastodon</b> card in your sidebar.</figcaption></figure>
+</div>
+<figure class="narrow"><img src="img/en/dash-fediverse.jpg" alt="The Mastodon and the fediverse box in the dashboard"><figcaption>The <b>Mastodon and the fediverse</b> box in the dashboard.</figcaption></figure>
+<div class="box warn">
+<p><b>Press "Check that Mastodon can find this site"</b> in that box once. Mastodon finds your address through <code>https://your-site.com/.well-known/webfinger</code>, and some shared hosts (HostGator, for one) answer every address inside a <code>.well-known</code> folder with their own "page not found". AI apps use the same folder to find your site's sign-in.</p>
+<p>If the check fails, add one small file. In your host's file manager, turn on hidden files and open the <code>.well-known</code> folder of the folder your domain points at (it usually exists already, for SSL). Create a file named <code>.htaccess</code> there with this text:</p>
+<pre>&lt;IfModule mod_rewrite.c&gt;
+    RewriteEngine On
+    RewriteRule ^(acme-challenge|pki-validation|cpanel-dcv)/ - [L]
+    RewriteRule ^ /public/index.php [L]
+&lt;/IfModule&gt;</pre>
+<p>If your domain points at the <code>ownbook/public</code> folder, write <code>/index.php</code> instead of <code>/public/index.php</code>. The file leaves your SSL certificate checks as they are. Press the check again. If your host still answers with its own page, ask it to let <code>/.well-known/</code> addresses reach your site.</p>
+</div>
+
 <h2 id="help"><span class="num">10</span>Troubleshooting and questions</h2>
 <dl class="faq">
   <dt>The installer says something is missing.</dt>
@@ -282,11 +336,13 @@
   <dt>I lost my phone and can't sign in.</dt>
   <dd>Use one of your 8 recovery codes on the sign-in page. Then make new codes on your Account page.</dd>
   <dt>Claude can't connect, or it says the connector failed.</dt>
-  <dd>Check that the address ends in <code>/mcp/owner</code>, starts with <code>https://</code>, and that the key wasn't revoked or expired (the dashboard shows when each key was last used). If sign-in mode doesn't work on your host, use the API key method instead.</dd>
+  <dd>Check that the address ends in <code>/mcp/owner</code>, starts with <code>https://</code>, and that the key wasn't revoked or expired (the dashboard shows when each key was last used). If sign-in mode doesn't work on your host, use the API key method, or add the <code>.well-known</code> file from chapter 9.</dd>
   <dt>The scheduled task didn't sort anything.</dt>
   <dd>Open the task's last run in Claude. Usually the connector wasn't switched on for the task, or there were simply no new posts. Ask Claude in a normal chat "list my uncategorized posts" to check.</dd>
   <dt>The extension found no posts, or fewer than expected.</dt>
-  <dd>Make sure you're on your own profile, signed in, and that the profile address in the extension is exactly yours. Let <b>Copy from this tab</b> run until it reaches the bottom. If Facebook changed its layout, update the extension from the Chrome Web Store.</dd>
+  <dd>Make sure you're on your own profile, signed in, and that the profile address in the extension is exactly yours. Let <b>Copy from this tab</b> run until it reaches the bottom. On X, Instagram and Threads, check the name on that tab. If the site changed its layout, update the extension from the Chrome Web Store.</dd>
+  <dt>Mastodon can't find my site.</dt>
+  <dd>Press <b>Check that Mastodon can find this site</b> in the dashboard. If it fails, add the <code>.well-known</code> file from chapter 9. Search for the full address, with both @ signs.</dd>
   <dt>Copied posts don't show on my site.</dt>
   <dd>If <b>Publish copied posts right away</b> is off, they wait in the dashboard under <b>Drafts and scheduled posts</b>. Press <b>Publish</b> there.</dd>
   <dt>The Reader app says "No posts found" for a site.</dt>
@@ -296,7 +352,7 @@
   <dt>Can I move my site to another host later?</dt>
   <dd>Yes. Copy the <code>shared/</code> and <code>public/uploads/</code> folders and export your database, then install the same version on the new host with them. Everything is yours.</dd>
   <dt>Does Ownbook cost anything?</dt>
-  <dd>No. Ownbook, the extension and the Reader app are free. You pay your hosting company for hosting and a domain, and Claude's own plan if you use Claude.</dd>
+  <dd>No. Ownbook, the Ownbook Post Copier extension and the Reader app are free. You pay your hosting company for hosting and a domain, and Claude's own plan if you use Claude.</dd>
 </dl>
 
 <h2 id="links"><span class="num">11</span>Quick reference</h2>
@@ -304,13 +360,14 @@
   <tr><th>What</th><th>Address</th></tr>
   <tr><td>Download Ownbook</td><td><a href="https://quantum-billing-company.github.io/ownbook/download/ownbook.zip">quantum-billing-company.github.io/ownbook/download/ownbook.zip</a></td></tr>
   <tr><td>Project website</td><td><a href="https://quantum-billing-company.github.io/ownbook/">quantum-billing-company.github.io/ownbook</a></td></tr>
-  <tr><td>Chrome extension</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a></td></tr>
+  <tr><td>Ownbook Post Copier</td><td><a href="https://chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde">chromewebstore.google.com/detail/mkpgneekkcickjbkghlakhbjcnngekde</a></td></tr>
   <tr><td>Ownbook Reader</td><td><a href="https://play.google.com/store/apps/details?id=com.quantumbilling.ownbook">play.google.com/store/apps/details?id=com.quantumbilling.ownbook</a></td></tr>
   <tr><td>Your sign-in page</td><td><code>https://your-site.com/login</code></td></tr>
   <tr><td>Owner connector (you)</td><td><code>https://your-site.com/mcp/owner</code></td></tr>
   <tr><td>Visitor connector</td><td><code>https://your-site.com/mcp</code></td></tr>
   <tr><td>App page with QR code</td><td><code>https://your-site.com/app</code></td></tr>
   <tr><td>Feed</td><td><code>https://your-site.com/feed</code></td></tr>
+  <tr><td>Mastodon and Threads address</td><td><code>@yourname@your-site.com</code></td></tr>
   <tr><td>Questions and ideas</td><td><a href="https://github.com/Quantum-Billing-Company/ownbook/issues">github.com/Quantum-Billing-Company/ownbook/issues</a></td></tr>
 </table>
 

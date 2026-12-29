@@ -74,6 +74,7 @@ nav.toc li { margin: 4px 0; break-inside: avoid; }
   .lang-switch { display: none; }
   nav.toc { break-after: page; }
   h2 { break-before: page; margin-top: 0; }
+  h3.page-start { break-before: page; margin-top: 0; }
   h2, h3 { break-after: avoid; page-break-after: avoid; }
   figure img { box-shadow: none; max-height: 120mm; width: auto; }
   .side > figure { flex-basis: 250px; }
