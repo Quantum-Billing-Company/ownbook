@@ -64,7 +64,10 @@ try {
     t('daily has 7 days', count($daily), 7);
     t('today in daily', end($daily) >= 2, true);
     t('totals 30 days', PostStats::totals(30)['views'] >= 3, true);
-    t('most viewed first', PostStats::posts(7, 'views', 5)->first()['post']->id, $post->id);
+    $list = PostStats::posts(7, 'views', 200);
+    t('most viewed list has the post', $list->firstWhere(fn ($r) => $r['post']->id === $post->id)['views_period'] ?? null, 3);
+    $nums = $list->pluck('views_period')->all(); $sorted = $nums; rsort($sorted);
+    t('most viewed sorted', $nums, $sorted);
     t('forPost', array_intersect_key(PostStats::forPost($post->fresh()), ['views' => 0, 'views_last_7_days' => 0]), ['views' => 3, 'views_last_7_days' => 3]);
 
     // Old viewer rows are removed once a day.
