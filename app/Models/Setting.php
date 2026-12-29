@@ -38,6 +38,11 @@ class Setting extends Model
         'line_height' => ['string', '1.5'],
         'show_get_site_box' => ['bool', true],
         'show_source_link' => ['bool', true],
+        // The Ownbook Reader list (App\Support\Directory): one-time proof hash|expiry, last request.
+        'directory_proof' => ['string', ''],
+        'directory_status' => ['string', ''],
+        'directory_error' => ['string', ''],
+        'directory_asked_at' => ['string', ''],
     ];
 
     /** Settings the owner may change from the dashboard and the site_settings tool. */
@@ -60,7 +65,7 @@ class Setting extends Model
     public static function publicValues(): array
     {
         $values = static::all_values();
-        unset($values['import_token_hash']);
+        unset($values['import_token_hash'], $values['directory_proof']);
 
         return $values;
     }

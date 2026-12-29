@@ -42,4 +42,11 @@ return [
         'ca_bundle' => env('FETCH_CA_BUNDLE'),
     ],
 
+    // The Ownbook Reader list. Sites ask the hub to join it; the hub never needs a GitHub key
+    // (see App\Support\Directory). The hub is the Ownbook site at this address.
+    'directory' => [
+        'hub' => env('OWNBOOK_DIRECTORY_HUB', 'https://faceprintlab.com'),
+        'list' => env('OWNBOOK_DIRECTORY_LIST', 'https://raw.githubusercontent.com/Quantum-Billing-Company/ownbook-feed/main/feeds.json'),
+    ],
+
 ];

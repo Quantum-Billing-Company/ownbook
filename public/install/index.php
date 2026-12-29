@@ -183,6 +183,7 @@ function render(string $title, string $body): void
         .ok{color:#2e7d32}.bad{color:#b3261e}
         .alert{padding:10px 14px;border-radius:8px;margin-bottom:16px;background:#fdecea;color:#b3261e;white-space:pre-wrap}
         .muted{color:#65676b;font-size:.9rem}
+        label.check{display:flex;gap:8px;align-items:center;margin-top:14px} label.check input{width:auto;margin:0}
         code{display:block;background:#f0f2f5;padding:8px;border-radius:6px;word-break:break-all}
         ul.req{list-style:none;padding:0;margin:0} ul.req li{padding:2px 0}
         [dir=rtl] body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
@@ -222,6 +223,7 @@ $old = $_POST + [
     'mail_pass' => '',
     'mail_encryption' => 'tls',
     'mail_from' => '',
+    'reader_list' => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
@@ -372,6 +374,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
             }
 
             file_put_contents($lock, date(DATE_ATOM)."\n");
+
+            // Opt-in: ask the Ownbook directory to list the site in the Reader app.
+            if ($old['reader_list'] === '1') {
+                app()->setLocale($lang);
+                try {
+                    $directoryResult = App\Support\Directory::ask('join');
+                } catch (Throwable $e) {
+                    $directoryResult = ['ok' => false, 'message' => t('The directory could not be reached. Try again later.')];
+                }
+            }
         } catch (Throwable $e) {
             $errors[] = $e->getMessage();
         }
@@ -382,7 +394,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $allOk) {
         session_destroy();
         render(t('Installed'), '<div class="card"><h1>'.h(t('Your site is ready')).'</h1>
             <p>'.h(t('Sign in once to see your dashboard. The first time, you set up two-factor sign-in: have an authenticator app ready on your phone (Google Authenticator, Microsoft Authenticator, 1Password or Authy).')).'</p>
-            <p><a href="'.h($url.'/login').'" dir="ltr">'.h($url.'/login').'</a></p>
+            <p><a href="'.h($url.'/login').'" dir="ltr">'.h($url.'/login').'</a></p>'
+            .(isset($directoryResult) ? '<p class="'.($directoryResult['ok'] ? 'ok' : 'bad').'">'.h($directoryResult['message']).($directoryResult['ok'] ? '' : ' '.h(t('You can ask again from the dashboard.'))).'</p>' : '').'
             <h2>'.h(t('Connect your AI assistant as the owner')).'</h2>
             <p>'.h(t('In Claude or ChatGPT, add a custom connector with this address. It asks you to sign in with the email and password you just chose, and the code from your phone.')).'</p>
             <code dir="ltr">'.h($url.'/mcp/owner').'</code>
@@ -409,6 +422,8 @@ $form = $allOk ? '
     <label>'.h(t('Site title')).'</label><input name="site_title" value="'.h($old['site_title']).'" required>
     <label>'.h(t('Site address')).'</label><input name="app_url" value="'.h($old['app_url']).'" required dir="ltr">
     <p class="muted">'.h(t('The full address people use to open the site, with https:// if you have SSL.')).'</p>
+    <label class="check"><input type="checkbox" name="reader_list" value="1"'.($old['reader_list'] === '1' ? ' checked' : '').'> '.h(t('Ask to list my site in the Ownbook Reader app')).'</label>
+    <p class="muted">'.h(t('The app shows new users a list of Ownbook sites to follow. Your site\'s address, title and description are sent to the Ownbook directory, and each site is checked by hand before it is listed. You can leave the list at any time from the dashboard.')).'</p>
 </div>
 <div class="card"><h2>'.h(t('Database')).'</h2>
     <label>'.h(t('Type')).'</label>

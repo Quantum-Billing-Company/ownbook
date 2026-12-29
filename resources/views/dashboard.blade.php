@@ -128,6 +128,40 @@
             <p class="meta">{{ __('To install: download ownbook-extension-:version.zip from the Ownbook releases page and unzip it, open chrome://extensions, turn on Developer mode, press Load unpacked and pick the unzipped folder. Then open the extension and enter the site address and the key.', ['version' => config('app.version')]) }}</p>
         </div>
 
+        <div class="card" id="reader-list">
+            <h2 style="margin-top:0">{{ __('Ownbook Reader list') }}</h2>
+            @if (session('directory_error'))<div class="alert err">{{ __(session('directory_error')) }}</div>@endif
+            @if ($directory['hub'])
+                <p>{{ __('Other Ownbook sites can ask to be listed in the Ownbook Reader app. This site receives their requests. Each one is checked (the request comes from the site itself and it has an Ownbook feed). A GitHub Action in ownbook-feed reads this list every few hours and opens a pull request for each site; a site is listed only when you merge it, and closing the pull request turns it down.') }}</p>
+                @forelse ($directory['requests'] as $r)
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">
+                        <div dir="auto"><span class="badge {{ $r->action === 'leave' ? 'pinned' : 'verified' }}">{{ $r->action === 'leave' ? __('Leave') : __('Join') }}</span>
+                            <strong>{{ $r->title }}</strong>
+                            <span class="meta"><a href="{{ $r->site_url }}" dir="ltr" rel="nofollow noopener" target="_blank">{{ $r->site_url }}</a> · {{ $r->updated_at->diffForHumans() }}</span></div>
+                        <form method="post" action="{{ route('directory.forget', $r) }}">@csrf @method('DELETE')<button class="btn small secondary">{{ __('Remove') }}</button></form>
+                    </div>
+                @empty
+                    <p class="meta">{{ __('No requests yet.') }}</p>
+                @endforelse
+            @else
+                <p>{{ __('The Ownbook Reader app shows new users a list of Ownbook sites to follow. You can ask to have your site in it. Your site\'s address, title and description are sent to the Ownbook directory (:hub). Each site is checked by hand before it is listed, and you can ask to leave at any time.', ['hub' => parse_url($directory['hubUrl'], PHP_URL_HOST)]) }}</p>
+                <p class="meta">
+                    @if ($directory['listed'] === true){{ __('Your site is in the list.') }}
+                    @elseif ($settings['directory_status'] === 'asked_join'){{ __('You asked to join :when. The request is waiting for review.', ['when' => $directory['askedAt']?->diffForHumans()]) }}
+                    @elseif ($settings['directory_status'] === 'asked_leave'){{ __('You asked to leave :when.', ['when' => $directory['askedAt']?->diffForHumans()]) }}
+                    @elseif (str_starts_with($settings['directory_status'], 'failed_')){{ __('The last request could not be sent:') }} {{ \App\Support\Directory::text($settings['directory_error']) }}
+                    @else{{ __('Your site is not in the list.') }}@endif
+                </p>
+                <form method="post" action="{{ route('directory.ask') }}">@csrf
+                    @if ($directory['listed'] === true)
+                        <button class="btn small secondary" name="action" value="leave" onclick="return confirm(@js(__('Ask to take your site off the Ownbook Reader list?')))">{{ __('Ask to leave the list') }}</button>
+                    @else
+                        <button class="btn small" name="action" value="join">{{ __('Ask to join the list') }}</button>
+                    @endif
+                </form>
+            @endif
+        </div>
+
         <div class="card" id="drafts">
             <h2 style="margin-top:0">{{ __('Drafts and scheduled posts') }} @if ($drafts->isNotEmpty())<span class="count">{{ $drafts->count() }}</span>@endif</h2>
             @forelse ($drafts as $d)

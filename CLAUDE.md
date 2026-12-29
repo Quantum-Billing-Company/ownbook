@@ -90,6 +90,11 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   `site_font` (default Zain) / `font_size` / `line_height` settings; the layout loads
   only the chosen font. Use `rem` sizes so the base size scales them. New fonts go in
   `public/fonts/<key>/` (WOFF2 + license).
+- The Reader list (`App\Support\Directory`): sites ask the hub (faceprintlab.com) to join;
+  the hub checks the site's one-time proof and feed, and the `join-requests.yml` workflow in
+  ownbook-feed opens a pull request that the owner merges. Never put a GitHub token in the
+  software or in a site's settings. If the request or list format changes, change
+  `scripts/join_requests.py` in ownbook-feed too.
 - Write user-facing text in plain, short English. Ask before tagging or releasing; the
   version is in `VERSION`.
 

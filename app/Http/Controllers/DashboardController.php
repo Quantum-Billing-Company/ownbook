@@ -68,7 +68,23 @@ class DashboardController extends Controller
             'drafts' => Post::unpublished()->latest('updated_at')->limit(100)->get(),
             'social' => Setting::socialLinks(),
             'aboutText' => (string) Page::where('slug', Page::ABOUT_SLUG)->value('body'),
+            'directory' => $this->directory(),
         ]);
+    }
+
+    /** The Ownbook Reader list box: requests on the hub, this site's own state elsewhere. */
+    protected function directory(): array
+    {
+        $hub = \App\Support\Directory::isHub();
+        $askedAt = (int) Setting::get('directory_asked_at');
+
+        return [
+            'hub' => $hub,
+            'hubUrl' => \App\Support\Directory::hubUrl(),
+            'requests' => $hub ? \App\Models\DirectoryRequest::latest('updated_at')->limit(100)->get() : collect(),
+            'listed' => $hub ? null : \App\Support\Directory::isListed(),
+            'askedAt' => $askedAt > 0 ? \Illuminate\Support\Carbon::createFromTimestamp($askedAt) : null,
+        ];
     }
 
     public function settings(Request $request): RedirectResponse

@@ -279,6 +279,32 @@ The badge links to `https://play.google.com/store/apps/details?id=com.quantumbil
 To use another address, set `OWNBOOK_READER_PLAY_URL` in `.env`. Code:
 `App\Support\ReaderApp`, views `site/reader-app`, `site/get-ownbook`, `site/_play_badge`.
 
+### Joining the app's list of sites
+
+A new site can ask to be in the app's list of suggested sites. The installer has a box
+**Ask to list my site in the Ownbook Reader app** (off by default), and the dashboard has
+an **Ownbook Reader list** box with **Ask to join the list** / **Ask to leave the list**.
+Nothing is listed until the owner of ownbook-feed approves it, and no Ownbook install
+holds a GitHub key:
+
+1. The site saves a one-time proof for 10 minutes and sends its address to the directory
+   hub, `POST https://faceprintlab.com/api/directory/join` (only the site's address and
+   Ownbook version; the hub reads the title and description from the site's feed).
+2. The hub fetches `<site>/api/directory/proof/<token>` (so only the site itself, or its
+   owner, can ask for it) and `<site>/feed` (it must say `<generator>Ownbook</generator>`),
+   then keeps the request. Only https sites, public addresses (`SafeFetcher`), 6 requests
+   an hour per address, 200 a day in all.
+3. `GET https://faceprintlab.com/api/directory/requests` lists the checked requests. The
+   workflow `join-requests.yml` in ownbook-feed reads it every 6 hours, reads each feed
+   again and opens one pull request per site. **Merging** it lists the site (or takes it
+   off); **closing** it turns the request down for 30 days.
+
+The hub is the site whose `APP_URL` has the host of `OWNBOOK_DIRECTORY_HUB` (default
+`https://faceprintlab.com`); its dashboard shows the requests with a Remove button. The
+dashboard of every other site reads `feeds.json` (`OWNBOOK_DIRECTORY_LIST`, kept for 6
+hours) to show whether the site is listed. Code: `App\Support\Directory`,
+`DirectoryController`, table `directory_requests` (used on the hub only).
+
 ## Facebook
 
 - Paste a Facebook post into the box on the dashboard: its text, line breaks, emoji
@@ -426,6 +452,16 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-29 (Reader list)
+
+- New sites can ask to join the Ownbook Reader app's list of sites: a box in the installer
+  (off by default) and an **Ownbook Reader list** box in the dashboard (join, leave, and
+  whether the site is listed now). See "Joining the app's list of sites". The request goes
+  to faceprintlab.com, which checks it came from the site and lists it for the
+  `join-requests.yml` workflow in ownbook-feed; that workflow opens a pull request, and
+  the site is listed only when it is merged. No GitHub key is shipped.
+- Migration `2026_12_29_020100_create_directory_requests_table`, `tests/directory.php`.
 
 ### 2026-12-29 (post stats)
 

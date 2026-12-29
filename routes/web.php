@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ComposerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\GuestCommentController;
@@ -83,6 +84,9 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::delete('/dashboard/pages/{page}', [DashboardController::class, 'deletePage'])->name('page.delete');
     Route::get('/dashboard/preview', [ComposerController::class, 'preview'])->name('composer.preview')->middleware('throttle:60,1');
     Route::post('/dashboard/uploads', [ComposerController::class, 'inlineImage'])->name('composer.upload')->middleware('throttle:120,1');
+
+    Route::post('/dashboard/reader-list', [DirectoryController::class, 'ask'])->name('directory.ask')->middleware('throttle:5,10');
+    Route::delete('/dashboard/reader-list/{directoryRequest}', [DirectoryController::class, 'forget'])->name('directory.forget');
 
     Route::get('/dashboard/updates', [UpdateController::class, 'show'])->name('updates');
     Route::post('/dashboard/updates', [UpdateController::class, 'prepare'])->name('updates.prepare');
