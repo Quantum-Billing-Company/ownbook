@@ -680,5 +680,19 @@
     "Follower removed.": "ফলোয়ার সরানো হয়েছে।",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon :handle খুঁজে পায়। সেখানে খুঁজে দেখুন।",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon এখনো এই সাইটটি খুঁজে পাচ্ছে না: :url সাইটের প্রোফাইলের বদলে HTTP :status দিয়েছে। কিছু হোস্ট /.well-known/ দিয়ে শুরু হওয়া ঠিকানার উত্তর নিজেরাই দেয়। আপনার হোস্টকে বলুন /.well-known/webfinger যেন সাইটে পৌঁছাতে পারে।",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "সার্ভার থেকে পরীক্ষাটি সাইটে পৌঁছাতে পারেনি (:reason)। বরং Mastodon-এ :handle খুঁজে দেখুন।"
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "সার্ভার থেকে পরীক্ষাটি সাইটে পৌঁছাতে পারেনি (:reason)। বরং Mastodon-এ :handle খুঁজে দেখুন।",
+    "Videos can be up to :size GB.": "ভিডিও সর্বোচ্চ :size GB হতে পারে।",
+    "There is not enough disk space on the server for this video.": "এই ভিডিওর জন্য সার্ভারে যথেষ্ট জায়গা নেই।",
+    "The video upload was not found. Choose the video again.": "আপলোড করা ভিডিওটি পাওয়া যায়নি। ভিডিওটি আবার বেছে নিন।",
+    "The video has not finished uploading.": "ভিডিও আপলোড এখনও শেষ হয়নি।",
+    "Only MP4, MOV and WebM videos are accepted.": "শুধু MP4, MOV ও WebM ভিডিও গ্রহণ করা হয়।",
+    "This video file is not complete. Export or copy it again, then upload it.": "এই ভিডিও ফাইলটি অসম্পূর্ণ। আবার এক্সপোর্ট বা কপি করে আপলোড করুন।",
+    "Video": "ভিডিও",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "একটি ভিডিও সর্বোচ্চ :size GB (MP4, MOV বা WebM) হতে পারে, এবং ওই সীমা এতে প্রযোজ্য নয়।",
+    "Uploading :name: :percent%": ":name আপলোড হচ্ছে: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "এই ব্রাউজার ভিডিওটি চালাতে পারে না, তাই কিছু দর্শকও হয়তো পারবেন না। H.264 সহ MP4 সব জায়গায় চলে। তবুও আপলোড করবেন?",
+    "The video was not uploaded: :reason": "ভিডিওটি আপলোড হয়নি: :reason",
+    "Connection lost. Trying again…": "সংযোগ বিচ্ছিন্ন। আবার চেষ্টা করা হচ্ছে…",
+    "The post is sent when the video is ready.": "ভিডিও প্রস্তুত হলে পোস্টটি পাঠানো হবে।",
+    "Video ready: :name": "ভিডিও প্রস্তুত: :name"
 }

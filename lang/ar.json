@@ -680,5 +680,19 @@
     "Follower removed.": "تمت إزالة المتابع.",
     "Mastodon can find :handle. Try searching for it there.": "يستطيع ماستودون العثور على :handle. جرّب البحث عنه هناك.",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "لا يستطيع ماستودون العثور على هذا الموقع بعد: أجاب العنوان :url برمز HTTP :status بدلًا من ملف الموقع. بعض شركات الاستضافة تجيب بنفسها عن العناوين التي تبدأ بـ /.well-known/. اطلب من شركة الاستضافة أن تسمح للعنوان /.well-known/webfinger بالوصول إلى الموقع.",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "تعذّر على الفحص الوصول إلى الموقع من الخادم (:reason). جرّب البحث عن :handle في ماستودون بدلًا من ذلك."
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "تعذّر على الفحص الوصول إلى الموقع من الخادم (:reason). جرّب البحث عن :handle في ماستودون بدلًا من ذلك.",
+    "Videos can be up to :size GB.": "يمكن أن يصل حجم الفيديو إلى :size غيغابايت.",
+    "There is not enough disk space on the server for this video.": "لا توجد مساحة كافية على الخادم لهذا الفيديو.",
+    "The video upload was not found. Choose the video again.": "لم يُعثر على الفيديو المرفوع. اختر الفيديو مرة أخرى.",
+    "The video has not finished uploading.": "لم يكتمل رفع الفيديو بعد.",
+    "Only MP4, MOV and WebM videos are accepted.": "تُقبل مقاطع الفيديو بصيغ MP4 وMOV وWebM فقط.",
+    "This video file is not complete. Export or copy it again, then upload it.": "ملف الفيديو هذا غير مكتمل. صدّره أو انسخه مرة أخرى ثم ارفعه.",
+    "Video": "فيديو",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "يمكن أن يصل حجم الفيديو إلى :size غيغابايت (MP4 أو MOV أو WebM) ولا ينطبق عليه هذا الحد.",
+    "Uploading :name: :percent%": "جارٍ رفع :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "لا يستطيع هذا المتصفح تشغيل هذا الفيديو، وقد لا يستطيع بعض الزوار تشغيله أيضًا. صيغة MP4 مع H.264 تعمل في كل مكان. هل تريد رفعه على أي حال؟",
+    "The video was not uploaded: :reason": "لم يُرفع الفيديو: :reason",
+    "Connection lost. Trying again…": "انقطع الاتصال. تجري المحاولة مرة أخرى…",
+    "The post is sent when the video is ready.": "يُنشر المنشور عندما يصبح الفيديو جاهزًا.",
+    "Video ready: :name": "الفيديو جاهز: :name"
 }

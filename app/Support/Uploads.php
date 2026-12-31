@@ -141,6 +141,19 @@ class Uploads
         return [$dir, $absolute];
     }
 
+    /**
+     * A new, unused place in the public uploads folder.
+     *
+     * @return array{0: string, 1: string} the public path and the full path
+     */
+    public static function newPublicFile(string $extension): array
+    {
+        [$dir, $absolute] = self::publicDir();
+        $name = self::randomName($extension);
+
+        return [$dir.'/'.$name, $absolute.'/'.$name];
+    }
+
     protected static function randomName(string $extension): string
     {
         return Str::lower(Str::random(24)).'.'.$extension;

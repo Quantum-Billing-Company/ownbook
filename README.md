@@ -108,7 +108,7 @@ ownbook/
 │   ├── index.php               reads .ownbook-release.php and loads that release
 │   ├── .ownbook-release.php    points at the running release (hidden from the web)
 │   ├── install/                the web installer
-│   └── uploads/                your pictures and audio (scripts can't run here)
+│   └── uploads/                your pictures, videos and audio (scripts can't run here)
 ├── releases/
 │   └── 0.1.0/                  one complete version: code and vendor/, never edited
 │       ├── SHA256SUMS          the checksum of every file
@@ -150,7 +150,7 @@ restores the code, not the database.
   costs no database query on hosts that limit connections. Sessions stay in the
   database.
 - **PHP's opcache** is cleared for the files an update replaces.
-- **Browsers keep static files**: pictures and audio for 30 days, scripts and styles
+- **Browsers keep static files**: pictures, videos and audio for 30 days, scripts and styles
   for 7. Script addresses carry the version (`?v=0.1.0`), so an update is picked up at
   once.
 
@@ -190,7 +190,7 @@ You can see and remove connected apps in the dashboard.
   waiting for approval."
 - Sign in at `https://your-site/login` for the dashboard: settings, moderation,
   members, connected apps and updates.
-- Post from the dashboard or the home page: paste pictures, links, YouTube, Vimeo,
+- Post from the dashboard or the home page: upload a video, paste pictures, links, YouTube, Vimeo,
   SoundCloud and other players, record audio, attach PDFs and documents, or switch to
   Article for a long post with headings, pictures and videos.
 - Delete things you own from the site while signed in: **Delete post** under a post
@@ -254,9 +254,20 @@ there.
 
 Pictures up to 10 MB (10 per post), audio up to 25 MB, files up to 20 MB (PDF, Office,
 OpenDocument, text, CSV, EPUB). Your host's `upload_max_filesize` and `post_max_size`
-may be lower; the dashboard shows the host's limit. Video is shown with the provider's
-player (YouTube, Vimeo and others) and is not uploaded, because shared hosting can't
-convert video.
+may be lower; the dashboard shows the host's limit.
+
+**Video** can be up to 4 GB (one per post: MP4, MOV or WebM). The browser sends it in
+pieces of up to 8 MB, always under the host's limits, before the post itself. After a
+lost connection, or when you pick the same file again within 2 days, it goes on where it
+stopped. The web server sends the video to visitors directly, so it starts at once, they
+can jump to any point, and only the part they watch is downloaded. Location and device
+details are removed from MP4 and MOV files.
+
+Videos are not converted, because shared hosting has no tool for it: everyone gets the
+file you uploaded, in one quality. MP4 with H.264 plays everywhere; the composer warns you
+when your browser can't play the file (iPhone "High Efficiency" videos, for example).
+Videos count toward your host's disk space and traffic. YouTube, Vimeo and other links
+still show with their own player.
 
 ## Reader app and QR code
 
@@ -512,6 +523,19 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-31 (video uploads)
+
+- **Video** button in the composer: upload an MP4, MOV or WebM of up to 4 GB. It is sent
+  in small pieces that go on after a lost connection, so `upload_max_filesize` and
+  `post_max_size` don't limit it. See [Uploads](#uploads).
+- Visitors stream it from the site: it starts at once, they can jump to any point, one
+  video plays at a time, and longer videos go on where each visitor stopped.
+- Location and device details are removed from the file. A still picture is made by the
+  browser while uploading.
+- Videos are in the RSS feed, in fediverse posts and in the data search engines read.
+- New columns `attachments.poster_path` and `attachments.duration`; new test
+  `tests/video.php`.
 
 ### 2026-12-29 (Ownbook Post Copier)
 

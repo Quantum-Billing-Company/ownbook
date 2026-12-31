@@ -32,6 +32,7 @@ class Locales
     /** Text used by public/js/*.js; the layout passes these, translated, as window.OB_T. */
     public const JS_STRINGS = [
         ':provider player',
+        'Connection lost. Trying again…',
         'Copied from the pasted post',
         'Copied the text and :count picture(s) from Facebook. The site saves its own copy of the pictures when you post. Videos stay on Facebook and show with Facebook\'s player if the post is public.',
         'Link address (https://…)',
@@ -48,10 +49,15 @@ class Locales
         'Stop',
         'The microphone could not be used. Allow it in the browser and try again.',
         'The picture was not added: :reason',
+        'The post is sent when the video is ready.',
+        'The video was not uploaded: :reason',
         'These files add up to :total, but this server takes up to :limit per post. Remove some, or raise post_max_size and upload_max_filesize in your hosting control panel.',
         'This browser cannot record audio. Try a recent Chrome, Edge, Firefox or Safari.',
+        'This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?',
         'Upload failed',
+        'Uploading :name: :percent%',
         'Video or audio address (YouTube, Vimeo, SoundCloud, Spotify, TikTok, Facebook video…)',
+        'Video ready: :name',
         'Write a title or some text first.',
         'You have reached the oldest post.',
     ];

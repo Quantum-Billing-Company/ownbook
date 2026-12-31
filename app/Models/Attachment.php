@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Attachment extends Model
 {
-    public const KINDS = ['image', 'audio', 'file'];
+    public const KINDS = ['image', 'video', 'audio', 'file'];
 
-    protected $fillable = ['post_id', 'kind', 'disk', 'path', 'original_name', 'mime', 'size', 'width', 'height', 'sort_order'];
+    protected $fillable = ['post_id', 'kind', 'disk', 'path', 'original_name', 'mime', 'size', 'width', 'height', 'poster_path', 'duration', 'sort_order'];
 
     protected function casts(): array
     {
@@ -18,13 +18,19 @@ class Attachment extends Model
             'size' => 'integer',
             'width' => 'integer',
             'height' => 'integer',
+            'duration' => 'integer',
             'sort_order' => 'integer',
         ];
     }
 
     protected static function booted(): void
     {
-        static::deleted(fn (Attachment $a) => Uploads::delete($a->disk, $a->path));
+        static::deleted(function (Attachment $a) {
+            Uploads::delete($a->disk, $a->path);
+            if ($a->poster_path) {
+                Uploads::delete('public', $a->poster_path);
+            }
+        });
     }
 
     public function post(): BelongsTo
@@ -37,6 +43,12 @@ class Attachment extends Model
         return $this->disk === 'private'
             ? route('file.show', ['attachment' => $this->id, 'name' => $this->safeName()])
             : asset($this->path);
+    }
+
+    /** The still picture of a video. */
+    public function posterUrl(): ?string
+    {
+        return $this->poster_path ? asset($this->poster_path) : null;
     }
 
     public function safeName(): string
@@ -75,6 +87,8 @@ class Attachment extends Model
             'size' => $this->size,
             'width' => $this->width,
             'height' => $this->height,
+            'poster' => $this->posterUrl(),
+            'duration' => $this->duration,
         ], fn ($v) => $v !== null);
     }
 }

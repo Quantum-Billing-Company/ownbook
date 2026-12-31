@@ -19,6 +19,7 @@ use Throwable;
  * Input keys: type, title, body, body_format (markdown|html), link_url, status, publish_at,
  * published_at (Carbon, imports), allow_comments, category, hashtags, source_url,
  * images (list of [binary, name]), image_urls (list of URLs to copy), audio ([binary, name]),
+ * video ([upload, poster, width, height, duration]; upload is a finished VideoUpload id),
  * files (list of [binary, name]), fetch_preview (bool, default true).
  */
 class PostWriter
@@ -37,7 +38,7 @@ class PostWriter
     {
         $d = $this->prepare($d);
 
-        if (blank($d['body']) && blank($d['title']) && blank($d['link_url']) && $d['images'] === [] && $d['image_urls'] === [] && $d['audio'] === null && $d['files'] === []) {
+        if (blank($d['body']) && blank($d['title']) && blank($d['link_url']) && $d['images'] === [] && $d['image_urls'] === [] && $d['audio'] === null && $d['video'] === null && $d['files'] === []) {
             throw new InvalidArgumentException(__('A post needs some text, a title, a link, a picture, audio or a file.'));
         }
 
@@ -92,7 +93,7 @@ class PostWriter
 
     /**
      * Only keys present in $d are changed. Pictures and files in $d are added;
-     * audio replaces the old audio; $removeIds removes attachments.
+     * audio and video replace the old one; $removeIds removes attachments.
      */
     public function update(Post $post, array $d, array $removeIds = []): Post
     {
@@ -109,6 +110,10 @@ class PostWriter
         if ($d['audio'] !== null) {
             $removing = $removing->merge($keep->where('kind', 'audio'));
             $keep = $keep->where('kind', '!=', 'audio');
+        }
+        if ($d['video'] !== null) {
+            $removing = $removing->merge($keep->where('kind', 'video'));
+            $keep = $keep->where('kind', '!=', 'video');
         }
 
         try {
@@ -162,7 +167,7 @@ class PostWriter
     protected function prepare(array $d): array
     {
         $d += ['type' => null, 'title' => null, 'body' => null, 'body_format' => 'markdown', 'link_url' => null,
-            'images' => [], 'image_urls' => [], 'audio' => null, 'files' => [], 'fetch_preview' => true];
+            'images' => [], 'image_urls' => [], 'audio' => null, 'video' => null, 'files' => [], 'fetch_preview' => true];
 
         $d['title'] = filled($d['title']) ? trim((string) $d['title']) : null;
         $d['body_format'] = in_array($d['body_format'], Post::FORMATS, true) ? $d['body_format'] : 'markdown';
@@ -228,6 +233,22 @@ class PostWriter
             $rows[] = $this->remember(['kind' => 'file'] + Uploads::storeFile($file['binary'], (string) ($file['name'] ?? 'file')));
         }
 
+        // Last, so the uploaded video is still there to post again when something above fails.
+        if ($d['video']) {
+            $video = $this->remember(['kind' => 'video'] + VideoUpload::take((string) $d['video']['upload']));
+            if (! empty($d['video']['poster'])) {
+                try {
+                    $video['poster_path'] = $this->remember(Uploads::storeImage($d['video']['poster']['binary']))['path'];
+                } catch (InvalidArgumentException) {
+                    // The video plays without its still picture too.
+                }
+            }
+            foreach (['width', 'height', 'duration'] as $key) {
+                $video[$key] = ($d['video'][$key] ?? null) ?: null;
+            }
+            $rows[] = $video;
+        }
+
         return $rows;
     }
 
@@ -285,6 +306,7 @@ class PostWriter
 
         return match (true) {
             filled($d['title']) && $d['body_format'] === 'html' => 'article',
+            in_array('video', $kinds, true) => 'video',
             in_array('audio', $kinds, true) => 'audio',
             in_array('image', $kinds, true) => 'photo',
             in_array('file', $kinds, true) => 'document',

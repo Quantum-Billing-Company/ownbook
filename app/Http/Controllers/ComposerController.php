@@ -14,7 +14,7 @@ use Throwable;
 
 /**
  * The owner's web composer: status updates, rich articles, pictures (several, or pasted),
- * audio files and recordings, documents, shared links and pasted Facebook posts.
+ * a video (sent before the post by VideoUploadController), audio files and recordings, documents, shared links and pasted Facebook posts.
  */
 class ComposerController extends Controller
 {
@@ -34,6 +34,11 @@ class ComposerController extends Controller
             'audio' => 'nullable|file|max:25600',
             'files' => 'nullable|array|max:'.PostWriter::MAX_FILES,
             'files.*' => 'file|max:20480',
+            'video_upload' => 'nullable|string|max:40',
+            'video_poster' => 'nullable|file|max:10240',
+            'video_width' => 'nullable|integer|min:1|max:20000',
+            'video_height' => 'nullable|integer|min:1|max:20000',
+            'video_duration' => 'nullable|integer|min:0|max:1000000',
             'status' => 'nullable|in:published,draft',
             'category' => 'nullable|string|max:100',
             'hashtags' => 'nullable|string|max:500',
@@ -60,6 +65,13 @@ class ComposerController extends Controller
                 'images' => array_map(fn ($f) => Uploads::fromUploadedFile($f, 'picture'), $request->file('images', [])),
                 'image_urls' => $request->input('remote_images', []),
                 'audio' => Uploads::fromUploadedFile($request->file('audio'), 'audio'),
+                'video' => $request->filled('video_upload') ? [
+                    'upload' => $request->input('video_upload'),
+                    'poster' => Uploads::fromUploadedFile($request->file('video_poster'), 'picture'),
+                    'width' => $request->integer('video_width'),
+                    'height' => $request->integer('video_height'),
+                    'duration' => $request->integer('video_duration'),
+                ] : null,
                 'files' => array_map(fn ($f) => Uploads::fromUploadedFile($f), $request->file('files', [])),
             ];
             if (! $input['hashtags']) {
@@ -69,7 +81,7 @@ class ComposerController extends Controller
             $writer = new PostWriter;
             $post = $writer->create($request->user(), $input);
         } catch (InvalidArgumentException $e) {
-            return back()->withInput($request->except(['images', 'audio', 'files']))->withErrors(['composer' => $e->getMessage()]);
+            return back()->withInput($request->except(['images', 'audio', 'files', 'video_poster']))->withErrors(['composer' => $e->getMessage()]);
         }
 
         $message = $post->status === 'published' ? __('Posted.') : __('Draft saved.');

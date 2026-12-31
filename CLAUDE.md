@@ -76,6 +76,11 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   live site after each deploy.
 - Deleting must remove uploaded files (`Attachment` deletes its file when deleted) and
   likes on the post and its comments.
+- Videos: `VideoUpload` receives them in pieces (`/dashboard/videos`, before the post),
+  `VideoFile` checks the file and blanks location data, and `PostWriter` takes the finished
+  upload by its id. Never load a video into memory (`file_get_contents`), and let the web
+  server send the file from `public/uploads` (range requests), not PHP. There is no ffmpeg
+  on shared hosting; size, length and the still picture come from the owner's browser.
 - Interface text is translated (12 languages, `lang/<code>.json`, English text as the
   key). Wrap new text in `__()` (or `trans_choice()` for plurals, `t()` in the installer,
   `T()` in `public/js`, adding the text to `Locales::JS_STRINGS`), use `:placeholders`

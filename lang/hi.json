@@ -680,5 +680,19 @@
     "Follower removed.": "फ़ॉलोअर हटा दिया गया।",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon :handle को ढूँढ सकता है। वहाँ इसे खोजकर देखें।",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon अभी इस साइट को नहीं ढूँढ सकता: :url ने साइट की प्रोफ़ाइल के बजाय HTTP :status लौटाया। कुछ होस्ट /.well-known/ से शुरू होने वाले पतों का जवाब खुद देते हैं। अपने होस्ट से कहें कि /.well-known/webfinger को साइट तक पहुँचने दें।",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "जाँच सर्वर से साइट तक नहीं पहुँच सकी (:reason)। इसके बजाय Mastodon में :handle खोजें।"
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "जाँच सर्वर से साइट तक नहीं पहुँच सकी (:reason)। इसके बजाय Mastodon में :handle खोजें।",
+    "Videos can be up to :size GB.": "वीडियो अधिकतम :size GB का हो सकता है।",
+    "There is not enough disk space on the server for this video.": "इस वीडियो के लिए सर्वर पर पर्याप्त डिस्क स्थान नहीं है।",
+    "The video upload was not found. Choose the video again.": "अपलोड किया गया वीडियो नहीं मिला। वीडियो फिर से चुनें।",
+    "The video has not finished uploading.": "वीडियो का अपलोड अभी पूरा नहीं हुआ है।",
+    "Only MP4, MOV and WebM videos are accepted.": "केवल MP4, MOV और WebM वीडियो स्वीकार किए जाते हैं।",
+    "This video file is not complete. Export or copy it again, then upload it.": "यह वीडियो फ़ाइल अधूरी है। इसे फिर से एक्सपोर्ट या कॉपी करें, फिर अपलोड करें।",
+    "Video": "वीडियो",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "वीडियो अधिकतम :size GB (MP4, MOV या WebM) का हो सकता है और उस पर यह सीमा लागू नहीं होती।",
+    "Uploading :name: :percent%": ":name अपलोड हो रहा है: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "यह ब्राउज़र इस वीडियो को नहीं चला सकता, इसलिए कुछ विज़िटर भी शायद न चला पाएँ। H.264 वाला MP4 हर जगह चलता है। फिर भी अपलोड करें?",
+    "The video was not uploaded: :reason": "वीडियो अपलोड नहीं हुआ: :reason",
+    "Connection lost. Trying again…": "कनेक्शन टूट गया। फिर से कोशिश हो रही है…",
+    "The post is sent when the video is ready.": "वीडियो तैयार होने पर पोस्ट भेजी जाएगी।",
+    "Video ready: :name": "वीडियो तैयार है: :name"
 }

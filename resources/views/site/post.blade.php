@@ -1,5 +1,21 @@
 @extends('layouts.app', ['title' => $post->title ?: \Illuminate\Support\Str::limit($post->excerpt(60), 60), 'metaDescription' => $post->excerpt(160)])
 
+@if ($post->isPublished() && ($video = $post->videos()->first()))
+@push('head')
+    {{-- Lets search engines list the video and other sites show a player for a shared link. --}}
+    <meta property="og:type" content="video.other">
+    <meta property="og:title" content="{{ $post->title ?: $post->excerpt(80) }}">
+    <meta property="og:url" content="{{ $post->url() }}">
+    <meta property="og:video" content="{{ url($video->url()) }}">
+    <meta property="og:video:type" content="{{ $video->mime }}">
+    @if ($video->width)<meta property="og:video:width" content="{{ $video->width }}">
+    <meta property="og:video:height" content="{{ $video->height }}">@endif
+    @if ($video->poster_path)<meta property="og:image" content="{{ url($video->posterUrl()) }}">@endif
+    @php($videoData = array_filter(['@'.'context' => 'https://schema.org', '@'.'type' => 'VideoObject', 'name' => $post->title ?: ($post->excerpt(80) ?: $video->original_name), 'description' => $post->excerpt(300), 'thumbnailUrl' => $video->poster_path ? url($video->posterUrl()) : null, 'uploadDate' => $post->published_at->toIso8601String(), 'duration' => $video->duration ? 'PT'.$video->duration.'S' : null, 'contentUrl' => url($video->url())]))
+    <script type="application/ld+json">{!! json_encode($videoData, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+@endpush
+@endif
+
 @section('body')
 <div class="layout">
     <main>

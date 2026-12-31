@@ -680,5 +680,19 @@
     "Follower removed.": "Pengikut dihapus.",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon bisa menemukan :handle. Coba cari di sana.",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon belum bisa menemukan situs ini: :url menjawab HTTP :status, bukan profil situs. Beberapa hosting menjawab sendiri alamat yang diawali /.well-known/. Minta hosting Anda agar /.well-known/webfinger bisa sampai ke situs.",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Pemeriksaan tidak bisa menjangkau situs dari server (:reason). Coba cari :handle di Mastodon."
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Pemeriksaan tidak bisa menjangkau situs dari server (:reason). Coba cari :handle di Mastodon.",
+    "Videos can be up to :size GB.": "Ukuran video maksimal :size GB.",
+    "There is not enough disk space on the server for this video.": "Ruang disk di server tidak cukup untuk video ini.",
+    "The video upload was not found. Choose the video again.": "Video yang diunggah tidak ditemukan. Pilih videonya lagi.",
+    "The video has not finished uploading.": "Video belum selesai diunggah.",
+    "Only MP4, MOV and WebM videos are accepted.": "Hanya video MP4, MOV, dan WebM yang diterima.",
+    "This video file is not complete. Export or copy it again, then upload it.": "File video ini tidak lengkap. Ekspor atau salin lagi, lalu unggah.",
+    "Video": "Video",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "Ukuran video maksimal :size GB (MP4, MOV, atau WebM) dan tidak terkena batas itu.",
+    "Uploading :name: :percent%": "Mengunggah :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "Browser ini tidak dapat memutar video ini, jadi sebagian pengunjung mungkin juga tidak bisa. MP4 dengan H.264 dapat diputar di mana saja. Tetap unggah?",
+    "The video was not uploaded: :reason": "Video tidak terunggah: :reason",
+    "Connection lost. Trying again…": "Koneksi terputus. Mencoba lagi…",
+    "The post is sent when the video is ready.": "Postingan dikirim setelah video siap.",
+    "Video ready: :name": "Video siap: :name"
 }

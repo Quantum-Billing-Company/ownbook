@@ -36,6 +36,10 @@
             @foreach ($images as $img)
             <media:content url="{{ url($img->url()) }}" medium="image" type="{{ $img->mime }}" fileSize="{{ (int) $img->size }}"@if ($img->width) width="{{ $img->width }}" height="{{ $img->height }}"@endif/>
             @endforeach
+        @elseif ($video = $post->videos()->first())
+            <enclosure url="{{ url($video->url()) }}" length="{{ (int) $video->size }}" type="{{ $video->mime }}"/>
+            @if ($video->poster_path)<media:thumbnail url="{{ url($video->posterUrl()) }}"/>@endif
+            <media:content url="{{ url($video->url()) }}" medium="video" type="{{ $video->mime }}" fileSize="{{ (int) $video->size }}"@if ($video->duration) duration="{{ $video->duration }}"@endif/>
         @elseif (! empty($post->link_preview['image']))
             <media:thumbnail url="{{ url(asset($post->link_preview['image'])) }}"/>
         @endif

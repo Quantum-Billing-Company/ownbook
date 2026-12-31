@@ -40,6 +40,11 @@
   var filesInput = document.getElementById('c-files');
   var recordBtn = document.getElementById('c-record');
 
+  var videoBox = form.querySelector('.video-box');
+  var videoInput = document.getElementById('c-video');
+  var videoPoster = form.querySelector('[name=video_poster]');
+  var videoUrl = box.dataset.videoUrl;
+
   var MAX_IMAGES = 10;
   var MAX_FILES = 10;
   var state = { images: [], remote: [], audio: null, files: [], dismissedUrl: null, previewFor: null };
@@ -156,6 +161,207 @@
   audioBox.querySelector('[data-remove-audio]').addEventListener('click', function () {
     state.audio = null; syncInputs();
   });
+
+  // Video: sent in small pieces before the post, so the host's upload limits don't apply.
+  // After a lost connection, or the same file picked again later, it goes on where it stopped.
+  var video = null; // { file, id, offset, done, waiting }
+  var postAfterVideo = false;
+
+  function videoField(name, value) { form.querySelector('[name=video_' + name + ']').value = value || ''; }
+
+  function videoStatus(text, percent) {
+    videoBox.querySelector('.video-status').textContent = text;
+    var bar = videoBox.querySelector('.video-progress');
+    bar.hidden = percent === null;
+    if (percent !== null) bar.value = percent;
+  }
+
+  function videoStore(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    } catch (e) { /* storage is off: the upload just can't go on after a reload */ }
+    return null;
+  }
+
+  function videoCall(url, method, body) {
+    return fetch(url, { method: method, body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } });
+  }
+
+  // Size, length and a still picture, read by the browser (the server can't open videos).
+  function readVideo(file) {
+    return new Promise(function (resolve) {
+      var v = document.createElement('video');
+      var info = { playable: false };
+      var finished = false;
+      var timer = setTimeout(finish, 10000);
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        URL.revokeObjectURL(v.src);
+        resolve(info);
+      }
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onerror = finish;
+      v.onloadeddata = function () {
+        if (!v.videoWidth) { finish(); return; }
+        info.playable = true;
+        info.width = v.videoWidth; info.height = v.videoHeight;
+        if (isFinite(v.duration)) info.duration = Math.round(v.duration);
+        v.onseeked = function () {
+          var scale = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+          var c = document.createElement('canvas');
+          c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+          try {
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            c.toBlob(function (blob) { info.poster = blob; finish(); }, 'image/jpeg', 0.8);
+          } catch (e) { finish(); }
+        };
+        v.currentTime = isFinite(v.duration) ? Math.min(1, v.duration / 4) : 0;
+      };
+      v.src = URL.createObjectURL(file);
+    });
+  }
+
+  function clearVideo() {
+    video = null;
+    postAfterVideo = false;
+    ['upload', 'width', 'height', 'duration'].forEach(function (n) { videoField(n, ''); });
+    videoPoster.value = '';
+    var v = videoBox.querySelector('video');
+    if (v.src) URL.revokeObjectURL(v.src);
+    v.removeAttribute('src'); v.load();
+    videoBox.hidden = true;
+    submitButton(false);
+  }
+
+  function addVideo(file) {
+    if (video && video.id) videoCall(videoUrl + '/' + video.id, 'DELETE');
+    clearVideo();
+    var job = video = { file: file, id: null, offset: 0, done: false, key: 'ob-video:' + file.name + ':' + file.size + ':' + file.lastModified };
+    videoBox.hidden = false;
+    videoBox.querySelector('video').hidden = false;
+    videoBox.querySelector('video').src = URL.createObjectURL(file);
+    videoStatus(T('Uploading :name: :percent%', { percent: 0, name: file.name }), 0);
+
+    readVideo(file).then(function (info) {
+      if (video !== job) return;
+      if (!info.playable && !confirm(T('This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?'))) {
+        clearVideo();
+        return;
+      }
+      videoField('width', info.width);
+      videoField('height', info.height);
+      videoField('duration', info.duration);
+      if (info.poster) {
+        try {
+          var dt = new DataTransfer();
+          dt.items.add(new File([info.poster], 'poster.jpg', { type: 'image/jpeg' }));
+          videoPoster.files = dt.files;
+        } catch (e) { /* no still picture */ }
+      }
+      sendVideo(job, 0);
+    });
+  }
+
+  function sendVideo(job, failures) {
+    if (video !== job) return;
+    var body = new FormData();
+    var url = videoUrl;
+    if (!job.id) {
+      body.append('name', job.file.name);
+      body.append('size', job.file.size);
+      body.append('resume', videoStore(job.key) || '');
+    } else {
+      url += '/' + job.id;
+      body.append('offset', job.offset);
+      body.append('piece', job.file.slice(job.offset, job.offset + job.piece), 'piece');
+    }
+
+    videoCall(url, 'POST', body).then(function (r) {
+      if (r.status === 413 && job.piece > 65536) { job.piece = Math.ceil(job.piece / 2); return null; }
+      if (r.status >= 500 || r.status === 429 || r.status === 408) throw new Error('HTTP ' + r.status);
+      return r.json().catch(function () { throw new Error('HTTP ' + r.status); }).then(function (data) {
+        if (!r.ok && r.status !== 409) {
+          var stop = new Error(data.error || data.message || 'HTTP ' + r.status);
+          stop.final = true;
+          throw stop;
+        }
+        return { data: data, conflict: r.status === 409 };
+      });
+    }).then(function (res) {
+      if (video !== job) {
+        if (res && res.data.id) videoCall(videoUrl + '/' + res.data.id, 'DELETE');
+        return;
+      }
+      if (!res) { sendVideo(job, failures); return; }
+      if (!job.id) { job.id = res.data.id; job.piece = res.data.piece; videoStore(job.key, job.id); }
+      // The server and the browser disagreed about where the file ends, and nothing moved.
+      if (res.conflict && res.data.offset === job.offset) throw new Error('piece not accepted');
+      job.offset = res.data.offset;
+      if (job.offset >= job.file.size) { videoDone(job); return; }
+      videoStatus(videoText(job), job.offset / job.file.size * 100);
+      sendVideo(job, 0);
+    }).catch(function (err) {
+      if (video !== job) return;
+      if (err.final) {
+        videoStore(job.key, null);
+        clearVideo();
+        alert(T('The video was not uploaded: :reason', { reason: err.message }));
+        return;
+      }
+      videoStatus(T('Connection lost. Trying again…'), job.offset / job.file.size * 100);
+      setTimeout(function () { sendVideo(job, failures + 1); }, Math.min(30000, 1000 * Math.pow(2, failures)));
+    });
+  }
+
+  function videoText(job) {
+    var text = T('Uploading :name: :percent%', { percent: Math.floor(job.offset / job.file.size * 100), name: job.file.name });
+    return postAfterVideo ? text + ' · ' + T('The post is sent when the video is ready.') : text;
+  }
+
+  function videoDone(job) {
+    job.done = true;
+    videoStore(job.key, null);
+    videoField('upload', job.id);
+    videoStatus(T('Video ready: :name', { name: job.file.name }), null);
+    if (postAfterVideo) { postAfterVideo = false; submitButton(false); form.requestSubmit(); }
+  }
+
+  function submitButton(busy) {
+    var btn = form.querySelector('button[type=submit]');
+    if (!btn.dataset.text) btn.dataset.text = btn.textContent;
+    btn.disabled = busy;
+    btn.textContent = busy ? T('Posting…') : btn.dataset.text;
+  }
+
+  videoInput.addEventListener('change', function () {
+    var file = videoInput.files[0];
+    videoInput.value = '';
+    if (file) addVideo(file);
+  });
+  videoBox.querySelector('[data-remove-video]').addEventListener('click', function () {
+    if (video) videoStore(video.key || '', null);
+    if (video && video.id) videoCall(videoUrl + '/' + video.id, 'DELETE');
+    clearVideo();
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (video && !video.done) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // The form came back with an error: the video sent before is still on the server.
+  var keptVideo = form.querySelector('[name=video_upload]').value;
+  if (keptVideo) {
+    videoCall(videoUrl + '/' + keptVideo, 'GET').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (video) return;
+      if (!data || data.offset !== data.size) { clearVideo(); return; }
+      video = { id: data.id, done: true };
+      videoBox.hidden = false;
+      videoBox.querySelector('video').hidden = true;
+      videoStatus(T('Video ready: :name', { name: data.name }), null);
+    }).catch(function () {});
+  }
 
   // Tabs
   box.querySelectorAll('.tabs button').forEach(function (tab) {
@@ -327,7 +533,7 @@
     }
   });
 
-  // Pictures can also be dropped onto the composer.
+  // Pictures and a video can also be dropped onto the composer.
   box.addEventListener('dragover', function (e) { e.preventDefault(); });
   box.addEventListener('drop', function (e) {
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
@@ -335,6 +541,7 @@
     var imgs = [], other = [];
     Array.prototype.forEach.call(e.dataTransfer.files, function (f) {
       if (/^image\//.test(f.type)) imgs.push(f);
+      else if (/^video\//.test(f.type)) addVideo(f);
       else if (/^audio\//.test(f.type) && !state.audio) state.audio = f;
       else if (state.files.length < MAX_FILES) state.files.push(f);
     });
@@ -491,8 +698,8 @@
   form.addEventListener('submit', function (e) {
     if (modeInput.value === 'article') {
       htmlInput.value = editor.innerHTML;
-      if (!titleInput.value.trim() && !editor.textContent.trim()) { e.preventDefault(); alert(T('Write a title or some text first.')); return; }
-    } else if (!textarea.value.trim() && !linkInput.value && !state.images.length && !state.remote.length && !state.audio && !state.files.length) {
+      if (!titleInput.value.trim() && !editor.textContent.trim() && !video) { e.preventDefault(); alert(T('Write a title or some text first.')); return; }
+    } else if (!textarea.value.trim() && !linkInput.value && !state.images.length && !state.remote.length && !state.audio && !video && !state.files.length) {
       e.preventDefault();
       textarea.focus();
       return;
@@ -505,9 +712,12 @@
       alert(T('These files add up to :total, but this server takes up to :limit per post. Remove some, or raise post_max_size and upload_max_filesize in your hosting control panel.', { total: sizeText(total), limit: sizeText(uploadLimit) }));
       return;
     }
-    var btn = form.querySelector('button[type=submit]');
-    btn.disabled = true;
-    btn.textContent = T('Posting…');
+    submitButton(true);
+    if (video && !video.done) {
+      e.preventDefault();
+      postAfterVideo = true;
+      videoStatus(videoText(video), video.offset / video.file.size * 100);
+    }
   });
 
   if (linkInput.value) showLink(linkInput.value);

@@ -82,6 +82,11 @@ class Post extends Model
         return $this->attachments->where('kind', 'image')->values();
     }
 
+    public function videos()
+    {
+        return $this->attachments->where('kind', 'video')->values();
+    }
+
     public function audios()
     {
         return $this->attachments->where('kind', 'audio')->values();
@@ -99,7 +104,7 @@ class Post extends Model
 
     /**
      * The whole post as HTML for feed readers (RSS content:encoded): pictures, the text,
-     * players as links, audio and files. Every address is absolute; no scripts or iframes.
+     * players as links, videos, audio and files. Every address is absolute; no scripts or iframes.
      */
     public function feedHtml(): string
     {
@@ -134,6 +139,13 @@ class Post extends Model
             $out .= '<p>🔗 <a href="'.e($this->link_url).'">'.e($title).'</a></p>';
         }
 
+        foreach ($this->videos() as $video) {
+            $link = '<a href="'.e(url($video->url())).'">';
+            if ($video->poster_path) {
+                $out .= '<p>'.$link.'<img src="'.e(url($video->posterUrl())).'" alt=""></a></p>';
+            }
+            $out .= '<p>🎬 '.$link.e($video->original_name ?: 'Video').'</a></p>';
+        }
         foreach ($this->audios() as $audio) {
             $out .= '<p>🎙 <a href="'.e(url($audio->url())).'">'.e($audio->original_name ?: 'Audio').'</a></p>';
         }

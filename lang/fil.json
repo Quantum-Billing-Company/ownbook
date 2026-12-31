@@ -680,5 +680,19 @@
     "Follower removed.": "Naalis ang follower.",
     "Mastodon can find :handle. Try searching for it there.": "Nahahanap ng Mastodon ang :handle. Subukang hanapin ito roon.",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Hindi pa mahanap ng Mastodon ang site na ito: sumagot ang :url ng HTTP :status sa halip na profile ng site. May mga host na sila mismo ang sumasagot sa mga address na nagsisimula sa /.well-known/. Hilingin sa host mo na hayaang umabot sa site ang /.well-known/webfinger.",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Hindi naabot ng pagsusuri ang site mula sa server (:reason). Subukang hanapin ang :handle sa Mastodon."
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Hindi naabot ng pagsusuri ang site mula sa server (:reason). Subukang hanapin ang :handle sa Mastodon.",
+    "Videos can be up to :size GB.": "Hanggang :size GB ang puwedeng laki ng video.",
+    "There is not enough disk space on the server for this video.": "Kulang ang espasyo sa server para sa video na ito.",
+    "The video upload was not found. Choose the video again.": "Hindi nakita ang na-upload na video. Piliin ulit ang video.",
+    "The video has not finished uploading.": "Hindi pa tapos ang pag-upload ng video.",
+    "Only MP4, MOV and WebM videos are accepted.": "MP4, MOV at WebM na video lang ang tinatanggap.",
+    "This video file is not complete. Export or copy it again, then upload it.": "Hindi kumpleto ang video file na ito. I-export o kopyahin ulit, saka i-upload.",
+    "Video": "Video",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "Hanggang :size GB ang puwedeng laki ng video (MP4, MOV o WebM) at hindi ito sakop ng limitasyong iyon.",
+    "Uploading :name: :percent%": "Ina-upload ang :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "Hindi ma-play ng browser na ito ang video, kaya baka hindi rin ito ma-play ng ilang bisita. Gumagana kahit saan ang MP4 na may H.264. I-upload pa rin?",
+    "The video was not uploaded: :reason": "Hindi na-upload ang video: :reason",
+    "Connection lost. Trying again…": "Naputol ang koneksyon. Sinusubukan ulit…",
+    "The post is sent when the video is ready.": "Ipapadala ang post kapag handa na ang video.",
+    "Video ready: :name": "Handa na ang video: :name"
 }

@@ -680,5 +680,19 @@
     "Follower removed.": "Подписчик удалён.",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon находит :handle. Попробуйте найти его там.",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon пока не может найти этот сайт: :url ответил HTTP :status вместо профиля сайта. Некоторые хостинги сами отвечают на адреса, начинающиеся с /.well-known/. Попросите хостинг пропускать /.well-known/webfinger к сайту.",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Проверка не смогла достучаться до сайта с сервера (:reason). Попробуйте найти :handle в Mastodon."
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "Проверка не смогла достучаться до сайта с сервера (:reason). Попробуйте найти :handle в Mastodon.",
+    "Videos can be up to :size GB.": "Видео может быть размером до :size ГБ.",
+    "There is not enough disk space on the server for this video.": "На сервере недостаточно места для этого видео.",
+    "The video upload was not found. Choose the video again.": "Загруженное видео не найдено. Выберите видео ещё раз.",
+    "The video has not finished uploading.": "Загрузка видео ещё не завершена.",
+    "Only MP4, MOV and WebM videos are accepted.": "Принимаются только видео MP4, MOV и WebM.",
+    "This video file is not complete. Export or copy it again, then upload it.": "Этот видеофайл неполный. Экспортируйте или скопируйте его заново и загрузите.",
+    "Video": "Видео",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "Видео может быть размером до :size ГБ (MP4, MOV или WebM), это ограничение на него не действует.",
+    "Uploading :name: :percent%": "Загрузка :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "Этот браузер не может воспроизвести это видео, поэтому у некоторых посетителей оно тоже может не открыться. MP4 с H.264 работает везде. Всё равно загрузить?",
+    "The video was not uploaded: :reason": "Видео не загружено: :reason",
+    "Connection lost. Trying again…": "Соединение потеряно. Повторная попытка…",
+    "The post is sent when the video is ready.": "Запись будет отправлена, когда видео будет готово.",
+    "Video ready: :name": "Видео готово: :name"
 }

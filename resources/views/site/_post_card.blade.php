@@ -1,5 +1,6 @@
 @php($full = $full ?? false)
 @php($images = $post->images())
+@php($videos = $post->videos())
 @php($audios = $post->audios())
 @php($docs = $post->files())
 @php($embed = $post->embed())
@@ -59,6 +60,11 @@
         </div>
     @endif
 
+    {{-- The web server sends the file itself, so the browser streams only what is watched. --}}
+    @foreach ($videos as $video)
+        <video class="video" src="{{ $video->url() }}" controls playsinline preload="{{ $video->poster_path ? 'none' : 'metadata' }}" @if ($video->poster_path) poster="{{ $video->posterUrl() }}" @endif @if ($video->width && $video->height) width="{{ $video->width }}" height="{{ $video->height }}" @endif aria-label="{{ $video->original_name ?: __('Video') }}"></video>
+    @endforeach
+
     @foreach ($audios as $audio)
         <div class="audio-row">
             <div class="meta">🎙 {{ $audio->original_name ?: __('Audio') }}</div>
@@ -83,7 +89,7 @@
             @foreach ($post->attachments as $att)
                 <form method="post" action="{{ route('attachment.delete', $att) }}" onsubmit="return confirm(@js(__('Remove this from the post? The file is deleted.')))">
                     @csrf @method('DELETE')
-                    <span class="meta">{{ $att->kind === 'image' ? __('Picture') : ($att->kind === 'audio' ? __('Audio') : __('File')) }} {{ $loop->iteration }}: {{ $att->original_name ?: basename($att->path) }}</span>
+                    <span class="meta">{{ $att->kind === 'image' ? __('Picture') : ($att->kind === 'video' ? __('Video') : ($att->kind === 'audio' ? __('Audio') : __('File'))) }} {{ $loop->iteration }}: {{ $att->original_name ?: basename($att->path) }}</span>
                     <button type="submit" class="link-danger">{{ __('Remove') }}</button>
                 </form>
             @endforeach

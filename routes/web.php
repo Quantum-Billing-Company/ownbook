@@ -12,6 +12,7 @@ use App\Http\Controllers\MemberActionController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\VideoUploadController;
 use App\Http\Middleware\EnsureOwner;
 use Illuminate\Support\Facades\Route;
 
@@ -84,6 +85,11 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::delete('/dashboard/pages/{page}', [DashboardController::class, 'deletePage'])->name('page.delete');
     Route::get('/dashboard/preview', [ComposerController::class, 'preview'])->name('composer.preview')->middleware('throttle:60,1');
     Route::post('/dashboard/uploads', [ComposerController::class, 'inlineImage'])->name('composer.upload')->middleware('throttle:120,1');
+    // A video arrives in many small requests, so these have no rate limit (owner only).
+    Route::post('/dashboard/videos', [VideoUploadController::class, 'start'])->name('video.start');
+    Route::get('/dashboard/videos/{id}', [VideoUploadController::class, 'show']);
+    Route::post('/dashboard/videos/{id}', [VideoUploadController::class, 'append']);
+    Route::delete('/dashboard/videos/{id}', [VideoUploadController::class, 'destroy']);
 
     Route::post('/dashboard/reader-list', [DirectoryController::class, 'ask'])->name('directory.ask')->middleware('throttle:5,10');
     Route::delete('/dashboard/reader-list/{directoryRequest}', [DirectoryController::class, 'forget'])->name('directory.forget');

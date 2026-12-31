@@ -21,6 +21,9 @@
     .composer .actions .pick:hover { background:var(--bg); }
     .composer .actions .pick.rec { color:#b3261e; }
     .composer .actions .btn { margin-inline-start:auto; }
+    .composer .video-box { position:relative; margin:10px 0; }
+    .composer .video-box .video { max-height:320px; margin:0 0 6px; }
+    .composer .video-progress { width:100%; accent-color:var(--blue); }
     .composer .link-box { position:relative; }
     .composer .file-list { list-style:none; padding:0; margin:8px 0; }
     .composer .file-list li { display:flex; gap:8px; align-items:center; background:var(--bg); border-radius:6px; padding:6px 10px; margin-bottom:4px; font-size:.9rem; }
@@ -32,6 +35,7 @@
 <div class="card composer" id="composer"
      data-preview-url="{{ route('composer.preview') }}"
      data-upload-url="{{ route('composer.upload') }}"
+     data-video-url="{{ route('video.start') }}"
      data-upload-limit="{{ $uploadLimit }}">
     @if ($errors->has('composer') || $errors->has('images.*') || $errors->has('audio') || $errors->has('files.*'))
         <div class="alert err">{{ $errors->first('composer') ?: ($errors->first('images.*') ?: ($errors->first('audio') ?: $errors->first('files.*'))) }}</div>
@@ -80,6 +84,19 @@
             <div class="audio-row"><div class="meta audio-name"></div><audio class="audio" controls></audio></div>
             <button type="button" class="x" data-remove-audio title="{{ __('Remove') }}">×</button>
         </div>
+        <div class="video-box" hidden>
+            <video class="video" controls playsinline muted></video>
+            <div class="meta video-status" role="status"></div>
+            <progress class="video-progress" max="100" value="0"></progress>
+            <button type="button" class="x" data-remove-video title="{{ __('Remove') }}">×</button>
+        </div>
+        <input type="hidden" name="video_upload" value="{{ old('video_upload') }}">
+        <input type="hidden" name="video_width" value="{{ old('video_width') }}">
+        <input type="hidden" name="video_height" value="{{ old('video_height') }}">
+        <input type="hidden" name="video_duration" value="{{ old('video_duration') }}">
+        <input type="file" name="video_poster" accept="image/jpeg" hidden>
+        {{-- No name: the video is sent in pieces before the post, never with this form. --}}
+        <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" hidden id="c-video">
         <ul class="file-list"></ul>
 
         <input type="file" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden id="c-images">
@@ -99,12 +116,13 @@
 
         <div class="actions">
             <button type="button" class="pick" data-pick="c-images">🖼 {{ __('Photos') }}</button>
+            <button type="button" class="pick" data-pick="c-video">🎬 {{ __('Video') }}</button>
             <button type="button" class="pick" data-pick="c-audio">🎵 {{ __('Audio') }}</button>
             <button type="button" class="pick" id="c-record">🎙 {{ __('Record') }}</button>
             <button type="button" class="pick" data-pick="c-files">📎 {{ __('Files') }}</button>
             <button class="btn" type="submit">{{ __('Post') }}</button>
         </div>
-        <p class="meta c-limit" style="margin:6px 0 0">{{ __('Up to 10 pictures, one audio file and 10 documents (PDF, Word, Excel, PowerPoint, text).') }} @if ($uploadLimit) {{ __('This server takes up to :size MB per post.', ['size' => round($uploadLimit / 1048576)]) }} @endif</p>
+        <p class="meta c-limit" style="margin:6px 0 0">{{ __('Up to 10 pictures, one audio file and 10 documents (PDF, Word, Excel, PowerPoint, text).') }} @if ($uploadLimit) {{ __('This server takes up to :size MB per post.', ['size' => round($uploadLimit / 1048576)]) }} @endif {{ __('A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.', ['size' => \App\Support\VideoUpload::maxGb()]) }}</p>
     </form>
 </div>
 @push('scripts')

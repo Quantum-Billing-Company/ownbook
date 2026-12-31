@@ -107,6 +107,7 @@
         a.preview .site { color:var(--muted); font-size:.75rem; text-transform:uppercase; }
         a.preview .pt { font-weight:700; margin:2px 0; }
         a.preview .pd { color:var(--muted); font-size:.9rem; }
+        video.video { display:block; width:100%; height:auto; max-height:80vh; margin:10px 0; background:#000; border-radius:8px; }
         audio.audio { width:100%; margin:8px 0; }
         .audio-row { background:#f7f8fa; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:8px 0; }
         .audio-row .meta { margin-bottom:2px; }
@@ -277,6 +278,7 @@
 {{-- Interface text for the page's scripts, in the visitor's language. --}}
 @auth<script src="{{ asset('js/reactions.js') }}?v={{ config('app.version') }}" defer></script>@endauth
 <script>window.OB_T = @json(\App\Support\Locales::jsStrings());</script>
+<script src="{{ asset('js/video.js') }}?v={{ config('app.version') }}" defer></script>
 {{-- WebMCP: lets an AI assistant built into the browser use this site's tools (navigator.modelContext). --}}
 @php($mcpManifest = ['name' => $siteSettings['site_title'], 'public_endpoint' => url('/mcp'), 'owner_endpoint' => url('/mcp/owner'), 'webmcp_owner_endpoint' => auth()->user()?->is_owner ? url('/webmcp/owner') : null, 'oauth_metadata' => url('/.well-known/oauth-protected-resource')])
 <script type="application/json" id="mcp-manifest">{!! json_encode($mcpManifest, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

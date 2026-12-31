@@ -127,7 +127,7 @@
     <table>
       <tr><th>Blocked requests</th><td>HostGator's ModSecurity firewall answers <b>406 Not Acceptable</b> to some automated clients, for example scripts that identify as <code>python-requests</code>. Browsers and <code>curl</code> work. If an AI app or tool gets 406, ask HostGator support which rule blocked it.</td></tr>
       <tr><th>No SSH</th><td>Many shared accounts have no SSH or terminal. Ownbook and the deploy job don't need one.</td></tr>
-      <tr><th>Disk space</th><td>Each release takes about 55 MB on the server, and two are kept. Uploaded pictures and audio count too. Watch <b>Disk Usage</b> in cPanel. Files deleted in File Manager go to <code>.trash</code> and still count until you empty it.</td></tr>
+      <tr><th>Disk space</th><td>Each release takes about 55 MB on the server, and two are kept. Uploaded pictures, videos and audio count too. Watch <b>Disk Usage</b> in cPanel. Files deleted in File Manager go to <code>.trash</code> and still count until you empty it.</td></tr>
       <tr><th>Database connections</th><td>Shared plans limit simultaneous database connections. Ownbook caches in files rather than the database for this reason.</td></tr>
       <tr><th>Email</th><td><code>sendmail</code> works. To keep mail out of spam folders, open <b>Email Deliverability</b> in cPanel and repair SPF and DKIM for your domain.</td></tr>
       <tr><th>Extra files</th><td>cPanel leaves files such as <code>.htaccess.phpupgrader.*</code> and <code>.htaccess.lock-*</code> in <code>public_html</code>. They are harmless.</td></tr>

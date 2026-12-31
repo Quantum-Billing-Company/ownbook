@@ -680,5 +680,19 @@
     "Follower removed.": "已移除关注者。",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon 可以找到 :handle。去那里搜索试试。",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon 还找不到本站：:url 返回了 HTTP :status，而不是网站的资料。有些主机会自行响应以 /.well-known/ 开头的地址。请让你的主机商允许 /.well-known/webfinger 到达网站。",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "检查无法从服务器访问网站（:reason）。请改为在 Mastodon 中搜索 :handle。"
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "检查无法从服务器访问网站（:reason）。请改为在 Mastodon 中搜索 :handle。",
+    "Videos can be up to :size GB.": "视频最大 :size GB。",
+    "There is not enough disk space on the server for this video.": "服务器磁盘空间不足，无法保存此视频。",
+    "The video upload was not found. Choose the video again.": "找不到已上传的视频。请重新选择视频。",
+    "The video has not finished uploading.": "视频尚未上传完成。",
+    "Only MP4, MOV and WebM videos are accepted.": "仅接受 MP4、MOV 和 WebM 视频。",
+    "This video file is not complete. Export or copy it again, then upload it.": "此视频文件不完整。请重新导出或复制后再上传。",
+    "Video": "视频",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "视频最大 :size GB（MP4、MOV 或 WebM），不受该限制。",
+    "Uploading :name: :percent%": "正在上传 :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "此浏览器无法播放该视频，部分访客可能也无法播放。采用 H.264 的 MP4 可在各处播放。仍要上传吗？",
+    "The video was not uploaded: :reason": "视频未上传：:reason",
+    "Connection lost. Trying again…": "连接中断，正在重试…",
+    "The post is sent when the video is ready.": "视频就绪后将发布帖子。",
+    "Video ready: :name": "视频已就绪：:name"
 }

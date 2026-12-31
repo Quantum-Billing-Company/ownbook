@@ -69,7 +69,7 @@
     <div class="note">On HostGator? See <a href="hostgator.html">Publish Ownbook on HostGator</a> for the cPanel steps and automatic deploys from GitHub.</div>
 
     <h2>Upload limits</h2>
-    <p>Ownbook takes pictures up to 10 MB (10 per post), audio up to 25 MB and files up to 20 MB. Your host's <code>upload_max_filesize</code> and <code>post_max_size</code> may be lower; the dashboard shows the host's limit. Video is shown with the provider's own player and is not uploaded, because shared hosting can't convert video.</p>
+    <p>Ownbook takes pictures up to 10 MB (10 per post), audio up to 25 MB and files up to 20 MB. Your host's <code>upload_max_filesize</code> and <code>post_max_size</code> may be lower; the dashboard shows the host's limit. Videos can be up to 4 GB (MP4, MOV or WebM): they are sent in small pieces, so the host's upload limit does not apply. They are not converted, so MP4 with H.264 is the safest choice.</p>
 
     <h2>Email</h2>
     <p>Visitors who leave an email get a link that confirms them and reserves their name. To change how email is sent later, edit the <code>MAIL_</code> lines in <code>shared/.env</code>, then press <b>Rebuild caches</b> on the dashboard's Updates page.</p>

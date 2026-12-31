@@ -240,12 +240,14 @@ class Federation
             if (count($media) >= 4) {
                 break;
             }
-            if (in_array($a->kind, ['image', 'audio'], true)) {
+            if (in_array($a->kind, ['image', 'video', 'audio'], true)) {
                 $media[] = array_filter([
                     'type' => $a->kind === 'image' ? 'Image' : 'Document',
                     'mediaType' => $a->mime ?: null,
                     'url' => $a->url(),
-                    'name' => (string) ($a->original_name && $a->kind === 'audio' ? $a->original_name : ''),
+                    'width' => $a->kind === 'video' ? $a->width : null,
+                    'height' => $a->kind === 'video' ? $a->height : null,
+                    'name' => (string) ($a->original_name && $a->kind !== 'image' ? $a->original_name : ''),
                 ], fn ($v) => $v !== null && $v !== '') + ($a->kind === 'image' ? ['name' => ''] : []);
             }
         }

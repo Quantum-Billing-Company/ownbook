@@ -680,5 +680,19 @@
     "Follower removed.": "Seguidor eliminado.",
     "Mastodon can find :handle. Try searching for it there.": "Mastodon puede encontrar :handle. Prueba a buscarlo allí.",
     "Mastodon cannot find this site yet: :url answered HTTP :status instead of the site's profile. Some hosts answer addresses that start with /.well-known/ themselves. Ask your host to let /.well-known/webfinger reach the site.": "Mastodon aún no puede encontrar este sitio: :url respondió HTTP :status en lugar del perfil del sitio. Algunos alojamientos responden ellos mismos a las direcciones que empiezan por /.well-known/. Pide a tu alojamiento que deje que /.well-known/webfinger llegue al sitio.",
-    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "La comprobación no pudo llegar al sitio desde el servidor (:reason). Prueba a buscar :handle en Mastodon."
+    "The check could not reach the site from the server (:reason). Try searching for :handle in Mastodon instead.": "La comprobación no pudo llegar al sitio desde el servidor (:reason). Prueba a buscar :handle en Mastodon.",
+    "Videos can be up to :size GB.": "Los vídeos pueden ocupar hasta :size GB.",
+    "There is not enough disk space on the server for this video.": "No hay suficiente espacio en el servidor para este vídeo.",
+    "The video upload was not found. Choose the video again.": "No se encontró el vídeo subido. Elige el vídeo de nuevo.",
+    "The video has not finished uploading.": "El vídeo no ha terminado de subirse.",
+    "Only MP4, MOV and WebM videos are accepted.": "Solo se aceptan vídeos MP4, MOV y WebM.",
+    "This video file is not complete. Export or copy it again, then upload it.": "Este archivo de vídeo no está completo. Expórtalo o cópialo de nuevo y súbelo.",
+    "Video": "Vídeo",
+    "A video can be up to :size GB (MP4, MOV or WebM) and is not held to that limit.": "Un vídeo puede ocupar hasta :size GB (MP4, MOV o WebM) y no está sujeto a ese límite.",
+    "Uploading :name: :percent%": "Subiendo :name: :percent%",
+    "This browser cannot play this video, so some visitors may not be able to either. MP4 with H.264 plays everywhere. Upload it anyway?": "Este navegador no puede reproducir este vídeo, así que quizá algunos visitantes tampoco puedan. MP4 con H.264 funciona en todas partes. ¿Subirlo de todos modos?",
+    "The video was not uploaded: :reason": "El vídeo no se subió: :reason",
+    "Connection lost. Trying again…": "Conexión perdida. Intentando de nuevo…",
+    "The post is sent when the video is ready.": "La publicación se envía cuando el vídeo está listo.",
+    "Video ready: :name": "Vídeo listo: :name"
 }
