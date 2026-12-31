@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "لم يُرفع الفيديو: :reason",
     "Connection lost. Trying again…": "انقطع الاتصال. تجري المحاولة مرة أخرى…",
     "The post is sent when the video is ready.": "يُنشر المنشور عندما يصبح الفيديو جاهزًا.",
-    "Video ready: :name": "الفيديو جاهز: :name"
+    "Video ready: :name": "الفيديو جاهز: :name",
+    "Your profile": "ملفك الشخصي",
+    "Links and languages": "الروابط واللغات",
+    "Sidebar order": "ترتيب الشريط الجانبي",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "حرّك أقسام الشريط الجانبي لأعلى أو لأسفل. القسم الأول يظهر في الأعلى. تبقى الأقسام الفارغة مخفية.",
+    "Back to the default order": "العودة إلى الترتيب الافتراضي",
+    "Sidebar order saved.": "حُفظ ترتيب الشريط الجانبي."
 }

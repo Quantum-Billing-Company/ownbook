@@ -53,6 +53,10 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   `avatar_path`), `Page::about()` (slug `about`) and `Setting::socialLinks()`. Save
   pictures only through `Uploads::storeAvatar` (re-encodes, strips location) and links
   only through `Setting::putSocialLinks` (validates them).
+- Sidebar sections are listed in `Setting::SIDEBAR` (default order and names), one view each
+  in `resources/views/site/sidebar/<key>.blade.php`. Read the order with
+  `Setting::sidebarOrder()` and save it with `putSidebarOrder()`. Never rename a key: owners'
+  saved orders use them.
 - Favicon and header icon come from `Setting::siteIcon()` (custom upload or the
   default `public/favicon.*`). Don't hard-code `favicon.ico` in views.
 - Feed pages must keep working without JavaScript: `#feed-posts .feed-page` blocks and

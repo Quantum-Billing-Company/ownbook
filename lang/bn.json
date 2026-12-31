@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "ভিডিওটি আপলোড হয়নি: :reason",
     "Connection lost. Trying again…": "সংযোগ বিচ্ছিন্ন। আবার চেষ্টা করা হচ্ছে…",
     "The post is sent when the video is ready.": "ভিডিও প্রস্তুত হলে পোস্টটি পাঠানো হবে।",
-    "Video ready: :name": "ভিডিও প্রস্তুত: :name"
+    "Video ready: :name": "ভিডিও প্রস্তুত: :name",
+    "Your profile": "আপনার প্রোফাইল",
+    "Links and languages": "লিংক ও ভাষা",
+    "Sidebar order": "সাইডবারের ক্রম",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "সাইডবারের অংশগুলো উপরে বা নিচে সরান। প্রথমটি সবার উপরে থাকে। খালি অংশগুলো লুকানো থাকে।",
+    "Back to the default order": "ডিফল্ট ক্রমে ফিরে যান",
+    "Sidebar order saved.": "সাইডবারের ক্রম সংরক্ষিত হয়েছে।"
 }

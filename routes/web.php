@@ -67,6 +67,7 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/settings', [DashboardController::class, 'settings'])->name('dashboard.settings');
     Route::post('/dashboard/profile', [DashboardController::class, 'profile'])->name('dashboard.profile');
+    Route::post('/dashboard/sidebar', [DashboardController::class, 'sidebar'])->name('dashboard.sidebar');
     Route::post('/dashboard/site-icon', [DashboardController::class, 'siteIcon'])->name('dashboard.site-icon');
     Route::post('/dashboard/comments/{comment}', [DashboardController::class, 'moderate'])->name('dashboard.moderate');
     Route::post('/dashboard/apps/{client}/revoke', [DashboardController::class, 'revokeApp'])->name('dashboard.revoke');

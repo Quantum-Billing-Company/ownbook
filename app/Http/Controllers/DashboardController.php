@@ -171,6 +171,27 @@ class DashboardController extends Controller
         return back()->with('status', __('Site icon saved.'));
     }
 
+    /** Move one sidebar section up or down, or go back to the default order. */
+    public function sidebar(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => 'required|in:up,down,reset',
+            'section' => 'required_unless:action,reset|in:'.implode(',', array_keys(Setting::SIDEBAR)),
+        ]);
+
+        $order = $data['action'] === 'reset' ? [] : Setting::sidebarOrder();
+        if ($order) {
+            $from = array_search($data['section'], $order, true);
+            $to = $from + ($data['action'] === 'up' ? -1 : 1);
+            if (isset($order[$to])) {
+                [$order[$from], $order[$to]] = [$order[$to], $order[$from]];
+            }
+        }
+        Setting::putSidebarOrder($order);
+
+        return redirect(route('dashboard').'#sidebar-order')->with('status', __('Sidebar order saved.'));
+    }
+
     public function profile(Request $request): RedirectResponse
     {
         $data = $request->validate([

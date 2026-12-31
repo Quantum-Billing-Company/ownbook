@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "वीडियो अपलोड नहीं हुआ: :reason",
     "Connection lost. Trying again…": "कनेक्शन टूट गया। फिर से कोशिश हो रही है…",
     "The post is sent when the video is ready.": "वीडियो तैयार होने पर पोस्ट भेजी जाएगी।",
-    "Video ready: :name": "वीडियो तैयार है: :name"
+    "Video ready: :name": "वीडियो तैयार है: :name",
+    "Your profile": "आपकी प्रोफ़ाइल",
+    "Links and languages": "लिंक और भाषाएँ",
+    "Sidebar order": "साइडबार का क्रम",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "अपने साइडबार के हिस्सों को ऊपर या नीचे ले जाएँ। पहला सबसे ऊपर दिखता है। खाली हिस्से छिपे रहते हैं।",
+    "Back to the default order": "डिफ़ॉल्ट क्रम पर लौटें",
+    "Sidebar order saved.": "साइडबार का क्रम सहेजा गया।"
 }

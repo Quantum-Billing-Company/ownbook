@@ -37,6 +37,7 @@ class Setting extends Model
         'font_size' => ['string', '16'],
         'line_height' => ['string', '1.5'],
         'show_get_site_box' => ['bool', true],
+        'sidebar_order' => ['string', ''],
         'show_source_link' => ['bool', true],
         // The Ownbook Reader list (App\Support\Directory): one-time proof hash|expiry, last request.
         'directory_proof' => ['string', ''],
@@ -64,6 +65,52 @@ class Setting extends Model
         }
 
         return $out;
+    }
+
+    /**
+     * The sidebar's sections in their default order, with their names. Each one is the view
+     * site/sidebar/<key>.blade.php.
+     */
+    public const SIDEBAR = [
+        'profile' => 'Your profile',
+        'topics' => 'Topics',
+        'fediverse' => 'Follow on Mastodon',
+        'pinned' => 'Pinned posts',
+        'app' => 'Read this site in the app',
+        'get-site' => 'Want a site like this?',
+        'assistant' => 'Visit with your AI assistant',
+        'description' => 'This site',
+        'hashtags' => 'Hashtags',
+        'links' => 'Links and languages',
+    ];
+
+    /**
+     * Every sidebar section, in the owner's order. A section the saved order doesn't have
+     * (added by an update) comes after the one it follows by default.
+     *
+     * @return list<string>
+     */
+    public static function sidebarOrder(): array
+    {
+        $default = array_keys(static::SIDEBAR);
+        $order = array_values(array_unique(array_intersect(explode(',', (string) static::get('sidebar_order')), $default)));
+        if ($order === []) {
+            return $default;
+        }
+        foreach ($default as $i => $key) {
+            if (! in_array($key, $order, true)) {
+                array_splice($order, $i === 0 ? 0 : array_search($default[$i - 1], $order, true) + 1, 0, [$key]);
+            }
+        }
+
+        return $order;
+    }
+
+    /** Save the order. Sections left out follow the ones given; an empty list is the default order. */
+    public static function putSidebarOrder(array $keys): void
+    {
+        $keys = array_values(array_unique(array_intersect($keys, array_keys(static::SIDEBAR))));
+        static::put('sidebar_order', $keys === [] ? '' : implode(',', array_merge($keys, array_diff(static::sidebarOrder(), $keys))));
     }
 
     /** Settings without the extension token's fingerprint. */

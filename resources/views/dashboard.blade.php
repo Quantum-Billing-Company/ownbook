@@ -297,6 +297,24 @@
                 <p class="meta">{{ __('None yet. Use Pin under a post to show it at the top of the sidebar.') }}</p>
             @endforelse
         </div>
+        <div class="card" id="sidebar-order">
+            <h3>{{ __('Sidebar order') }}</h3>
+            <p class="meta">{{ __('Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.') }}</p>
+            @foreach (\App\Models\Setting::sidebarOrder() as $section)
+                <div class="pin-row">
+                    <span class="pin-n">{{ $loop->iteration }}</span>
+                    <span style="flex:1;min-width:0">{{ __(\App\Models\Setting::SIDEBAR[$section]) }}</span>
+                    <form method="post" action="{{ route('dashboard.sidebar') }}">@csrf
+                        <input type="hidden" name="section" value="{{ $section }}">
+                        @unless ($loop->first)<button class="linkbtn" name="action" value="up" title="{{ __('Move up') }}" aria-label="{{ __('Move up') }}: {{ __(\App\Models\Setting::SIDEBAR[$section]) }}">↑</button>@endunless
+                        @unless ($loop->last)<button class="linkbtn" name="action" value="down" title="{{ __('Move down') }}" aria-label="{{ __('Move down') }}: {{ __(\App\Models\Setting::SIDEBAR[$section]) }}">↓</button>@endunless
+                    </form>
+                </div>
+            @endforeach
+            @if ($settings['sidebar_order'] !== '')
+                <form method="post" action="{{ route('dashboard.sidebar') }}" style="margin-top:8px">@csrf<button class="linkbtn" name="action" value="reset">{{ __('Back to the default order') }}</button></form>
+            @endif
+        </div>
         <div class="card">
             <h3>{{ __('Settings') }}</h3>
             <form method="post" action="{{ route('dashboard.settings') }}">

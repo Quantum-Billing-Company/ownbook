@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "O vídeo não foi enviado: :reason",
     "Connection lost. Trying again…": "Conexão perdida. Tentando novamente…",
     "The post is sent when the video is ready.": "A publicação é enviada quando o vídeo estiver pronto.",
-    "Video ready: :name": "Vídeo pronto: :name"
+    "Video ready: :name": "Vídeo pronto: :name",
+    "Your profile": "Seu perfil",
+    "Links and languages": "Links e idiomas",
+    "Sidebar order": "Ordem da barra lateral",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "Mova as seções da barra lateral para cima ou para baixo. A primeira fica no topo. Seções vazias continuam ocultas.",
+    "Back to the default order": "Voltar à ordem padrão",
+    "Sidebar order saved.": "Ordem da barra lateral salva."
 }

@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('site_settings')]
-#[Description('Read or change the site settings: title, description, the owner\'s display name, whether comments and likes are on, whether anonymous comments are allowed, comment moderation rules, whether people can sign up as members, and whether Mastodon and other fediverse apps can follow the site. Pass only the settings to change; call with no arguments to read them.')]
+#[Description('Read or change the site settings: title, description, the owner\'s display name, whether comments and likes are on, whether anonymous comments are allowed, comment moderation rules, the order of the sidebar sections, whether people can sign up as members, and whether Mastodon and other fediverse apps can follow the site. Pass only the settings to change; call with no arguments to read them.')]
 class Settings extends BaseTool
 {
     public function handle(Request $request): Response
@@ -30,6 +30,8 @@ class Settings extends BaseTool
             'text_direction' => 'nullable|in:auto,rtl,ltr',
             'show_get_site_box' => 'nullable|boolean',
             'show_source_link' => 'nullable|boolean',
+            'sidebar_order' => 'nullable|array',
+            'sidebar_order.*' => 'string|in:'.implode(',', array_keys(Setting::SIDEBAR)),
             'site_font' => 'nullable|in:'.implode(',', array_keys(\App\Support\Fonts::ALL)),
             'font_size' => 'nullable|integer|in:'.implode(',', \App\Support\Fonts::SIZES),
             'line_height' => 'nullable|in:'.implode(',', \App\Support\Fonts::LINE_HEIGHTS),
@@ -52,6 +54,11 @@ class Settings extends BaseTool
             }
         }
 
+        if (isset($data['sidebar_order'])) {
+            Setting::putSidebarOrder($data['sidebar_order']);
+            $changed[] = 'sidebar_order';
+        }
+
         if ($request->get('fediverse_enabled') !== null) {
             Setting::put('activitypub_enabled', $data['fediverse_enabled']);
             $changed[] = 'fediverse_enabled';
@@ -71,7 +78,7 @@ class Settings extends BaseTool
             'ok' => true,
             'changed' => $changed,
             'owner_name' => \App\Models\User::where('is_owner', true)->orderBy('id')->value('name'),
-            'settings' => Setting::publicValues(),
+            'settings' => ['sidebar_order' => Setting::sidebarOrder()] + Setting::publicValues(),
             'fediverse_handle' => \App\Support\ActivityPub\Federation::enabled() ? \App\Support\ActivityPub\Federation::handle() : null,
             'fediverse_followers' => \App\Models\Follower::count(),
         ]);
@@ -93,6 +100,7 @@ class Settings extends BaseTool
             'text_direction' => $schema->string()->enum(['auto', 'rtl', 'ltr'])->description('auto follows the language (right to left for Arabic and Urdu).'),
             'show_get_site_box' => $schema->boolean()->description('Show the "Want a site like this? Get it here for free." box in the sidebar.'),
             'show_source_link' => $schema->boolean()->description('Show a link to the original post (for example on Facebook) under posts that were copied from somewhere. On by default.'),
+            'sidebar_order' => $schema->array()->items($schema->string()->enum(array_keys(Setting::SIDEBAR)))->description('Sidebar sections from top to bottom. Sections left out come after the ones given, in their current order. An empty list goes back to the default order.'),
             'site_font' => $schema->string()->enum(array_keys(\App\Support\Fonts::ALL))->description('The site\'s font: zain (default), cairo, noto-kufi-arabic, or system (the device\'s own font).'),
             'font_size' => $schema->integer()->enum(\App\Support\Fonts::SIZES)->description('Base text size in pixels (default 16).'),
             'line_height' => $schema->string()->enum(\App\Support\Fonts::LINE_HEIGHTS)->description('Space between lines of text: 1, 1.5 (default), 2, 2.5, 3 or 4.'),

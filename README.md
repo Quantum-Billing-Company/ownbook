@@ -524,6 +524,14 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2026-12-31 (sidebar order)
+
+- Dashboard, **Sidebar order**: move the sidebar's sections up or down, or go back to the
+  default. Your AI can do it with `site_settings` (`sidebar_order`).
+- **Topics** is now the second section by default, right after the profile.
+- Each section is its own view in `resources/views/site/sidebar/`; new test
+  `tests/sidebar.php`.
+
 ### 2026-12-31 (video uploads)
 
 - **Video** button in the composer: upload an MP4, MOV or WebM of up to 4 GB. It is sent

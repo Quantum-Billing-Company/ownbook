@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "Video tidak terunggah: :reason",
     "Connection lost. Trying again…": "Koneksi terputus. Mencoba lagi…",
     "The post is sent when the video is ready.": "Postingan dikirim setelah video siap.",
-    "Video ready: :name": "Video siap: :name"
+    "Video ready: :name": "Video siap: :name",
+    "Your profile": "Profil Anda",
+    "Links and languages": "Tautan dan bahasa",
+    "Sidebar order": "Urutan bilah samping",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "Pindahkan bagian bilah samping ke atas atau ke bawah. Yang pertama berada paling atas. Bagian kosong tetap tersembunyi.",
+    "Back to the default order": "Kembali ke urutan bawaan",
+    "Sidebar order saved.": "Urutan bilah samping disimpan."
 }

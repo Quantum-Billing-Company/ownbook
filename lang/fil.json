@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "Hindi na-upload ang video: :reason",
     "Connection lost. Trying again…": "Naputol ang koneksyon. Sinusubukan ulit…",
     "The post is sent when the video is ready.": "Ipapadala ang post kapag handa na ang video.",
-    "Video ready: :name": "Handa na ang video: :name"
+    "Video ready: :name": "Handa na ang video: :name",
+    "Your profile": "Ang iyong profile",
+    "Links and languages": "Mga link at wika",
+    "Sidebar order": "Ayos ng sidebar",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "Itaas o ibaba ang mga seksyon ng iyong sidebar. Nasa itaas ang una. Nananatiling nakatago ang mga walang laman.",
+    "Back to the default order": "Bumalik sa default na ayos",
+    "Sidebar order saved.": "Na-save ang ayos ng sidebar."
 }

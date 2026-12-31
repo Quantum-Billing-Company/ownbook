@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "视频未上传：:reason",
     "Connection lost. Trying again…": "连接中断，正在重试…",
     "The post is sent when the video is ready.": "视频就绪后将发布帖子。",
-    "Video ready: :name": "视频已就绪：:name"
+    "Video ready: :name": "视频已就绪：:name",
+    "Your profile": "你的个人资料",
+    "Links and languages": "链接和语言",
+    "Sidebar order": "侧边栏顺序",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "上移或下移侧边栏的各个板块。第一个显示在最上方，空板块保持隐藏。",
+    "Back to the default order": "恢复默认顺序",
+    "Sidebar order saved.": "侧边栏顺序已保存。"
 }

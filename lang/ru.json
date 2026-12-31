@@ -694,5 +694,11 @@
     "The video was not uploaded: :reason": "Видео не загружено: :reason",
     "Connection lost. Trying again…": "Соединение потеряно. Повторная попытка…",
     "The post is sent when the video is ready.": "Запись будет отправлена, когда видео будет готово.",
-    "Video ready: :name": "Видео готово: :name"
+    "Video ready: :name": "Видео готово: :name",
+    "Your profile": "Ваш профиль",
+    "Links and languages": "Ссылки и языки",
+    "Sidebar order": "Порядок боковой панели",
+    "Move the sections of your sidebar up or down. The first one is at the top. Empty sections stay hidden.": "Перемещайте разделы боковой панели вверх или вниз. Первый находится сверху. Пустые разделы остаются скрытыми.",
+    "Back to the default order": "Вернуть порядок по умолчанию",
+    "Sidebar order saved.": "Порядок боковой панели сохранён."
 }

@@ -42,6 +42,12 @@ foreach (App\Support\Locales::JS_STRINGS as $text) {
 foreach (App\Support\Reactions::ALL as [, $label]) {
     $keys[$label] = true;
 }
+preg_match('/const SIDEBAR = \[(.*?)\];/s', file_get_contents($root.'/app/Models/Setting.php'), $m);
+preg_match_all("/=> '([^']+)'/", $m[1] ?? '', $m);
+$check(count($m[1]) >= 10, 'found the sidebar section names');
+foreach ($m[1] as $label) {
+    $keys[$label] = true;
+}
 $check(count($keys) > 400, 'found the texts marked for translation ('.count($keys).')');
 
 $forms = ['zh' => 1, 'id' => 1, 'ru' => 3, 'ar' => 6];
