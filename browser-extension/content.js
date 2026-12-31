@@ -38,9 +38,12 @@
         POST_SELECTORS.forEach(function (sel) {
             document.querySelectorAll(sel).forEach(function (el) { found.push(el); });
         });
-        // Keep the outermost element of each post, and drop comment boxes.
+        var hasMain = !!document.querySelector('[role="main"]');
+        // Keep the outermost element of each post, and drop comment boxes. Messages in an
+        // open Messenger chat are articles too, but they sit outside the page's main part.
         return found.filter(function (el, i) {
             if (found.indexOf(el) !== i) return false;
+            if (hasMain && !el.closest('[role="main"]')) return false;
             var label = (el.getAttribute('aria-label') || '').toLowerCase();
             if (/comment|تعليق|reply|رد/.test(label)) return false;
             return !found.some(function (other) { return other !== el && other.contains(el); });
@@ -51,8 +54,15 @@
     function mainArticle(post) {
         if (post.__llmMain !== undefined && post.__llmMainRun === runId) return post.__llmMain;
         post.__llmMainRun = runId;
-        var main = post.matches('div[role="article"]') ? post : post.querySelector('div[role="article"]');
-        post.__llmMain = main || post;
+        var main = post;
+        if (!post.matches('div[role="article"]')) {
+            // On profiles the wrapper itself is the post and the articles in it are comments,
+            // so an article counts as the post only when it holds the post's heading.
+            var head = post.querySelector('h2, h3, h4');
+            var art = head ? head.closest('div[role="article"]') : post.querySelector('div[role="article"]');
+            if (art && art !== post && post.contains(art)) main = art;
+        }
+        post.__llmMain = main;
         return post.__llmMain;
     }
 
@@ -128,23 +138,31 @@
         return null;
     }
 
-    // Facebook fills in the address of a post's date link only when the mouse is over it
-    // (until then it is "#"). Point at those links so the real address appears.
+    // Facebook fills in the address of a post's date link only when the mouse is over it.
+    // Until then it is empty, "#", or (since Dec 2026) the profile's own address with a
+    // "#" part at the end: "/moh700?__cft__[0]=...#?abc".
+    function isHiddenLink(a) {
+        var href = a.getAttribute('href');
+        if (href === null || href === '' || href.charAt(0) === '#') return true;
+        return href.indexOf('#') !== -1 && !POST_LINK.test(href) && !PHOTO_LINK.test(href) && profileKey(href) !== null;
+    }
+
+    // Point at those links so the real address appears.
     async function reveal(post) {
-        var hidden = [];
-        post.querySelectorAll('a').forEach(function (a) {
-            var href = a.getAttribute('href');
-            if ((href === null || href === '' || href.charAt(0) === '#') && !insideInner(post, a)) hidden.push(a);
-        });
+        var hidden = Array.prototype.filter.call(post.querySelectorAll('a'), function (a) {
+            return isHiddenLink(a) && !insideInner(post, a);
+        }).slice(0, 8);
         if (!hidden.length) return;
-        hidden.slice(0, 8).forEach(function (a) {
+        hidden.forEach(function (a) {
             ['pointerover', 'mouseover', 'mouseenter', 'focusin', 'focus'].forEach(function (type) {
                 var ev = /^focus/.test(type) ? new FocusEvent(type, { bubbles: type === 'focusin' }) : new MouseEvent(type, { bubbles: type !== 'mouseenter', view: window });
                 try { a.dispatchEvent(ev); } catch (e) { /* ignore */ }
             });
         });
-        await sleep(200);
-        hidden.slice(0, 8).forEach(function (a) {
+        // The address appears a moment later, and later still in a background tab.
+        var until = Date.now() + 1500;
+        do { await sleep(100); } while (Date.now() < until && hidden.some(function (a) { return a.isConnected && isHiddenLink(a); }));
+        hidden.forEach(function (a) {
             try { a.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, view: window })); } catch (e) { /* ignore */ }
         });
     }
@@ -295,6 +313,28 @@
         return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
     }
 
+    // A profile shows highlights, friends and photos above the posts, and loads slowly in a
+    // background tab. Wait for the first post, then go to it, so the scrolls are spent on posts.
+    async function goToFirstPost() {
+        var until = Date.now() + 20000;
+        var first = topLevelPosts()[0];
+        while (!first && Date.now() < until) {
+            window.scrollBy(0, Math.round(window.innerHeight * 0.85));
+            await sleep(700);
+            first = topLevelPosts()[0];
+        }
+        if (!first) return;
+        for (var i = 0; i < 20; i++) {
+            var top = first.isConnected ? first.getBoundingClientRect().top : window.innerHeight;
+            if (first.isConnected && first.getBoundingClientRect().bottom < 0) return; // already past it
+            // Parts above it can still load and push it down, so check again.
+            if (top > window.innerHeight * 0.5) window.scrollBy(0, top - 80);
+            else if ((first.innerText || '').trim()) return;
+            await sleep(500);
+            first = topLevelPosts()[0] || first;
+        }
+    }
+
     // Each run is called again and again with the same run id, a few scrolls at a time, so
     // posts can be sent while the page keeps scrolling. A new run id starts again from the
     // posts on the page now. Marks left on page elements belong to one run only: the page
@@ -309,6 +349,7 @@
         if (!st) {
             runId++;
             st = runs[token] = { id: runId, seen: {}, skipped: {}, pending: [], total: 0, quiet: 0, elements: 0, height: 0, alias: {}, done: false };
+            await goToFirstPost();
         }
         var id = st.id;
         var onOwnProfile = profileKey(location.href) === opts.ownerKey;
