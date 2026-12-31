@@ -193,6 +193,8 @@ You can see and remove connected apps in the dashboard.
 - Post from the dashboard or the home page: upload a video, paste pictures, links, YouTube, Vimeo,
   SoundCloud and other players, record audio, attach PDFs and documents, or switch to
   Article for a long post with headings, pictures and videos.
+- Write pages (About us, Privacy policy...) under **Pages** on the dashboard, and choose
+  whether each one is linked in the header, the sidebar or the footer.
 - Delete things you own from the site while signed in: **Delete post** under a post
   (its comments, likes and uploaded files go with it), **Remove a picture or file** on
   a post's own page, **Delete page** on a page, and **Delete** under any comment or in
@@ -523,6 +525,17 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2026-12-31 (page editor)
+
+- Dashboard, **Pages**: write pages such as About us, Jobs, Privacy policy, Terms of service
+  and Cookie policy in an editor with pictures, players and an **HTML** view. Tick where each
+  one is linked: header, sidebar or footer. Move pages up or down; the links follow that order.
+- Page HTML keeps layout elements and safe inline styles (`StyleAttribute`). Scripts, forms
+  and outside frames are removed; a pasted YouTube or Vimeo frame becomes a player.
+- `save_page` (owner AI tool) takes `body_format`, `show_in_sidebar` and `show_in_footer`.
+- New sidebar section **Pages**, new columns `pages.body_format`, `show_in_sidebar` and
+  `show_in_footer`, new test `tests/pages.php`. Existing pages stay as they are.
 
 ### 2026-12-31 (sidebar order)
 

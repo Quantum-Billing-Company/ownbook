@@ -24,7 +24,10 @@ class RichText
 
     public const MAX_REMOTE_IMAGES = 30;
 
-    protected static function sanitizer(): HtmlSanitizer
+    /** Block elements a page may use with inline styles, besides the ones articles have. */
+    protected const PAGE_ELEMENTS = ['section', 'article', 'header', 'footer', 'main', 'aside', 'span', 'center', 'details', 'summary', 'dl', 'dt', 'dd', 'h5', 'h6'];
+
+    protected static function sanitizer(bool $page = false): HtmlSanitizer
     {
         $text = ['dir', 'lang'];
         $config = (new HtmlSanitizerConfig)
@@ -80,6 +83,16 @@ class RichText
             ->forceAttribute('img', 'loading', 'lazy')
             ->withMaxInputLength(self::MAX_LENGTH);
 
+        if ($page) {
+            foreach (self::PAGE_ELEMENTS as $element) {
+                $config = $config->allowElement($element, $text);
+            }
+            // Not on figure: players are found by its exact form.
+            $config = $config->allowLinkSchemes(['https', 'http', 'mailto', 'tel'])
+                ->allowAttribute('style', array_merge(self::PAGE_ELEMENTS, ['p', 'div', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'mark', 'small', 'blockquote', 'pre', 'code', 'ul', 'ol', 'li', 'a', 'img', 'hr', 'figcaption', 'table', 'thead', 'tbody', 'tr', 'th', 'td']))
+                ->withAttributeSanitizer(new StyleAttribute);
+        }
+
         return new HtmlSanitizer($config);
     }
 
@@ -87,7 +100,7 @@ class RichText
      * Clean HTML for saving. When $copyImages is true (owner only), pictures from other
      * sites and pasted data: pictures are stored on this site.
      */
-    public static function clean(string $html, bool $copyImages = true): string
+    public static function clean(string $html, bool $copyImages = true, bool $page = false): string
     {
         $html = self::emojiImagesToText($html);
 
@@ -95,7 +108,7 @@ class RichText
             $html = self::localiseImages($html);
         }
 
-        $clean = self::sanitizer()->sanitize($html);
+        $clean = self::sanitizer($page)->sanitize($html);
 
         // Drop embeds that are not from a supported provider. Facebook share links are
         // followed to the post itself first (owner only, like copying pictures).
@@ -114,6 +127,21 @@ class RichText
         $clean = preg_replace('~<(p|div)>(\s|&nbsp;|<br\s*/?>)*</\1>~', '', $clean);
 
         return trim($clean);
+    }
+
+    /**
+     * Clean the HTML of a static page (owner only): like an article, plus layout elements and
+     * safe inline styles. Pasted player code (an iframe from YouTube, Vimeo...) becomes a player.
+     */
+    public static function cleanPage(string $html): string
+    {
+        $html = preg_replace_callback('~<iframe\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\')[^>]*>(?:.*?</iframe>)?~is', function ($m) {
+            return '<figure data-embed="'.e(html_entity_decode($m[1] !== '' ? $m[1] : ($m[2] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')).'"></figure>';
+        }, $html);
+        // The page's title is its h1.
+        $html = preg_replace('~(</?)h1\b~i', '$1h2', $html);
+
+        return self::clean($html, true, true);
     }
 
     /**

@@ -42,7 +42,8 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.app', function ($view) {
             $view->with('siteSettings', Setting::all_values())
-                ->with('menuPages', Page::where('is_published', true)->where('show_in_menu', true)->orderBy('sort_order')->orderBy('title')->get());
+                ->with('menuPages', Page::linkedIn('show_in_menu'))
+                ->with('footerPages', Page::linkedIn('show_in_footer'));
         });
 
         View::composer(['site._sidebar', 'auth.authorize', 'site.verify', 'site.verified', 'site.post', 'site.feed', 'site._post_card', 'dashboard', 'auth.*', 'account.*'], function ($view) {
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('site._sidebar', function ($view) {
             $view->with('sideOwner', \App\Models\User::owner())
                 ->with('sideAbout', Page::about())
+                ->with('sidePages', Page::linkedIn('show_in_sidebar'))
                 ->with('sideSocial', Setting::socialLinks())
                 ->with('sidePinned', \App\Models\Post::published()->pinned()->with('attachments')->limit(10)->get())
                 ->with('sideCategories', Category::withCount(['posts' => fn ($q) => $q->published()])->orderByDesc('posts_count')->limit(15)->get()->filter(fn ($c) => $c->posts_count > 0))

@@ -74,6 +74,7 @@ class Setting extends Model
     public const SIDEBAR = [
         'profile' => 'Your profile',
         'topics' => 'Topics',
+        'pages' => 'Pages',
         'fediverse' => 'Follow on Mastodon',
         'pinned' => 'Pinned posts',
         'app' => 'Read this site in the app',

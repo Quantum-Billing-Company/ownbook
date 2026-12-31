@@ -42,7 +42,7 @@ class SiteInfo extends BaseTool
                 ->orderByDesc('posts_count')->limit(20)->get()
                 ->filter(fn ($h) => $h->posts_count > 0)
                 ->map(fn ($h) => '#'.$h->name)->values()->all(),
-            'pages' => Page::where('is_published', true)->orderBy('sort_order')->get(['title', 'slug'])->toArray(),
+            'pages' => Page::where('is_published', true)->ordered()->get(['title', 'slug'])->toArray(),
             'registration_enabled' => $settings['registration_enabled'],
             'register_url' => $settings['registration_enabled'] ? route('register') : null,
             'comments_enabled' => $settings['comments_enabled'],

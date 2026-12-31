@@ -270,8 +270,12 @@
             <p class="meta">{{ __('Your picture and name come from your account. The About text and the links show only when filled in.') }} <a href="{{ route('account') }}">{{ __('Your account') }}</a></p>
             <form method="post" action="{{ route('dashboard.profile') }}">
                 @csrf
+                @if ($aboutPage?->isHtml())
+                    <p>{{ __('About you') }}: <a href="{{ route('pages.edit', $aboutPage) }}">{{ __('Edit page') }}</a></p>
+                @else
                 <label for="about">{{ __('About you') }}</label>
-                <textarea id="about" name="about" rows="4" dir="auto" placeholder="{{ __('A few lines about yourself. Markdown works.') }}">{{ old('about', $aboutText) }}</textarea>
+                <textarea id="about" name="about" rows="4" dir="auto" placeholder="{{ __('A few lines about yourself. Markdown works.') }}">{{ old('about', $aboutPage?->body) }}</textarea>
+                @endif
                 <details @if ($social || $errors->has('social')) open @endif><summary class="meta" style="cursor:pointer">{{ __('Social links') }}</summary>
                     @foreach (\App\Models\Setting::SOCIAL as $key => $label)
                         <label for="social-{{ $key }}">{{ __($label) }}</label>
@@ -296,6 +300,11 @@
             @empty
                 <p class="meta">{{ __('None yet. Use Pin under a post to show it at the top of the sidebar.') }}</p>
             @endforelse
+        </div>
+        <div class="card" id="pages">
+            <h3>{{ __('Pages') }} @if ($pageCount)<span class="meta">({{ $pageCount }})</span>@endif</h3>
+            <p class="meta">{{ __('Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.') }}</p>
+            <a class="btn small" href="{{ route('pages') }}">{{ __('Manage pages') }}</a>
         </div>
         <div class="card" id="sidebar-order">
             <h3>{{ __('Sidebar order') }}</h3>

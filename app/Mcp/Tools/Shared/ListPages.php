@@ -20,7 +20,7 @@ class ListPages extends BaseTool
     {
         $pages = Page::query()
             ->when(! $this->owner($request), fn ($q) => $q->where('is_published', true))
-            ->orderBy('sort_order')->orderBy('title')->get();
+            ->ordered()->get();
 
         return $this->result(['pages' => $pages->map(fn (Page $p) => $p->toSummary())->all()]);
     }

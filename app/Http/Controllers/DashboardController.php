@@ -67,7 +67,8 @@ class DashboardController extends Controller
             'pinned' => Post::pinned()->get(),
             'drafts' => Post::unpublished()->latest('updated_at')->limit(100)->get(),
             'social' => Setting::socialLinks(),
-            'aboutText' => (string) Page::where('slug', Page::ABOUT_SLUG)->value('body'),
+            'aboutPage' => Page::where('slug', Page::ABOUT_SLUG)->first(),
+            'pageCount' => Page::count(),
             'directory' => $this->directory(),
         ]);
     }
@@ -205,7 +206,10 @@ class DashboardController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['social' => $e->getMessage()]);
         }
-        Page::saveAbout($data['about'] ?? '');
+        // Not in the form when the About page is HTML: that one is edited in the page editor.
+        if ($request->has('about')) {
+            Page::saveAbout($data['about'] ?? '');
+        }
 
         return back()->with('status', __('Profile saved.'));
     }
@@ -256,7 +260,7 @@ class DashboardController extends Controller
     {
         $page->delete();
 
-        return redirect()->route('home')->with('status', __('Page deleted.'));
+        return redirect()->route('pages')->with('status', __('Page deleted.'));
     }
 
     public function revokeApp(Request $request, string $client): RedirectResponse

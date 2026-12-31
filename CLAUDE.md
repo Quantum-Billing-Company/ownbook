@@ -53,6 +53,11 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
   `avatar_path`), `Page::about()` (slug `about`) and `Setting::socialLinks()`. Save
   pictures only through `Uploads::storeAvatar` (re-encodes, strips location) and links
   only through `Setting::putSocialLinks` (validates them).
+- Pages are Markdown or HTML (`pages.body_format`). Set the text only through
+  `Page::setBody()` (cleans HTML with `RichText::cleanPage`, which allows more than articles:
+  layout elements and the inline styles in `StyleAttribute`) and show it with `bodyHtml()`.
+  Order with `Page::ordered()` / `move()`; `Page::linkedIn()` gives the header, sidebar and
+  footer links. The About page (slug `about`) is also the profile text in the sidebar.
 - Sidebar sections are listed in `Setting::SIDEBAR` (default order and names), one view each
   in `resources/views/site/sidebar/<key>.blade.php`. Read the order with
   `Setting::sidebarOrder()` and save it with `putSidebarOrder()`. Never rename a key: owners'

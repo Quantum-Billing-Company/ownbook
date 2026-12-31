@@ -199,6 +199,7 @@
         .pagination { display:flex; gap:10px; justify-content:center; align-items:center; }
         .feed-status { text-align:center; padding:10px 0 20px; min-height:1em; }
         footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0; }
+        .footer-pages { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; margin:0 16px 12px; font-size:.95rem; }
         .lang-menu { display:inline-block; margin-inline-start:6px; position:relative; }
         .lang-menu summary { cursor:pointer; list-style:none; display:inline; }
         .lang-menu summary::-webkit-details-marker { display:none; }
@@ -272,6 +273,9 @@
 @yield('body')
 
 <footer>
+    @if ($footerPages->isNotEmpty())
+        <nav class="footer-pages" aria-label="{{ __('Pages') }}">@foreach ($footerPages as $footerPage)<a href="{{ $footerPage->url() }}">{{ $footerPage->title }}</a>@endforeach</nav>
+    @endif
     {{ $siteSettings['site_title'] }} · <a href="{{ route('feed') }}">RSS</a> · <a href="{{ route('reader-app') }}">{{ __('Get the app') }}</a> · <a href="{{ route('get-ownbook') }}">{{ __('Powered by Ownbook') }}</a> · {{ __('AI assistants:') }} <a href="{{ url('/mcp') }}" dir="ltr">{{ url('/mcp') }}</a>
     @include('site._lang_menu', ['where' => 'foot'])
 </footer>
