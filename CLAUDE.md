@@ -44,6 +44,12 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 - Facebook share links (`/share/p/`, `fb.watch`...) must be resolved with
   `App\Support\FacebookLink` before they reach `Embed`; `Embed::detect` returns null for
   them on purpose. Add a case to `tests/facebook-links.php` when changing link handling.
+- The import (`Api\ImportController`) treats a post as already on the site when its
+  `source_url` matches or when `posts.content_hash` matches (`App\Support\ContentHash`,
+  set by the Post `saving` hook for every post). Facebook's pfbid addresses change
+  between visits, so never rely on the address alone. From extension 1.1.2,
+  background.js (`textKey`) uses the same rules; change both together.
+  `tests/import-dedupe.php`.
 - Visitor comments from the website and from AI assistants both go through
   `SocialService::addVisitorComment` (`web => true` for the site's own form). Keep one
   path so moderation and email confirmation stay the same.

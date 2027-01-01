@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ContentHash;
 use App\Support\FacebookText;
 use App\Support\PostWriter;
 use App\Support\Uploads;
@@ -61,6 +62,13 @@ class ImportController extends Controller
 
         if (Post::where('source_url', $data['source_url'])->exists()) {
             return response()->json(['ok' => true, 'skipped' => true, 'message' => 'Already imported.']);
+        }
+
+        // Facebook shows one post under different addresses on different visits, and the
+        // owner may have written the same post here first. Same words: already here.
+        $hash = ContentHash::of(FacebookText::clean($data['text'] ?? null));
+        if ($hash !== null && ($same = Post::where('content_hash', $hash)->first())) {
+            return response()->json(['ok' => true, 'skipped' => true, 'same_text' => true, 'post' => ['id' => $same->id, 'url' => $same->url()], 'message' => 'A post with the same words is already on the site.']);
         }
 
         $owner = User::where('is_owner', true)->orderBy('id')->firstOrFail();

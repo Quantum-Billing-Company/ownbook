@@ -38,6 +38,13 @@ class Post extends Model
 
     protected static function booted(): void
     {
+        // A fingerprint of the post's words, so an import can tell the post is already here.
+        static::saving(function (Post $post) {
+            if (! $post->exists || $post->isDirty(['body', 'body_format'])) {
+                $post->content_hash = \App\Support\ContentHash::of($post->plainText());
+            }
+        });
+
         // Remove the stored files too (the database removes the rows on its own).
         static::deleting(function (Post $post) {
             $post->attachments()->get()->each->delete();

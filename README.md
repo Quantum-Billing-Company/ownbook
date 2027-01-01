@@ -535,6 +535,17 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2027-01-02 (the same Facebook post copied twice)
+
+- Facebook shows one post under different addresses on different visits (its `pfbid`
+  links change, and a photo post can come as a photo address or a post address). The
+  import knew posts only by address, so an old post could be copied again as new. Each
+  post now also has a fingerprint of its words (`posts.content_hash`,
+  `App\Support\ContentHash`: letters and digits only, 20 or more), filled for existing
+  posts by the migration. The import answers "already here" when a post with the same
+  words exists, including one the owner wrote on the site first. Short posts (under 20
+  letters) are still known by address only, since they can honestly repeat.
+
 ### 2027-01-01 (second site)
 
 - Each push to `main` is now also deployed to general-opinion.sa, next to faceprintlab.com.
