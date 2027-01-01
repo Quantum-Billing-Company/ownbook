@@ -15,7 +15,7 @@ function getSettings() {
     return chrome.storage.local.get({
         siteUrl: '', token: '', profileUrl: '', xProfileUrl: '', instagramProfileUrl: '', threadsProfileUrl: '', ownerName: '',
         publishNow: false, maxPosts: 20, autoMinutes: 0, onlyNew: true,
-        baselineDone: false, known: [], seen: [], log: [], running: 0
+        baselineDone: false, known: [], seen: [], knownText: [], seenText: [], log: [], running: 0
     });
 }
 
@@ -31,6 +31,22 @@ async function migrate() {
     if (s.storeVersion >= 2) return;
     var seen = Array.from(new Set(s.seen.concat(s.known))).slice(-KNOWN_LIMIT);
     await chrome.storage.local.set({ storeVersion: 2, known: [], seen: seen });
+}
+
+// A fingerprint of a post's own words, the same as the site's App\Support\ContentHash:
+// letters and digits only, the extension's own share/quote lines and Facebook's
+// "See more" label left out, nothing for texts under 20 letters. Facebook gives one post
+// different addresses on different visits (pfbid links change, photo posts come as photo
+// or post addresses), so the address alone can't tell that a post was already copied.
+async function textKey(text) {
+    if (!text) return null;
+    var kept = String(text).split(/\r\n|\r|\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+        return !/^(>|Shared a post by |Reposted a post by |Quoting |\((Video on|The rest of this post is on) )/.test(l);
+    }).join(' ').replace(/\b(See more|See less)\b/g, ' ');
+    var letters = (kept.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join('');
+    if (Array.from(letters).length < 20) return null;
+    var digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(letters));
+    return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
 }
 
 async function log(line) {
@@ -154,6 +170,12 @@ var SKIP_WORDS = {
     'no link': 'whose address the page didn\'t show'
 };
 
+function withOlder(skipped, n) {
+    var out = Object.assign({}, skipped || {});
+    if (n) out.older = (out.older || 0) + n;
+    return out;
+}
+
 function skippedText(skipped) {
     var parts = Object.keys(skipped || {}).map(function (k) { return skipped[k] + ' ' + (SKIP_WORDS[k] || k); });
     return parts.length ? ' Left out: ' + parts.join(', ') + '.' : '';
@@ -189,7 +211,7 @@ async function importFromTab(tabId, options) {
     var pieces = manual ? MANUAL_PIECES : 1;
     var where = settings.publishNow ? 'published' : 'saved as drafts';
     var found = 0, sent = 0, already = 0, failed = 0, shares = 0, lastError = '', stopped = false;
-    var last = null, baseline = [];
+    var last = null, baseline = [], baselineText = [], olderText = 0;
 
     try {
         await migrate();
@@ -202,18 +224,29 @@ async function importFromTab(tabId, options) {
             found += got.posts.length;
             if (options.baselineOnly) {
                 baseline = baseline.concat(got.posts.map(function (p) { return p.source_url; }));
+                for (var b = 0; b < got.posts.length; b++) {
+                    var bk = await textKey(got.posts[b].text);
+                    if (bk) baselineText.push(bk);
+                }
             } else {
-                var done = [];
+                var done = [], doneText = [];
+                var knownText = new Set(settings.knownText), seenText = new Set(settings.seenText);
                 for (var i = 0; i < got.posts.length; i++) {
                     var post = got.posts[i];
+                    // The same words as a post the site already confirmed: the same post under
+                    // a new address. Nothing to send, and no pictures to download.
+                    var key = await textKey(post.text);
+                    if (key && knownText.has(key)) { already++; done.push(post.source_url); continue; }
+                    if (key && !manual && seenText.has(key)) { olderText++; continue; }
                     var res = await sendPost(settings, post);
-                    if (res.status === 201) { sent++; done.push(post.source_url); if (post.shared) shares++; }
-                    else if (res.status === 200 && res.data && res.data.skipped) { already++; done.push(post.source_url); }
+                    if (res.status === 201) { sent++; done.push(post.source_url); if (key) doneText.push(key); if (post.shared) shares++; }
+                    else if (res.status === 200 && res.data && res.data.skipped) { already++; done.push(post.source_url); if (key) doneText.push(key); }
                     else if (res.status === 401) { throw new Error('The site refused the key. Make a new key in the dashboard and paste it here.'); }
                     else { failed++; lastError = (res.data && (res.data.message || res.data.error)) || ('error ' + res.status); }
                     if ((await chrome.storage.local.get({ stopRequested: false })).stopRequested) { stopped = true; break; }
                 }
                 await remember(done);
+                await remember(doneText, 'knownText');
                 settings = await getSettings();
             }
             if (got.done || stopped) break;
@@ -223,6 +256,7 @@ async function importFromTab(tabId, options) {
 
         if (options.baselineOnly) {
             await remember(baseline, 'seen');
+            await remember(baselineText, 'seenText');
             var mark = {}; mark[baselineKey(site)] = true;
             await chrome.storage.local.set(mark);
             await log(siteName + ': automatic copying is on. It will copy posts newer than the ' + found + ' it found now. To copy older posts, open your profile and press Copy from this tab.');
@@ -234,7 +268,7 @@ async function importFromTab(tabId, options) {
         await log(siteName + ': ' + (options.auto ? 'automatic check: ' : '') + 'found ' + found + ' of your posts. Sent ' + sent + ' (' + where + ')' +
             (shares ? ', ' + shares + ' of them shares' : '') +
             (already ? ', ' + already + ' were already on the site' : '') +
-            (failed ? ', ' + failed + ' failed (' + lastError + ')' : '') + '.' + skippedText(last && last.skipped) + end);
+            (failed ? ', ' + failed + ' failed (' + lastError + ')' : '') + '.' + skippedText(withOlder(last && last.skipped, olderText)) + end);
         return { sent: sent, already: already, failed: failed, found: found, stopped: stopped };
     } finally {
         await chrome.storage.local.set({ running: 0, progress: '', stopRequested: false });
