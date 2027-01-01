@@ -143,6 +143,7 @@
                 @csrf
                 <button type="submit" class="linkbtn" name="action" value="{{ $post->isPinned() ? 'unpin' : 'pin' }}">{{ $post->isPinned() ? __('Unpin') : __('Pin to sidebar') }}</button>
             </form>
+            <a class="linkbtn" href="{{ route('post.edit', $post) }}">✏️ {{ __('Edit') }}</a>
             <form class="delete-form" method="post" action="{{ route('post.delete', $post) }}" onsubmit="return confirm(@js(__('Delete this post with its comments, likes and files? This cannot be undone.')))">
                 @csrf @method('DELETE')
                 <button type="submit" class="link-danger">{{ __('Delete post') }}</button>

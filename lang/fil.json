@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "Gumawa ng mga page tulad ng Tungkol sa amin, Mga trabaho o Patakaran sa privacy, at piliin kung saan lalabas ang mga link. Sinusunod ng mga link ang ayos ng listahang ito.",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "Gumawa ng mga page tulad ng Tungkol sa amin, Mga trabaho o Patakaran sa privacy, at piliin kung saan lalabas ang mga link: header, sidebar o footer.",
     "Write your page. Paste text and pictures, or use the buttons above.": "Isulat ang iyong page. Mag-paste ng teksto at larawan, o gamitin ang mga button sa itaas.",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Sa HTML button, makakasulat ka ng HTML na may inline styles. Inaalis ang mga script at form para sa kaligtasan."
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Sa HTML button, makakasulat ka ng HTML na may inline styles. Inaalis ang mga script at form para sa kaligtasan.",
+    "Changes saved.": "Na-save ang mga pagbabago.",
+    "Edit post": "I-edit ang post",
+    "Title": "Pamagat",
+    "Text": "Teksto",
+    "Pictures and files": "Mga larawan at file",
+    "Add pictures": "Magdagdag ng larawan",
+    "Add files": "Magdagdag ng file",
+    "The date and the link to the original post stay the same.": "Hindi magbabago ang petsa at ang link sa orihinal na post.",
+    "Save changes": "I-save ang mga pagbabago",
+    "Cancel": "Kanselahin"
 }

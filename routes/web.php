@@ -80,6 +80,8 @@ Route::middleware(['auth', EnsureOwner::class])->group(function () {
 
     Route::post('/dashboard/posts', [ComposerController::class, 'store'])->name('composer.store');
     Route::delete('/dashboard/posts/{post}', [DashboardController::class, 'deletePost'])->name('post.delete');
+    Route::get('/dashboard/posts/{post}/edit', [ComposerController::class, 'edit'])->name('post.edit');
+    Route::post('/dashboard/posts/{post}/edit', [ComposerController::class, 'update'])->name('post.update');
     Route::post('/dashboard/posts/{post}/pin', [DashboardController::class, 'pin'])->name('post.pin');
     Route::post('/dashboard/posts/{post}/publish', [DashboardController::class, 'publish'])->name('post.publish');
     Route::get('/dashboard/posts/{post}/reactions', [DashboardController::class, 'reactions'])->name('post.reactions');

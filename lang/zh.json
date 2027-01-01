@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "创建“关于我们”“招聘”或“隐私政策”等页面，并选择链接显示的位置。链接按此列表的顺序排列。",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "创建“关于我们”“招聘”或“隐私政策”等页面，并选择链接显示的位置：页眉、侧边栏或页脚。",
     "Write your page. Paste text and pictures, or use the buttons above.": "编写你的页面。粘贴文字和图片，或使用上方的按钮。",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "点击 HTML 按钮可编写带内联样式的 HTML。为安全起见，脚本和表单会被移除。"
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "点击 HTML 按钮可编写带内联样式的 HTML。为安全起见，脚本和表单会被移除。",
+    "Changes saved.": "更改已保存。",
+    "Edit post": "编辑帖子",
+    "Title": "标题",
+    "Text": "正文",
+    "Pictures and files": "图片和文件",
+    "Add pictures": "添加图片",
+    "Add files": "添加文件",
+    "The date and the link to the original post stay the same.": "日期和原帖链接保持不变。",
+    "Save changes": "保存更改",
+    "Cancel": "取消"
 }

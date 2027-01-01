@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "আমাদের সম্পর্কে, চাকরি বা গোপনীয়তা নীতির মতো পেজ তৈরি করুন এবং লিংক কোথায় দেখাবে তা বেছে নিন। লিংকগুলো এই তালিকার ক্রম মেনে চলে।",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "আমাদের সম্পর্কে, চাকরি বা গোপনীয়তা নীতির মতো পেজ তৈরি করুন এবং লিংক কোথায় দেখাবে তা বেছে নিন: হেডার, সাইডবার বা ফুটার।",
     "Write your page. Paste text and pictures, or use the buttons above.": "আপনার পেজ লিখুন। লেখা ও ছবি পেস্ট করুন, অথবা উপরের বোতামগুলো ব্যবহার করুন।",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "HTML বোতাম দিয়ে ইনলাইন স্টাইলসহ HTML লিখতে পারেন। নিরাপত্তার জন্য স্ক্রিপ্ট ও ফর্ম সরিয়ে ফেলা হয়।"
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "HTML বোতাম দিয়ে ইনলাইন স্টাইলসহ HTML লিখতে পারেন। নিরাপত্তার জন্য স্ক্রিপ্ট ও ফর্ম সরিয়ে ফেলা হয়।",
+    "Changes saved.": "পরিবর্তনগুলি সংরক্ষিত হয়েছে।",
+    "Edit post": "পোস্ট সম্পাদনা",
+    "Title": "শিরোনাম",
+    "Text": "লেখা",
+    "Pictures and files": "ছবি ও ফাইল",
+    "Add pictures": "ছবি যোগ করুন",
+    "Add files": "ফাইল যোগ করুন",
+    "The date and the link to the original post stay the same.": "তারিখ ও মূল পোস্টের লিংক একই থাকবে।",
+    "Save changes": "পরিবর্তন সংরক্ষণ",
+    "Cancel": "বাতিল"
 }

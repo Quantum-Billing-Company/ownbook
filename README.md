@@ -535,6 +535,19 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 
 ## Changes
 
+### 2027-01-02 (edit a post from the site)
+
+- Posts have an **Edit** button next to **Delete post**, for the site owner only. It opens
+  `/dashboard/posts/{post}/edit` (`ComposerController::edit` / `update`, view
+  `site/edit-post.blade.php`): the text (Markdown posts) or the article editor (HTML
+  posts, same editor as pages), the title, link, category, hashtags, comments on or off,
+  and the pictures and files (tick to remove, or add more). Saving goes through
+  `PostWriter::update`, so `posts.content_hash` is refreshed by the same `saving` hook.
+  The date and the original-post address (`source_url`) are never changed. An emptied
+  category takes the post out of its category so the daily sorting picks it up again.
+- The row under a post now wraps on narrow screens, so the owner's buttons no longer make
+  the page wider than a phone.
+
 ### 2027-01-02 (the same Facebook post copied twice)
 
 - Facebook shows one post under different addresses on different visits (its `pfbid`

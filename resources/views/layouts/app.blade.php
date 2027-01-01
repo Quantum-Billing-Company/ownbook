@@ -159,7 +159,7 @@
         .linkbtn { background:none; border:none; color:var(--blue); font:inherit; cursor:pointer; padding:0; }
         .tags a { display:inline-block; margin-inline-end:8px; font-size:.9rem; }
         .chip { display:inline-block; background:#e7f3ff; color:var(--blue); border-radius:12px; padding:1px 10px; font-size:.8rem; font-weight:600; }
-        .stats { display:flex; gap:18px; border-top:1px solid var(--line); margin-top:12px; padding-top:8px; color:var(--muted); font-size:.9rem; }
+        .stats { display:flex; flex-wrap:wrap; gap:6px 18px; border-top:1px solid var(--line); margin-top:12px; padding-top:8px; color:var(--muted); font-size:.9rem; }
         .comment { display:flex; gap:8px; margin-top:10px; }
         .bubble { background:var(--bg); border-radius:16px; padding:8px 12px; }
         .bubble .name { font-weight:600; font-size:.9rem; }

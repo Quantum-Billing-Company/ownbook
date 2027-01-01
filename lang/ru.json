@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "Создавайте страницы, например «О нас», «Вакансии» или «Политика конфиденциальности», и выбирайте, где показывать ссылки. Ссылки идут в порядке этого списка.",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "Создавайте страницы, например «О нас», «Вакансии» или «Политика конфиденциальности», и выбирайте, где показывать ссылки: в шапке, боковой панели или подвале.",
     "Write your page. Paste text and pictures, or use the buttons above.": "Напишите страницу. Вставьте текст и изображения или используйте кнопки выше.",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Кнопка HTML позволяет писать HTML со встроенными стилями. Скрипты и формы удаляются в целях безопасности."
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Кнопка HTML позволяет писать HTML со встроенными стилями. Скрипты и формы удаляются в целях безопасности.",
+    "Changes saved.": "Изменения сохранены.",
+    "Edit post": "Изменить запись",
+    "Title": "Заголовок",
+    "Text": "Текст",
+    "Pictures and files": "Фото и файлы",
+    "Add pictures": "Добавить фото",
+    "Add files": "Добавить файлы",
+    "The date and the link to the original post stay the same.": "Дата и ссылка на исходную запись не меняются.",
+    "Save changes": "Сохранить",
+    "Cancel": "Отмена"
 }

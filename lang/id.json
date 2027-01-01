@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "Buat halaman seperti Tentang kami, Lowongan kerja, atau Kebijakan privasi, lalu pilih tempat tautannya tampil. Tautan mengikuti urutan daftar ini.",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "Buat halaman seperti Tentang kami, Lowongan kerja, atau Kebijakan privasi, lalu pilih tempat tautannya tampil: header, bilah samping, atau footer.",
     "Write your page. Paste text and pictures, or use the buttons above.": "Tulis halaman Anda. Tempel teks dan gambar, atau gunakan tombol di atas.",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Tombol HTML memungkinkan Anda menulis HTML dengan gaya inline. Skrip dan formulir dihapus demi keamanan."
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "Tombol HTML memungkinkan Anda menulis HTML dengan gaya inline. Skrip dan formulir dihapus demi keamanan.",
+    "Changes saved.": "Perubahan disimpan.",
+    "Edit post": "Edit postingan",
+    "Title": "Judul",
+    "Text": "Teks",
+    "Pictures and files": "Gambar dan file",
+    "Add pictures": "Tambah gambar",
+    "Add files": "Tambah file",
+    "The date and the link to the original post stay the same.": "Tanggal dan tautan ke postingan asli tetap sama.",
+    "Save changes": "Simpan perubahan",
+    "Cancel": "Batal"
 }

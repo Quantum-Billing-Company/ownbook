@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "أنشئ صفحات مثل من نحن أو الوظائف أو سياسة الخصوصية، واختر أين تظهر روابطها. تتبع الروابط ترتيب هذه القائمة.",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "أنشئ صفحات مثل من نحن أو الوظائف أو سياسة الخصوصية، واختر أين تظهر روابطها: الترويسة أو الشريط الجانبي أو التذييل.",
     "Write your page. Paste text and pictures, or use the buttons above.": "اكتب صفحتك. الصق النص والصور، أو استخدم الأزرار أعلاه.",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "يتيح لك زر HTML كتابة HTML مع أنماط مضمّنة. تُزال البرامج النصية والنماذج حفاظًا على الأمان."
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "يتيح لك زر HTML كتابة HTML مع أنماط مضمّنة. تُزال البرامج النصية والنماذج حفاظًا على الأمان.",
+    "Changes saved.": "تم حفظ التغييرات.",
+    "Edit post": "تعديل المنشور",
+    "Title": "العنوان",
+    "Text": "النص",
+    "Pictures and files": "الصور والملفات",
+    "Add pictures": "إضافة صور",
+    "Add files": "إضافة ملفات",
+    "The date and the link to the original post stay the same.": "يبقى التاريخ ورابط المنشور الأصلي كما هما.",
+    "Save changes": "حفظ التغييرات",
+    "Cancel": "إلغاء"
 }

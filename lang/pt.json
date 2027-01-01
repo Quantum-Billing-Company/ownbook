@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "Crie páginas como Sobre nós, Vagas ou Política de privacidade e escolha onde os links aparecem. Os links seguem a ordem desta lista.",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "Crie páginas como Sobre nós, Vagas ou Política de privacidade e escolha onde os links aparecem: cabeçalho, barra lateral ou rodapé.",
     "Write your page. Paste text and pictures, or use the buttons above.": "Escreva sua página. Cole texto e imagens ou use os botões acima.",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "O botão HTML permite escrever HTML com estilos embutidos. Scripts e formulários são removidos por segurança."
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "O botão HTML permite escrever HTML com estilos embutidos. Scripts e formulários são removidos por segurança.",
+    "Changes saved.": "Alterações salvas.",
+    "Edit post": "Editar publicação",
+    "Title": "Título",
+    "Text": "Texto",
+    "Pictures and files": "Imagens e arquivos",
+    "Add pictures": "Adicionar imagens",
+    "Add files": "Adicionar arquivos",
+    "The date and the link to the original post stay the same.": "A data e o link para a publicação original não mudam.",
+    "Save changes": "Salvar alterações",
+    "Cancel": "Cancelar"
 }

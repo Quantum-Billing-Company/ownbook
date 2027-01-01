@@ -92,7 +92,7 @@ class PostWriter
     }
 
     /**
-     * Only keys present in $d are changed. Pictures and files in $d are added;
+     * Only keys present in $d are changed (an empty category clears it). Pictures and files in $d are added;
      * audio and video replace the old one; $removeIds removes attachments.
      */
     public function update(Post $post, array $d, array $removeIds = []): Post
@@ -144,6 +144,10 @@ class PostWriter
                 if (! empty($d['category'])) {
                     $post->category()->associate(Category::findOrCreateByName($d['category']));
                     $post->categorized_at = now();
+                } elseif (in_array('category', $present, true) && $post->category_id) {
+                    // An empty category given on purpose takes the post out of its category.
+                    $post->category()->dissociate();
+                    $post->categorized_at = null;
                 }
 
                 $post->save();

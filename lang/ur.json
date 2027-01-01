@@ -727,5 +727,15 @@
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show. Links follow the order of this list.": "ہمارے بارے میں، ملازمتیں یا رازداری کی پالیسی جیسے صفحات بنائیں اور منتخب کریں کہ ان کے لنک کہاں نظر آئیں۔ لنک اسی فہرست کی ترتیب پر چلتے ہیں۔",
     "Make pages such as About us, Jobs or Privacy policy, and choose where their links show: header, sidebar or footer.": "ہمارے بارے میں، ملازمتیں یا رازداری کی پالیسی جیسے صفحات بنائیں اور منتخب کریں کہ ان کے لنک کہاں نظر آئیں: ہیڈر، سائڈبار یا فوٹر۔",
     "Write your page. Paste text and pictures, or use the buttons above.": "اپنا صفحہ لکھیں۔ متن اور تصاویر پیسٹ کریں، یا اوپر والے بٹن استعمال کریں۔",
-    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "HTML بٹن سے آپ اِن لائن اسٹائلز کے ساتھ HTML لکھ سکتے ہیں۔ حفاظت کے لیے اسکرپٹس اور فارم ہٹا دیے جاتے ہیں۔"
+    "The HTML button lets you write HTML with inline styles. Scripts and forms are removed for safety.": "HTML بٹن سے آپ اِن لائن اسٹائلز کے ساتھ HTML لکھ سکتے ہیں۔ حفاظت کے لیے اسکرپٹس اور فارم ہٹا دیے جاتے ہیں۔",
+    "Changes saved.": "تبدیلیاں محفوظ ہو گئیں۔",
+    "Edit post": "پوسٹ میں ترمیم",
+    "Title": "عنوان",
+    "Text": "متن",
+    "Pictures and files": "تصاویر اور فائلیں",
+    "Add pictures": "تصاویر شامل کریں",
+    "Add files": "فائلیں شامل کریں",
+    "The date and the link to the original post stay the same.": "تاریخ اور اصل پوسٹ کا لنک وہی رہیں گے۔",
+    "Save changes": "تبدیلیاں محفوظ کریں",
+    "Cancel": "منسوخ"
 }

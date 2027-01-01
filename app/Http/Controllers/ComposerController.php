@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Support\Embed;
 use App\Support\LinkPreview;
 use App\Support\PostWriter;
@@ -9,6 +10,7 @@ use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use InvalidArgumentException;
 use Throwable;
 
@@ -90,6 +92,79 @@ class ComposerController extends Controller
         }
 
         return redirect($post->url())->with('status', $message);
+    }
+
+    /**
+     * Edit a post from the site: its text, title, link, category, hashtags, comments,
+     * and its pictures and files. The date and the original-post address stay as they were.
+     */
+    public function edit(Post $post): View
+    {
+        return view('site.edit-post', ['post' => $post->load(['category', 'hashtags', 'attachments'])]);
+    }
+
+    public function update(Request $request, Post $post): RedirectResponse
+    {
+        $html = $post->isHtml();
+        $request->validate([
+            'title' => 'nullable|string|max:200',
+            'body' => 'nullable|string|max:100000',
+            'html' => 'nullable|string|max:'.\App\Support\RichText::MAX_LENGTH,
+            'link_url' => 'nullable|string|max:2048',
+            'category' => 'nullable|string|max:100',
+            'hashtags' => 'nullable|string|max:500',
+            'allow_comments' => 'nullable|boolean',
+            'remove' => 'nullable|array',
+            'remove.*' => 'integer',
+            'images' => 'nullable|array|max:'.PostWriter::MAX_IMAGES,
+            'images.*' => 'file|max:10240',
+            'files' => 'nullable|array|max:'.PostWriter::MAX_FILES,
+            'files.*' => 'file|max:20480',
+        ], [
+            'images.*.max' => __('Each picture can be up to 10 MB.'),
+            'files.*.max' => __('Each file can be up to 20 MB.'),
+        ]);
+
+        $input = [
+            'title' => $request->input('title'),
+            'body' => $html ? $request->input('html') : $request->input('body'),
+            'category' => $request->input('category'),
+            'hashtags' => preg_split('/[\s,،]+/u', (string) $request->input('hashtags'), -1, PREG_SPLIT_NO_EMPTY),
+            'allow_comments' => $request->boolean('allow_comments'),
+            'images' => array_map(fn ($f) => Uploads::fromUploadedFile($f, 'picture'), $request->file('images', [])),
+            'files' => array_map(fn ($f) => Uploads::fromUploadedFile($f), $request->file('files', [])),
+        ];
+        if (! $request->exists('title')) {
+            unset($input['title']);
+        }
+        // Only a changed link is read again, so an old link keeps its preview.
+        $link = trim((string) $request->input('link_url'));
+        if ($link !== (string) $post->link_url) {
+            $input['link_url'] = $link;
+        }
+        $remove = $post->attachments()->whereIn('id', array_map('intval', (array) $request->input('remove', [])))->pluck('id')->all();
+
+        $body = (string) $input['body'];
+        $hasText = $html ? (trim(strip_tags($body)) !== '' || preg_match('~<(img|figure)\b~i', $body)) : trim($body) !== '';
+        $filesLeft = $post->attachments->count() - count($remove) + count($input['images']) + count($input['files']);
+        $hasLink = array_key_exists('link_url', $input) ? $link !== '' : filled($post->link_url);
+        if (! $hasText && blank($input['title'] ?? $post->title) && ! $hasLink && $filesLeft < 1) {
+            return back()->withInput($request->except(['images', 'files']))->withErrors(['edit' => __('A post needs some text, a title, a link, a picture, audio or a file.')]);
+        }
+
+        $writer = new PostWriter;
+        try {
+            $updated = $writer->update($post, $input, $remove);
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput($request->except(['images', 'files']))->withErrors(['edit' => $e->getMessage()]);
+        }
+
+        $message = __('Changes saved.');
+        if ($writer->warnings) {
+            $message .= ' '.implode(' ', $writer->warnings);
+        }
+
+        return redirect($updated->url())->with('status', $message);
     }
 
     /**
