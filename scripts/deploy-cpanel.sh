@@ -43,11 +43,21 @@ auth="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
 
 fail() { echo "deploy: $*" >&2; exit 1; }
 
+# cPanel answers JSON. A web page means something in front of it replied (a sign-in page
+# for a wrong user or token, or the host's firewall), so say what the page is.
+need_json() { # need_json <what was called> <answer>
+    jq -e . >/dev/null 2>&1 <<<"$2" && return 0
+    local text
+    text="$(tr '\n' ' ' <<<"$2" | sed -E 's~<(script|style)[^>]*>[^<]*</(script|style)>~ ~g; s/<[^>]*>/ /g' | tr -s '[:space:]' ' ')"
+    fail "$1: $CPANEL_HOST answered with a web page, not JSON: ${text:0:300}"
+}
+
 # UAPI call; prints the JSON. Fails on HTTP errors and on status 0.
 uapi() {
     local mod="$1" fn="$2" out
     shift 2
     out="$(curl -sS --fail-with-body --retry 2 -H "$auth" "$api/execute/$mod/$fn" "$@")" || fail "cPanel $mod::$fn: $out"
+    need_json "cPanel $mod::$fn" "$out"
     jq -e '.status == 1' >/dev/null <<<"$out" || fail "cPanel $mod::$fn: $(jq -c '.errors' <<<"$out")"
     printf '%s' "$out"
 }
@@ -64,6 +74,7 @@ fileop() {
         --data-urlencode sourcefiles="$src" \
         --data-urlencode destfiles="$dest" \
         --data-urlencode doubledecode=0)" || fail "cPanel fileop $op: $out"
+    need_json "cPanel fileop $op" "$out"
     jq -e '(.cpanelresult.data // []) | length > 0 and all(.result == 1)' >/dev/null <<<"$out" \
         || fail "cPanel fileop $op $src: $(jq -c '.cpanelresult.error // .cpanelresult.data' <<<"$out")"
 }
