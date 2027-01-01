@@ -59,21 +59,37 @@ jobs:
           path: dist/*.zip*
           retention-days: 7
 
-  # Every push to main that passes the checks above goes live on faceprintlab.com.
+  # Every push to main that passes the checks above goes live on each site in the
+  # matrix below. Every site has its own secrets, and one failing does not stop the others.
   # The zip gets its own version (VERSION-run number), is sent through the cPanel
   # API and switched on by the release's own deploy/activate.php, which checks
   # the files, runs the migrations and goes back to the previous version if the
   # site does not answer. See scripts/deploy-cpanel.sh.
   deploy:
+    name: deploy (${{ matrix.site }})
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: faceprintlab
+            host: faceprintlab.com
+            user_secret: CPANEL_USER
+            token_secret: CPANEL_TOKEN
+            dir_secret: DEPLOY_SITE_DIR
+          - site: general-opinion
+            host: general-opinion.sa
+            user_secret: GENERAL_OPINION_CPANEL_USER
+            token_secret: GENERAL_OPINION_CPANEL_TOKEN
+            dir_secret: GENERAL_OPINION_DEPLOY_SITE_DIR
     concurrency:
-      group: deploy-faceprintlab
+      group: deploy-${{ matrix.site }}
       cancel-in-progress: false
     environment:
-      name: faceprintlab
-      url: https://faceprintlab.com
+      name: ${{ matrix.site }}
+      url: https://${{ matrix.host }}
     steps:
       - uses: actions/checkout@v4
 
@@ -108,21 +124,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.tip.outputs.latest == 'true'
         with:
-          name: ownbook-${{ env.DEPLOY_VERSION }}
+          name: ownbook-${{ env.DEPLOY_VERSION }}-${{ matrix.site }}
           path: dist/ownbook-${{ env.DEPLOY_VERSION }}.zip*
           retention-days: 14
 
-      - name: Deploy to faceprintlab.com
+      - name: Deploy to ${{ matrix.host }}
         if: steps.tip.outputs.latest == 'true'
         env:
-          CPANEL_HOST: faceprintlab.com
-          SITE_URL: https://faceprintlab.com
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
-          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
-          SITE_DIR: ${{ secrets.DEPLOY_SITE_DIR }}
+          CPANEL_HOST: ${{ matrix.host }}
+          SITE_URL: https://${{ matrix.host }}
+          CPANEL_USER: ${{ secrets[matrix.user_secret] }}
+          CPANEL_TOKEN: ${{ secrets[matrix.token_secret] }}
+          SITE_DIR: ${{ secrets[matrix.dir_secret] }}
         run: |
           if [ -z "$CPANEL_TOKEN" ]; then
-            echo "::warning::CPANEL_TOKEN is not set, so nothing was deployed."
+            echo "::warning::${{ matrix.token_secret }} is not set, so nothing was deployed to ${{ matrix.host }}."
             exit 0
           fi
           scripts/deploy-cpanel.sh "dist/ownbook-$DEPLOY_VERSION.zip" "$DEPLOY_VERSION"
@@ -130,17 +146,17 @@ jobs:
       - name: Check that AI apps can find the owner sign-in (OAuth)
         if: steps.tip.outputs.latest == 'true'
         continue-on-error: true
-        run: scripts/check-oauth.sh https://faceprintlab.com
+        run: scripts/check-oauth.sh https://${{ matrix.host }}
 
       - name: Let /.well-known/ addresses reach the site, and check them
         if: steps.tip.outputs.latest == 'true'
         continue-on-error: true
         env:
-          CPANEL_HOST: faceprintlab.com
-          SITE_URL: https://faceprintlab.com
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
-          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
-          SITE_DIR: ${{ secrets.DEPLOY_SITE_DIR }}
+          CPANEL_HOST: ${{ matrix.host }}
+          SITE_URL: https://${{ matrix.host }}
+          CPANEL_USER: ${{ secrets[matrix.user_secret] }}
+          CPANEL_TOKEN: ${{ secrets[matrix.token_secret] }}
+          SITE_DIR: ${{ secrets[matrix.dir_secret] }}
           WELL_KNOWN_HTACCESS: ensure
         run: scripts/check-well-known.sh
 

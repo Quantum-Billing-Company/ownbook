@@ -30,8 +30,8 @@ assistant over MCP. Read `README.md` first; its **Changes** section lists recent
 
 ## Rules that matter
 
-- Every push to `main` that passes CI is deployed to the owner's live site
-  (faceprintlab.com) by the `deploy` job in `.github/workflows/ci.yml`. Run the CI
+- Every push to `main` that passes CI is deployed to the owner's live sites
+  (faceprintlab.com and general-opinion.sa) by the `deploy` job in `.github/workflows/ci.yml`. Run the CI
   checks locally first (README, "Run the CI checks locally"). There are no automated
   tests beyond the small scripts in `tests/` (CI runs them), so also try the change in a
   running copy.

@@ -446,10 +446,11 @@ scripts/build-release.sh
 a tag such as `v0.1.0` that matches `VERSION` makes GitHub Actions build the zips and
 attach them to a GitHub release.
 
-### Automatic deploys to faceprintlab.com
+### Automatic deploys to faceprintlab.com and general-opinion.sa
 
 Every push to `main` that passes CI is built and installed on
-[faceprintlab.com](https://faceprintlab.com) by the `deploy` job in
+[faceprintlab.com](https://faceprintlab.com) and
+[general-opinion.sa](https://general-opinion.sa) by the `deploy` job in
 `.github/workflows/ci.yml`. It builds a zip with its own version (`VERSION` plus
 the run number, such as `0.1.0-12`) and runs `scripts/deploy-cpanel.sh`, which
 sends it through the cPanel API and switches the site the same way
@@ -457,9 +458,17 @@ sends it through the cPanel API and switches the site the same way
 file, runs the migrations and goes back to the previous version if the site does
 not answer. Run the CI workflow by hand to deploy again.
 
-It needs the repository secrets `CPANEL_USER`, `CPANEL_TOKEN` (a cPanel API token)
-and `DEPLOY_SITE_DIR` (the site folder on the server). It only updates a site that
-is already installed; the first install is done once with the web installer.
+Each site has its own repository secrets: the cPanel user, a cPanel API token and the
+site folder on the server. A site whose token is not set is skipped with a warning.
+
+| Site | Secrets |
+| --- | --- |
+| faceprintlab.com | `CPANEL_USER`, `CPANEL_TOKEN`, `DEPLOY_SITE_DIR` |
+| general-opinion.sa | `GENERAL_OPINION_CPANEL_USER`, `GENERAL_OPINION_CPANEL_TOKEN`, `GENERAL_OPINION_DEPLOY_SITE_DIR` |
+
+To add a site, add an entry to the job's `matrix` and its three secrets. The job only
+updates a site that is already installed; the first install is done once with the web
+installer. The sites share the code, not their posts, settings or accounts.
 
 Step-by-step instructions for HostGator and other cPanel hosts, including the
 first install and these automatic deploys, are on the website:
@@ -504,7 +513,7 @@ cd public && php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Fo
 There is no test framework yet; `tests/*.php` are small scripts that print their
 checks and fail CI if one fails. CI (`.github/workflows/ci.yml`) runs these steps on
 PHP 8.5, and they are worth running before every push, because every push to `main`
-that passes CI is deployed to faceprintlab.com:
+that passes CI is deployed to the live sites:
 
 ```bash
 composer validate --strict
@@ -525,6 +534,11 @@ MySQL behaviour, `mariadb-server` from Ubuntu works; point `DB_CONNECTION=mysql`
 `DB_` lines at a test database.
 
 ## Changes
+
+### 2027-01-01 (second site)
+
+- Each push to `main` is now also deployed to general-opinion.sa, next to faceprintlab.com.
+  See [Automatic deploys](#automatic-deploys-to-faceprintlabcom-and-general-opinionsa).
 
 ### 2026-12-31 (page editor)
 
